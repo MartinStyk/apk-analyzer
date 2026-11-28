@@ -16,8 +16,9 @@ The phone implementation uses the package `sk.styk.martin.apkanalyzer.feature.pr
 ## Package Map
 
 * Root - `ProScreen` (the sheet content) and `ProViewModel` with State/Action/Event. The sheet reads
-  the history counts it quotes from `AppHistoryProSummary` in `core:app-history`, the same rule that
-  locks rows in What Changed.
+  What Changed's counts from the `WhatChangedProSummary` in its `PaywallReason` (What Changed owns
+  the free/locked rule); Export and Settings quote only the total recorded change count, which the
+  ViewModel counts from `deviceTimeline()`.
 * `analytics/` - the paywall funnel: opened, purchase started and finished, restore finished, each
   with the paywall source.
 * `navigation/` - the entry provider. The entry carries `BottomSheetSceneStrategy.bottomSheet()`, so

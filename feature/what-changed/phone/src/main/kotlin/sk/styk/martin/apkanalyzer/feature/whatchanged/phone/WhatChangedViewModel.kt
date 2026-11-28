@@ -36,6 +36,7 @@ import sk.styk.martin.apkanalyzer.core.common.settings.Key
 import sk.styk.martin.apkanalyzer.core.common.settings.PersistenceRepository
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.LockableRow
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.WhatChangedAccessPolicy
+import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.WhatChangedProSummarizer
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.toLockableRow
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.AppChangeItem
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.AppChangeItemMapper
@@ -51,6 +52,7 @@ internal class WhatChangedViewModel @Inject constructor(
     private val persistenceRepository: PersistenceRepository,
     private val visitTracker: WhatChangedVisitTracker,
     private val accessPolicy: WhatChangedAccessPolicy,
+    private val proSummarizer: WhatChangedProSummarizer,
     private val itemMapper: AppChangeItemMapper,
     private val clipboardManager: ClipboardManager,
     private val dispatcherProvider: DispatcherProvider,
@@ -90,7 +92,10 @@ internal class WhatChangedViewModel @Inject constructor(
 
             is WhatChangedAction.OpenAppHistory -> sendEvent(WhatChangedEvent.NavigateToAppHistory(action.packageName, action.appName))
 
-            is WhatChangedAction.OpenLocked -> sendEvent(WhatChangedEvent.NavigateToPaywall(action.placement))
+            is WhatChangedAction.OpenLocked -> viewModelScope.launch(dispatcherProvider.default()) {
+                val summary = proSummarizer.summarize(appHistoryRepository.deviceTimeline().first())
+                eventChannel.send(WhatChangedEvent.NavigateToPaywall(action.placement, summary))
+            }
 
             is WhatChangedAction.CopyItem -> {
                 if (clipboardManager.copy(action.label, action.value) == CopyResult.FeedbackNotShown) {

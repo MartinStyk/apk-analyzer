@@ -179,12 +179,12 @@ Everything free keeps working.", no buy button.
    component (disc + existing star icon, inverted variant), used by `ProBadge`, the Pro `InfoCard`
    tone and the Pro button colours. Verify: render the `ProBadge`, `InfoCard` and `Button` previews,
    light and dark.
-2. **Shared counting rule** (`core:app-history`). Move the free/locked predicate out of
-   `WhatChangedAccessPolicy` and add a summary over `AppHistoryDeviceTimeline.Available`: changed
-   apps, total changes, free and locked app counts, recording start, counts per category, and the
-   latest locked change. What Changed and the sheet both read it. This is
-   the step with unit tests: free count includes certificate-change apps; counts exclude
-   uncomparable snapshots; card and rows agree.
+2. **Counting rule** (`feature:what-changed`). `WhatChangedProSummarizer` in `access/` counts
+   changed apps, total changes, free and locked app counts, recording start, counts per category,
+   and the latest locked change, using a no-Pro `WhatChangedAccess`, the class that locks the rows.
+   What Changed computes it when a locked surface is tapped and passes it to the sheet in
+   `PaywallReason.WhatChanged`; the sheet only displays it. Phone modules have no unit tests, so
+   this rule is verified on device.
 3. **The sheet** (`feature:pro`). Rebuild `ProScreen` as A1/A2 plus the A3 content.
    `PaywallReason.WhatChanged` carries the summary from step 2; `Export` adds the sample app names;
    a new `Settings` reason. Bundle the author photo as a drawable (never loaded from the

@@ -23,7 +23,7 @@ fun EntryProviderScope<NavKey>.whatChangedEntries(navigator: Navigator) {
             onNavigateToChange = { packageName, snapshotId, appName -> navigator.navigate(AppHistoryChangeNavKey(packageName, snapshotId, appName)) },
             onNavigateToFullDetail = { input -> navigator.navigate(AppDetailNavKey(input)) },
             onNavigateToAppHistory = { packageName, appName -> navigator.navigate(AppHistoryTimelineNavKey(packageName, appName)) },
-            onNavigateToPaywall = { placement -> navigator.navigate(ProNavKey(PaywallReason.WhatChanged(placement))) },
+            onNavigateToPaywall = { placement, summary -> navigator.navigate(ProNavKey(PaywallReason.WhatChanged(placement, summary))) },
         )
     }
 
@@ -34,7 +34,7 @@ fun EntryProviderScope<NavKey>.whatChangedEntries(navigator: Navigator) {
             onBack = { navigator.goBack() },
             onNavigateToChange = { packageName, snapshotId, appName -> navigator.navigate(AppHistoryChangeNavKey(packageName, snapshotId, appName)) },
             onNavigateToFullDetail = { input -> navigator.navigate(AppDetailNavKey(input)) },
-            onNavigateToPaywall = { navigator.navigate(ProNavKey(PaywallReason.WhatChanged(WhatChangedPlacement.LogRow))) },
+            onNavigateToPaywall = { summary -> navigator.navigate(ProNavKey(PaywallReason.WhatChanged(WhatChangedPlacement.LogRow, summary))) },
         )
     }
 }

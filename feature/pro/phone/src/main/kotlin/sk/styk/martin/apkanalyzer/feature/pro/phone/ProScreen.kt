@@ -36,10 +36,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryLockedPreview
-import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryProSummary
-import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryVersion
-import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.ValueChange
 import sk.styk.martin.apkanalyzer.core.common.model.AppReference
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
@@ -60,7 +56,10 @@ import sk.styk.martin.apkanalyzer.core.navigation.LocalResultStore
 import sk.styk.martin.apkanalyzer.feature.pro.api.ExportSampleApp
 import sk.styk.martin.apkanalyzer.feature.pro.api.PaywallReason
 import sk.styk.martin.apkanalyzer.feature.pro.api.ProSheetResult
+import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedLockedApp
 import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedPlacement
+import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedProSummary
+import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedVersionChange
 import java.time.Instant
 
 private val PictureShape = RoundedCornerShape(20.dp)
@@ -122,9 +121,9 @@ private fun ProContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             when (val reason = state.reason) {
-                is PaywallReason.WhatChanged -> HistoryPitch(history = state.history)
-                is PaywallReason.Export -> ExportPitch(reason = reason, history = state.history)
-                PaywallReason.Settings -> SupportPitch(history = state.history)
+                is PaywallReason.WhatChanged -> HistoryPitch(summary = reason.summary)
+                is PaywallReason.Export -> ExportPitch(reason = reason, changeCount = state.recordedChangeCount)
+                PaywallReason.Settings -> SupportPitch(changeCount = state.recordedChangeCount)
             }
         }
         PurchaseArea(
@@ -137,17 +136,16 @@ private fun ProContent(
 }
 
 @Composable
-private fun HistoryPitch(history: ProHistory, modifier: Modifier = Modifier) {
-    val summary = history.summary
+private fun HistoryPitch(summary: WhatChangedProSummary?, modifier: Modifier = Modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier) {
-        summary?.latestLocked?.let { LockedChangePicture(preview = it) }
+        summary?.latestLockedApp?.let { LockedChangePicture(app = it) }
         if (summary == null) {
-            if (history == ProHistory.Loading) HeadlineSkeleton() else Headline(text = stringResource(R.string.pro_history_fallback))
+            Headline(text = stringResource(R.string.pro_history_fallback))
             return@Column
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Headline(
-                text = pluralStringResource(R.plurals.pro_history_headline, summary.changeCount, summary.changeCount, summary.since.historyDate()),
+                text = pluralStringResource(R.plurals.pro_history_headline, summary.changeCount, summary.changeCount, Instant.ofEpochMilli(summary.recordingSinceEpochMilli).historyDate()),
             )
             Text(
                 text = listOf(
@@ -185,7 +183,7 @@ private fun HistoryPitch(history: ProHistory, modifier: Modifier = Modifier) {
 @Composable
 private fun ExportPitch(
     reason: PaywallReason.Export,
-    history: ProHistory,
+    changeCount: Int,
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier) {
@@ -205,7 +203,6 @@ private fun ExportPitch(
             )
             BenefitLine(icon = ApkAnalyzerIcons.VerifiedShield, text = stringResource(R.string.pro_export_certificates))
             BenefitLine(icon = ApkAnalyzerIcons.Widgets, text = stringResource(R.string.pro_export_components))
-            val changeCount = history.summary?.changeCount ?: 0
             BenefitLine(
                 icon = ApkAnalyzerIcons.History,
                 text = if (changeCount > 0) {
@@ -220,7 +217,7 @@ private fun ExportPitch(
 }
 
 @Composable
-private fun SupportPitch(history: ProHistory, modifier: Modifier = Modifier) {
+private fun SupportPitch(changeCount: Int, modifier: Modifier = Modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier.padding(top = 8.dp)) {
         Text(
             text = stringResource(R.string.pro_still_free),
@@ -233,7 +230,6 @@ private fun SupportPitch(history: ProHistory, modifier: Modifier = Modifier) {
             color = AppTheme.colors.onSurfaceVariant,
         )
         Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(top = 4.dp)) {
-            val changeCount = history.summary?.changeCount ?: 0
             FeatureRow(
                 icon = ApkAnalyzerIcons.History,
                 title = stringResource(R.string.pro_feature_history),
@@ -262,14 +258,6 @@ private fun Headline(text: String, modifier: Modifier = Modifier) {
         color = AppTheme.colors.onSurface,
         modifier = modifier.padding(top = 4.dp),
     )
-}
-
-@Composable
-private fun HeadlineSkeleton(modifier: Modifier = Modifier) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = modifier.padding(top = 8.dp)) {
-        SkeletonBox(modifier = Modifier.fillMaxWidth(0.8f).height(24.dp))
-        SkeletonBox(modifier = Modifier.fillMaxWidth(0.6f).height(16.dp))
-    }
 }
 
 @Composable
@@ -318,7 +306,7 @@ private fun FeatureRow(
 }
 
 @Composable
-private fun LockedChangePicture(preview: AppHistoryLockedPreview, modifier: Modifier = Modifier) {
+private fun LockedChangePicture(app: WhatChangedLockedApp, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -335,15 +323,15 @@ private fun LockedChangePicture(preview: AppHistoryLockedPreview, modifier: Modi
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AppIcon(
-                    source = AppReference.InstalledPackage(preview.packageName),
+                    source = AppReference.InstalledPackage(PackageName(app.packageName)),
                     size = 36.dp,
                     missingIcon = ApkAnalyzerIcons.Android,
                 )
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = preview.applicationName, style = AppTheme.typography.titleMedium, color = AppTheme.colors.onSurface, maxLines = 1)
-                    preview.version?.let { version ->
+                    Text(text = app.appName, style = AppTheme.typography.titleMedium, color = AppTheme.colors.onSurface, maxLines = 1)
+                    app.versionChange?.let { version ->
                         Text(
-                            text = "${version.before.label} → ${version.after.label}",
+                            text = "${version.before} → ${version.after}",
                             style = AppTheme.typography.bodySmall,
                             color = AppTheme.colors.onSurfaceVariant,
                         )
@@ -351,21 +339,18 @@ private fun LockedChangePicture(preview: AppHistoryLockedPreview, modifier: Modi
                 }
                 ProBadge()
             }
-            if (preview.addedPermissionCount > 0) {
-                PictureLine(pluralStringResource(R.plurals.pro_card_permissions, preview.addedPermissionCount, preview.addedPermissionCount))
+            if (app.addedPermissionCount > 0) {
+                PictureLine(pluralStringResource(R.plurals.pro_card_permissions, app.addedPermissionCount, app.addedPermissionCount))
             }
-            if (preview.componentChangeCount > 0) {
-                PictureLine(pluralStringResource(R.plurals.pro_card_components, preview.componentChangeCount, preview.componentChangeCount))
+            if (app.componentChangeCount > 0) {
+                PictureLine(pluralStringResource(R.plurals.pro_card_components, app.componentChangeCount, app.componentChangeCount))
             }
-            if (preview.isSizeChanged) {
+            if (app.isSizeChanged) {
                 PictureLine(stringResource(R.string.pro_card_size))
             }
         }
     }
 }
-
-private val AppHistoryVersion.label: String
-    get() = versionName ?: versionCode.toString()
 
 @Composable
 private fun PictureLine(text: String) {
@@ -570,19 +555,18 @@ private fun statusMessage(state: ProState): String? = when {
 
 private val PreviewOffer = ProOffer.Available(Offer(Entitlement.Pro, "€3.99"))
 
-private val PreviewSummary = AppHistoryProSummary(
-    since = Instant.parse("2026-10-14T10:00:00Z"),
+private val PreviewSummary = WhatChangedProSummary(
+    recordingSinceEpochMilli = Instant.parse("2026-10-14T10:00:00Z").toEpochMilli(),
     changeCount = 214,
-    changedAppCount = 61,
     freeAppCount = 6,
     lockedAppCount = 55,
     addedPermissionCount = 38,
     componentChangeCount = 112,
     sizeChangeCount = 54,
-    latestLocked = AppHistoryLockedPreview(
-        packageName = PackageName("org.thoughtcrime.securesms"),
-        applicationName = "Signal",
-        version = ValueChange(AppHistoryVersion(1, "7.23"), AppHistoryVersion(2, "7.24")),
+    latestLockedApp = WhatChangedLockedApp(
+        packageName = "org.thoughtcrime.securesms",
+        appName = "Signal",
+        versionChange = WhatChangedVersionChange("7.23", "7.24"),
         addedPermissionCount = 2,
         componentChangeCount = 1,
         isSizeChanged = true,
@@ -607,9 +591,8 @@ private fun ProContentWhatChangedPreview() {
     ApkAnalyzerTheme {
         ProContent(
             state = ProState(
-                reason = PaywallReason.WhatChanged(WhatChangedPlacement.Card),
+                reason = PaywallReason.WhatChanged(WhatChangedPlacement.Card, PreviewSummary),
                 offer = PreviewOffer,
-                history = ProHistory.Available(PreviewSummary),
             ),
             onUnlock = {},
             onAction = {},
@@ -622,7 +605,7 @@ private fun ProContentWhatChangedPreview() {
 private fun ProContentExportPreview() {
     ApkAnalyzerTheme {
         ProContent(
-            state = ProState(reason = PreviewExport, offer = PreviewOffer, history = ProHistory.Available(PreviewSummary)),
+            state = ProState(reason = PreviewExport, offer = PreviewOffer, recordedChangeCount = 214),
             onUnlock = {},
             onAction = {},
         )
@@ -634,7 +617,7 @@ private fun ProContentExportPreview() {
 private fun ProContentSettingsDarkPreview() {
     ApkAnalyzerTheme(isDarkTheme = true) {
         ProContent(
-            state = ProState(reason = PaywallReason.Settings, offer = PreviewOffer, history = ProHistory.Available(PreviewSummary)),
+            state = ProState(reason = PaywallReason.Settings, offer = PreviewOffer, recordedChangeCount = 214),
             onUnlock = {},
             onAction = {},
         )
@@ -658,7 +641,7 @@ private fun ProContentLoadingPreview() {
 private fun ProContentPendingPreview() {
     ApkAnalyzerTheme {
         ProContent(
-            state = ProState(reason = PreviewExport, offer = PreviewOffer, status = ProStatus.Pending, history = ProHistory.Unavailable),
+            state = ProState(reason = PreviewExport, offer = PreviewOffer, status = ProStatus.Pending),
             onUnlock = {},
             onAction = {},
         )
@@ -670,7 +653,7 @@ private fun ProContentPendingPreview() {
 private fun ProContentFailedPreview() {
     ApkAnalyzerTheme {
         ProContent(
-            state = ProState(reason = PreviewExport, offer = PreviewOffer, status = ProStatus.Failed, history = ProHistory.Unavailable),
+            state = ProState(reason = PreviewExport, offer = PreviewOffer, status = ProStatus.Failed),
             onUnlock = {},
             onAction = {},
         )
@@ -682,7 +665,7 @@ private fun ProContentFailedPreview() {
 private fun ProContentUnavailablePreview() {
     ApkAnalyzerTheme {
         ProContent(
-            state = ProState(reason = PaywallReason.Settings, offer = ProOffer.Unavailable, history = ProHistory.Unavailable),
+            state = ProState(reason = PaywallReason.Settings, offer = ProOffer.Unavailable),
             onUnlock = {},
             onAction = {},
         )

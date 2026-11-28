@@ -78,6 +78,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.Shapes
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedPlacement
+import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedProSummary
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.LockableRow
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.AppChangeItem
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.AppChangeKind
@@ -100,7 +101,7 @@ internal fun WhatChangedScreen(
     onNavigateToChange: (packageName: String, snapshotId: Long, appName: String) -> Unit,
     onNavigateToFullDetail: (AppDetailInput.Historical) -> Unit,
     onNavigateToAppHistory: (packageName: String, appName: String) -> Unit,
-    onNavigateToPaywall: (WhatChangedPlacement) -> Unit,
+    onNavigateToPaywall: (WhatChangedPlacement, WhatChangedProSummary?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: WhatChangedViewModel = hiltViewModel(),
 ) {
@@ -115,7 +116,7 @@ internal fun WhatChangedScreen(
                 is WhatChangedEvent.NavigateToChange -> onNavigateToChange(event.packageName, event.snapshotId, event.appName)
                 is WhatChangedEvent.NavigateToFullDetail -> onNavigateToFullDetail(event.input)
                 is WhatChangedEvent.NavigateToAppHistory -> onNavigateToAppHistory(event.packageName, event.appName)
-                is WhatChangedEvent.NavigateToPaywall -> onNavigateToPaywall(event.placement)
+                is WhatChangedEvent.NavigateToPaywall -> onNavigateToPaywall(event.placement, event.summary)
                 WhatChangedEvent.ShowCopiedFeedback -> Toast.makeText(context, R.string.what_changed_copied, Toast.LENGTH_SHORT).show()
             }
         }

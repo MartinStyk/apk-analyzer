@@ -37,6 +37,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.format.historyMonth
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.lazylist.itemsPositioned
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
+import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedProSummary
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.R
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.LockableRow
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.AppChangeItem
@@ -54,7 +55,7 @@ internal fun WhatChangedLogScreen(
     onBack: () -> Unit,
     onNavigateToChange: (packageName: String, snapshotId: Long, appName: String) -> Unit,
     onNavigateToFullDetail: (AppDetailInput.Historical) -> Unit,
-    onNavigateToPaywall: () -> Unit,
+    onNavigateToPaywall: (WhatChangedProSummary?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: WhatChangedLogViewModel = hiltViewModel(),
 ) {
@@ -67,7 +68,7 @@ internal fun WhatChangedLogScreen(
                 WhatChangedLogEvent.NavigateBack -> onBack()
                 is WhatChangedLogEvent.NavigateToChange -> onNavigateToChange(event.packageName, event.snapshotId, event.appName)
                 is WhatChangedLogEvent.NavigateToFullDetail -> onNavigateToFullDetail(event.input)
-                WhatChangedLogEvent.NavigateToPaywall -> onNavigateToPaywall()
+                is WhatChangedLogEvent.NavigateToPaywall -> onNavigateToPaywall(event.summary)
                 WhatChangedLogEvent.ShowCopiedFeedback -> Toast.makeText(context, R.string.what_changed_copied, Toast.LENGTH_SHORT).show()
             }
         }

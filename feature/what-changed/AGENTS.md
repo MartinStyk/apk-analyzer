@@ -17,8 +17,9 @@ package `sk.styk.martin.apkanalyzer.feature.whatchanged.phone`. There is no TV m
 * The root package owns the tab: State/Action/Event/ViewModel/Screen, the selectable
   `WhatChangedRange`, and `WhatChangedVisitTracker`.
 * `log/` owns the full change log ("Full history"), opened from the tab's top bar.
-* `access/` owns the Pro gate: `WhatChangedAccessPolicy`, the `WhatChangedAccess` it produces, and
-  `LockableRow`, the readable-or-locked wrapper every row in both screens' state goes through.
+* `access/` owns the Pro gate: `WhatChangedAccessPolicy`, the `WhatChangedAccess` it produces,
+  `LockableRow`, the readable-or-locked wrapper every row in both screens' state goes through, and
+  `WhatChangedProSummarizer`, which counts what the paywall quotes.
 * `components/` owns `AppChangeItem` (one change or first-recorded entry for one app) with its
   injected mapper, the row composables both screens share (including `LockedRow`), and the
   loading/error/empty content.
@@ -81,9 +82,10 @@ every app.
   appears above the tab bar; the two are never visible together and the bar never shows above the
   free rows.
 * **Tapping a locked row, the card or the bar opens the paywall only**, with
-  `PaywallReason.WhatChanged` naming the placement. The sheet computes its own counts from
-  `AppHistoryProSummary`. Nothing comes back from the sheet: rows unlock when `entitlements()`
-  reports Pro. The free-row counts and certificate exception come from `AppHistoryFreeSample`,
-  `isFreeAt` and `isFreeSample` in `core:app-history`, the same rule the sheet counts with.
+  `PaywallReason.WhatChanged` naming the placement and carrying a `WhatChangedProSummary`.
+  `WhatChangedProSummarizer` builds it at tap time with a no-Pro `WhatChangedAccess`, so the sheet's
+  counts come from the same rule that locks the rows; the sheet only displays them. Nothing comes back
+  from the sheet: rows unlock when `entitlements()` reports Pro. The free-row limits and the
+  certificate exception live only in `WhatChangedAccess`.
 * The log's filter chips still filter locked rows by their categories, so a locked row can appear
   under a filter it matches.

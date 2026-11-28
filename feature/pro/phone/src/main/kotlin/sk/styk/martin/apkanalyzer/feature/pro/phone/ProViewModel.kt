@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.AppHistoryRepository
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDeviceTimeline
-import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.proSummary
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryEntry
 import sk.styk.martin.apkanalyzer.core.entitlements.api.Entitlement
 import sk.styk.martin.apkanalyzer.core.entitlements.api.EntitlementsRepository
 import sk.styk.martin.apkanalyzer.core.entitlements.api.PurchaseResult
@@ -60,13 +60,11 @@ internal class ProViewModel @AssistedInject constructor(
                 state.update { it.copy(offer = offer) }
             }
         }
-        viewModelScope.launch {
-            appHistoryRepository.deviceTimeline().collect { timeline ->
-                val history = when (timeline) {
-                    AppHistoryDeviceTimeline.Unavailable -> ProHistory.Unavailable
-                    is AppHistoryDeviceTimeline.Available -> timeline.proSummary()?.let(ProHistory::Available) ?: ProHistory.Unavailable
+        if (reason !is PaywallReason.WhatChanged) {
+            viewModelScope.launch {
+                appHistoryRepository.deviceTimeline().collect { timeline ->
+                    state.update { it.copy(recordedChangeCount = timeline.recordedChangeCount) }
                 }
-                state.update { it.copy(history = history) }
             }
         }
     }
@@ -119,3 +117,8 @@ internal class ProViewModel @AssistedInject constructor(
         eventChannel.trySend(event)
     }
 }
+
+private val AppHistoryDeviceTimeline.recordedChangeCount: Int
+    get() = (this as? AppHistoryDeviceTimeline.Available)?.apps?.sumOf { app ->
+        app.entries.count { it is AppHistoryEntry.Change && it.kind != AppHistoryEntry.Change.Kind.NewDevice }
+    } ?: 0

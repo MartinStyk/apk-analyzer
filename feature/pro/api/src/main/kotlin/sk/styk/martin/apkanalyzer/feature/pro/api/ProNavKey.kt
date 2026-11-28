@@ -17,7 +17,7 @@ sealed interface PaywallReason {
     ) : PaywallReason
 
     @Serializable
-    data class WhatChanged(val placement: WhatChangedPlacement) : PaywallReason
+    data class WhatChanged(val placement: WhatChangedPlacement, val summary: WhatChangedProSummary?) : PaywallReason
 
     @Serializable
     data object Settings : PaywallReason
@@ -30,6 +30,31 @@ data class ExportSampleApp(
     val permissions: List<String>,
     val certificateSha256: String?,
 )
+
+@Serializable
+data class WhatChangedProSummary(
+    val recordingSinceEpochMilli: Long,
+    val changeCount: Int,
+    val freeAppCount: Int,
+    val lockedAppCount: Int,
+    val addedPermissionCount: Int,
+    val componentChangeCount: Int,
+    val sizeChangeCount: Int,
+    val latestLockedApp: WhatChangedLockedApp?,
+)
+
+@Serializable
+data class WhatChangedLockedApp(
+    val packageName: String,
+    val appName: String,
+    val versionChange: WhatChangedVersionChange?,
+    val addedPermissionCount: Int,
+    val componentChangeCount: Int,
+    val isSizeChanged: Boolean,
+)
+
+@Serializable
+data class WhatChangedVersionChange(val before: String, val after: String)
 
 @Serializable
 enum class WhatChangedPlacement {
