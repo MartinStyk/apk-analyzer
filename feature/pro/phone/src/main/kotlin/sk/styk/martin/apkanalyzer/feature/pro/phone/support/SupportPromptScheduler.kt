@@ -12,8 +12,11 @@ import sk.styk.martin.apkanalyzer.core.common.settings.Key
 import sk.styk.martin.apkanalyzer.core.common.settings.PersistenceRepository
 import sk.styk.martin.apkanalyzer.core.entitlements.api.Entitlement
 import sk.styk.martin.apkanalyzer.core.entitlements.api.EntitlementsRepository
+import sk.styk.martin.apkanalyzer.core.featureflags.api.FeatureFlag
+import sk.styk.martin.apkanalyzer.core.featureflags.api.FeatureFlagRepository
 import java.time.Instant
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val TAG = "SupportPrompt"
 private const val OFFER_TIMEOUT_MS = 10_000L
@@ -26,6 +29,7 @@ class SupportPromptScheduler @Inject internal constructor(
     appInstallInfo: AppInstallInfo,
     private val policy: SupportPromptPolicy,
     dispatcherProvider: DispatcherProvider,
+    private val featureFlagRepository: FeatureFlagRepository,
 ) {
 
     val promptRequests: Flow<Unit> = flow {
@@ -41,9 +45,10 @@ class SupportPromptScheduler @Inject internal constructor(
     }
 
     private suspend fun isDue(details: InstallDetails): Boolean {
+        if (!featureFlagRepository[FeatureFlag.Pro]) return false
         entitlementsRepository.refresh()
         val hasPro = Entitlement.Pro in entitlementsRepository.entitlements().first()
-        val offers = withTimeoutOrNull(OFFER_TIMEOUT_MS) { entitlementsRepository.offers().first { it.isNotEmpty() } }
+        val offers = withTimeoutOrNull(OFFER_TIMEOUT_MS.milliseconds) { entitlementsRepository.offers().first { it.isNotEmpty() } }
         val reviewRequestedAt = persistenceRepository[Key.ReviewFlowRequestedAt].takeIf { it > 0 }?.let(Instant::ofEpochMilli)
         return policy.shouldShow(
             SupportPromptInput(

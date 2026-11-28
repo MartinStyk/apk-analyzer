@@ -6,6 +6,7 @@
     <string name="feature_flags_history_display" translatable="false">Show app history</string>
     <string name="feature_flags_what_changed_tab" translatable="false">Show What changed tab</string>
     <string name="feature_flags_history_recording" translatable="false">Record app history</string>
+    <string name="feature_flags_pro" translatable="false">Pro in Settings and after-update prompt</string>
     <string name="feature_flags_default_on" translatable="false">Build default: on</string>
     <string name="feature_flags_default_off" translatable="false">Build default: off</string>
     <string name="feature_flags_override_on" translatable="false">Saved override: on</string>

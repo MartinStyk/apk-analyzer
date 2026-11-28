@@ -5,16 +5,18 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import sk.styk.martin.apkanalyzer.core.apphistory.api.capture.AppHistoryRecordingRepository
 import sk.styk.martin.apkanalyzer.core.common.applanguage.AppLanguageRepository
-import sk.styk.martin.apkanalyzer.core.common.coroutines.combine
 import sk.styk.martin.apkanalyzer.core.common.settings.Key
 import sk.styk.martin.apkanalyzer.core.common.settings.PersistenceRepository
 import sk.styk.martin.apkanalyzer.core.entitlements.api.Entitlement
 import sk.styk.martin.apkanalyzer.core.entitlements.api.EntitlementsRepository
+import sk.styk.martin.apkanalyzer.core.featureflags.api.FeatureFlag
+import sk.styk.martin.apkanalyzer.core.featureflags.api.FeatureFlagRepository
 import javax.inject.Inject
 
 @HiltViewModel
@@ -23,30 +25,38 @@ internal class SettingsViewModel @Inject constructor(
     private val appLanguageRepository: AppLanguageRepository,
     appHistoryRecordingRepository: AppHistoryRecordingRepository,
     entitlementsRepository: EntitlementsRepository,
+    featureFlagRepository: FeatureFlagRepository,
 ) : ViewModel() {
 
     private val eventChannel = Channel<SettingsEvent>(Channel.BUFFERED)
     val events = eventChannel.receiveAsFlow()
+
+    private val pro = combine(
+        featureFlagRepository.observe(FeatureFlag.Pro),
+        entitlementsRepository.entitlements(),
+        entitlementsRepository.offers(),
+    ) { isProEnabled, entitlements, offers ->
+        when {
+            !isProEnabled || offers.none { it.entitlement == Entitlement.Pro } -> SettingsPro.Hidden
+            Entitlement.Pro in entitlements -> SettingsPro.Owned
+            else -> SettingsPro.NotOwned
+        }
+    }
 
     val state = combine(
         persistenceRepository.observe(Key.ColorScheme),
         persistenceRepository.observe(Key.HexFingerprintFormat),
         persistenceRepository.observe(Key.RecentlyViewedAppsEnabled),
         appHistoryRecordingRepository.recording(),
-        entitlementsRepository.entitlements(),
-        entitlementsRepository.offers(),
-    ) { colorScheme, fingerprintFormat, recentlyViewedEnabled, appHistoryRecording, entitlements, offers ->
+        pro,
+    ) { colorScheme, fingerprintFormat, recentlyViewedEnabled, appHistoryRecording, pro ->
         SettingsState(
             colorScheme = colorScheme,
             fingerprintFormat = fingerprintFormat,
             recentlyViewedAppsEnabled = recentlyViewedEnabled,
             appHistoryRecording = appHistoryRecording,
             appLanguageSetting = this.appLanguageRepository.getAppLanguageSetting(),
-            pro = when {
-                offers.none { it.entitlement == Entitlement.Pro } -> SettingsPro.Hidden
-                Entitlement.Pro in entitlements -> SettingsPro.Owned
-                else -> SettingsPro.NotOwned
-            },
+            pro = pro,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsState())
 

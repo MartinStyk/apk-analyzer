@@ -20,6 +20,7 @@ internal class BuildFeatureFlagRepository @Inject constructor(private val applic
             FeatureFlag.WhatChangedTab -> applicationVariant == ApplicationVariant.Phone
             FeatureFlag.AppDetailHistory -> applicationVariant == ApplicationVariant.Phone
             FeatureFlag.AppHistoryRecording -> applicationVariant == ApplicationVariant.Phone
+            FeatureFlag.Pro -> applicationVariant == ApplicationVariant.Phone
         }
     }
 }

@@ -8,4 +8,5 @@ enum class FeatureFlag {
     WhatChangedTab,
     AppDetailHistory,
     AppHistoryRecording,
+    Pro,
 }
