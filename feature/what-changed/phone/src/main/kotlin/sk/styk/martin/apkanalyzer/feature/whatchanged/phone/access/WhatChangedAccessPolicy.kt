@@ -26,8 +26,7 @@ internal class WhatChangedAccess(private val hasPro: Boolean) {
 
     fun canReadSectionRow(index: Int, entry: AppHistoryEntry): Boolean = canReadSectionRow(index) || entry.isFreeSample
 
-    fun canReadSectionRow(index: Int, app: AppHistoryChangedApp): Boolean =
-        canReadSectionRow(index) || app.netChange?.hasCertificateChange == true
+    fun canReadSectionRow(index: Int, app: AppHistoryChangedApp): Boolean = canReadSectionRow(index) || app.netChange?.hasCertificateChange == true
 
     fun canReadLogRow(index: Int, entry: AppHistoryEntry): Boolean = hasPro || index < FREE_LOG_ROWS || entry.isFreeSample
 }

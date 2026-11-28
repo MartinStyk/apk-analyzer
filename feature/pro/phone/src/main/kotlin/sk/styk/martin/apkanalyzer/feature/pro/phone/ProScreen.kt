@@ -145,7 +145,12 @@ private fun HistoryPitch(summary: WhatChangedProSummary?, modifier: Modifier = M
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Headline(
-                text = pluralStringResource(R.plurals.pro_history_headline, summary.changeCount, summary.changeCount, Instant.ofEpochMilli(summary.recordingSinceEpochMilli).historyDate()),
+                text = pluralStringResource(
+                    R.plurals.pro_history_headline,
+                    summary.changeCount,
+                    summary.changeCount,
+                    Instant.ofEpochMilli(summary.recordingSinceEpochMilli).historyDate(),
+                ),
             )
             Text(
                 text = listOf(

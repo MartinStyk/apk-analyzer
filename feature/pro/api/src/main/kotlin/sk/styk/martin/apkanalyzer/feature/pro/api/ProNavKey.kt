@@ -21,7 +21,6 @@ sealed interface PaywallReason {
 
     @Serializable
     data object Settings : PaywallReason
-
 }
 
 @Serializable

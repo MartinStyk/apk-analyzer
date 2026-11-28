@@ -8,5 +8,4 @@ internal sealed interface ProAction {
     data object Restore : ProAction
 
     data object ExportBasicsOnly : ProAction
-
 }
