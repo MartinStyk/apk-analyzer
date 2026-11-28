@@ -36,6 +36,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
 import sk.styk.martin.apkanalyzer.core.common.coroutines.TestDispatcherProvider
 import sk.styk.martin.apkanalyzer.core.common.device.DeviceInfoProviderFake
 import sk.styk.martin.apkanalyzer.core.common.model.AppSource
+import sk.styk.martin.apkanalyzer.core.common.model.DeviceId
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.core.common.performance.PerformanceTrackerFake
 import java.io.IOException
@@ -316,9 +317,23 @@ class AppHistoryRepositoryImplTest {
         secondScreen shouldBe firstScreen
         persistence.headerObservationCount shouldBe 2
     }
+
+    @Test
+    fun `Given history from another phone When reading that phone timelines Then only its records are read`() = runTest {
+        persistence += aStoredRecord(id = 1, detail = aVersion(1), capturedAt = 1_000)
+        persistence += aStoredRecord(id = 2, detail = aVersion(2), capturedAt = 2_000, phone = OTHER_PHONE)
+        persistence += aStoredRecord(id = 3, detail = aVersion(3), capturedAt = 3_000, phone = OTHER_PHONE)
+
+        val timeline = repository.timeline(WhatsApp.info.packageName, OTHER_PHONE).first() as AppHistoryTimeline.Available
+        val deviceTimeline = repository.deviceTimeline(OTHER_PHONE).first() as AppHistoryDeviceTimeline.Available
+
+        timeline.entries.map { it.snapshot.id } shouldBe listOf(AppHistorySnapshotId(3), AppHistorySnapshotId(2))
+        deviceTimeline.apps.single().entries shouldBe timeline.entries
+    }
 }
 
-private const val THIS_PHONE = "this-phone"
+private val THIS_PHONE = DeviceId("this-phone")
+private val OTHER_PHONE = DeviceId("other-phone")
 
 private val GooglePlay = PackageName("com.android.vending")
 private val Signal = PackageName("org.thoughtcrime.securesms")
@@ -336,13 +351,14 @@ private fun aStoredRecord(
     lastUpdateTime: Long = 1_000,
     nativeLibraries: CapturedSection<NativeLibraries> = CapturedSection.Captured(NativeLibraries.Empty),
     signingScheme: CapturedSection<List<SigningSchemeVersion>?> = CapturedSection.Captured(emptyList()),
+    phone: DeviceId = THIS_PHONE,
 ) = StoredAppHistoryRecord(
     id = id,
     record = AppHistoryRecord(
         packageName = packageName,
         capturedAt = Instant.ofEpochMilli(capturedAt),
         captureKey = AppHistoryCaptureKey(
-            deviceId = THIS_PHONE,
+            deviceId = phone,
             firstInstallTime = Instant.ofEpochMilli(1_000),
             lastUpdateTime = Instant.ofEpochMilli(lastUpdateTime),
             versionCode = detail.info.versionCode,

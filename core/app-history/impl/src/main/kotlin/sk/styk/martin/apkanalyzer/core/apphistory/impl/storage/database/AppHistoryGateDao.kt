@@ -29,7 +29,7 @@ internal interface AppHistoryGateDao {
     @Query(
         """
         SELECT packageName, deviceId, lastUpdateTime, firstInstallTime, versionCode, MAX(capturedAt) AS capturedAt
-        FROM app_history_snapshot INDEXED BY index_app_history_snapshot_packageName_capturedAt_lastUpdateTime_firstInstallTime
+        FROM app_history_snapshot
         WHERE deviceId = :deviceId
         GROUP BY packageName
         """,

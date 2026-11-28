@@ -1,6 +1,8 @@
 package sk.styk.martin.apkanalyzer.core.designsystem.phone.format
 
+import android.content.Context
 import android.text.format.DateFormat
+import android.text.format.DateUtils
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
@@ -46,3 +48,14 @@ fun Instant.isSameDayAs(other: Instant): Boolean {
     val zone = ZoneId.systemDefault()
     return atZone(zone).toLocalDate() == other.atZone(zone).toLocalDate()
 }
+
+fun historyDateRange(
+    context: Context,
+    start: Instant,
+    end: Instant,
+): String = DateUtils.formatDateRange(
+    context,
+    start.toEpochMilli(),
+    end.toEpochMilli(),
+    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR or DateUtils.FORMAT_ABBREV_MONTH,
+)

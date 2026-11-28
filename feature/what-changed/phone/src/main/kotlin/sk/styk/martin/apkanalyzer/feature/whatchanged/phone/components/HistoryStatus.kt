@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,7 +48,7 @@ internal fun HistoryError(onRetry: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun HistoryEmpty(modifier: Modifier = Modifier) {
+internal fun HistoryEmpty(modifier: Modifier = Modifier, footer: @Composable () -> Unit = {}) {
     CenteredMessage(modifier = modifier) {
         Icon(
             imageVector = ApkAnalyzerIcons.History,
@@ -68,6 +70,7 @@ internal fun HistoryEmpty(modifier: Modifier = Modifier) {
             color = AppTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        footer()
     }
 }
 
@@ -76,6 +79,7 @@ private fun CenteredMessage(modifier: Modifier = Modifier, content: @Composable 
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

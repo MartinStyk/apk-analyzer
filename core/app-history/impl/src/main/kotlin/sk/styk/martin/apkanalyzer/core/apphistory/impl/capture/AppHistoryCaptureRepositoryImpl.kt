@@ -11,7 +11,7 @@ import sk.styk.martin.apkanalyzer.core.apphistory.api.capture.AppHistoryCaptureR
 import sk.styk.martin.apkanalyzer.core.apphistory.api.capture.AppHistoryRecording
 import sk.styk.martin.apkanalyzer.core.apphistory.api.capture.AppHistoryRecordingRepository
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.AppHistoryCaptureKey
-import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.AppHistoryDevice
+import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.AppHistoryDeviceInfo
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.AppHistoryPersistenceRepository
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.AppHistoryRecord
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.CapturedSection
@@ -54,8 +54,8 @@ internal class AppHistoryCaptureRepositoryImpl @Inject constructor(
 
     private val perPackageMutexes = ConcurrentHashMap<PackageName, Mutex>()
 
-    private val device: AppHistoryDevice
-        get() = AppHistoryDevice(manufacturer = deviceInfoProvider.manufacturer, model = deviceInfoProvider.model)
+    private val device: AppHistoryDeviceInfo
+        get() = AppHistoryDeviceInfo(manufacturer = deviceInfoProvider.manufacturer, model = deviceInfoProvider.model, name = deviceInfoProvider.deviceName)
 
     private val InstalledApp.captureKey: AppHistoryCaptureKey
         get() = AppHistoryCaptureKey(

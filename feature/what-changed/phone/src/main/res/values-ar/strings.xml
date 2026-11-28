@@ -13,6 +13,7 @@
     <string name="what_changed_section_attention">يحتاج إلى انتباه</string>
     <string name="what_changed_section_changed_apps">التطبيقات المتغيّرة</string>
     <string name="what_changed_section_uninstalled">لم تعد مثبّتة</string>
+    <string name="what_changed_section_other_devices">أجهزة أخرى</string>
     <string name="what_changed_new_app">تطبيق جديد</string>
     <string name="what_changed_no_net_change">لا تغيير في المحصلة</string>
     <string name="what_changed_reverted">تم التراجع عنه في %1$s</string>

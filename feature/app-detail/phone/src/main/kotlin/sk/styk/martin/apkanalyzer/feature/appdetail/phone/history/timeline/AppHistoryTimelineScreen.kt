@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,19 +29,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDevice
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryEntry
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistorySummaryPart
+import sk.styk.martin.apkanalyzer.core.common.model.DeviceId
 import sk.styk.martin.apkanalyzer.core.common.model.megabytes
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Icon
+import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.InfoCard
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.ListSectionHeader
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Text
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.format.historyDate
+import sk.styk.martin.apkanalyzer.core.designsystem.phone.format.historyDateRange
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.format.historyMonth
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.lazylist.itemsPositioned
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.RecordedOn
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailSectionScaffold
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionError
@@ -46,17 +54,20 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionLoad
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.history.HistoryVersionTag
 import java.time.Instant
 import java.time.YearMonth
+import sk.styk.martin.apkanalyzer.core.apphistory.api.R as HistoryR
 
 @Composable
 internal fun AppHistoryTimelineScreen(
     packageName: String,
     appName: String,
+    recordedOn: RecordedOn,
     onBack: () -> Unit,
     onNavigateToChange: (snapshotId: Long, appName: String) -> Unit,
     onNavigateToFullDetail: (AppDetailInput.Historical) -> Unit,
+    onNavigateToOtherDevice: (RecordedOn.OtherDevice) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AppHistoryTimelineViewModel = hiltViewModel { factory: AppHistoryTimelineViewModel.Factory ->
-        factory.create(packageName)
+        factory.create(packageName, recordedOn)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -68,6 +79,7 @@ internal fun AppHistoryTimelineScreen(
                 AppHistoryTimelineEvent.NavigateBack -> onBack()
                 is AppHistoryTimelineEvent.NavigateToChange -> onNavigateToChange(event.snapshotId, event.appName)
                 is AppHistoryTimelineEvent.NavigateToFullDetail -> onNavigateToFullDetail(event.input)
+                is AppHistoryTimelineEvent.NavigateToOtherDevice -> onNavigateToOtherDevice(event.recordedOn)
                 AppHistoryTimelineEvent.ShowCopiedFeedback -> Toast.makeText(context, R.string.general_info_copied, Toast.LENGTH_SHORT).show()
             }
         }
@@ -78,6 +90,7 @@ internal fun AppHistoryTimelineScreen(
         fallbackAppName = appName,
         onAction = viewModel::onAction,
         modifier = modifier,
+        recordedOn = recordedOn,
     )
 }
 
@@ -87,9 +100,13 @@ private fun AppHistoryTimelineContent(
     fallbackAppName: String,
     onAction: (AppHistoryTimelineAction) -> Unit,
     modifier: Modifier = Modifier,
+    recordedOn: RecordedOn = RecordedOn.ThisDevice,
 ) {
     AppDetailSectionScaffold(
-        title = stringResource(R.string.app_history_toolbar_subtitle),
+        title = when (recordedOn) {
+            RecordedOn.ThisDevice -> stringResource(R.string.app_history_toolbar_subtitle)
+            is RecordedOn.OtherDevice -> stringResource(HistoryR.string.app_history_from_device, recordedOn.deviceName)
+        },
         appName = (state as? AppHistoryTimelineState.Loaded)?.appName ?: fallbackAppName,
         onBack = { onAction(AppHistoryTimelineAction.Back) },
         modifier = modifier,
@@ -102,7 +119,7 @@ private fun AppHistoryTimelineContent(
                 onRetry = { onAction(AppHistoryTimelineAction.Retry) },
             )
 
-            AppHistoryTimelineState.Empty -> EmptyContent()
+            is AppHistoryTimelineState.Empty -> EmptyContent(otherDevices = state.otherDevices, onAction = onAction)
 
             is AppHistoryTimelineState.Loaded -> LoadedContent(state = state, onAction = onAction)
         }
@@ -164,6 +181,13 @@ private fun LoadedContent(
                 )
             }
         }
+        items(items = state.otherDevices, key = { "device-${it.id.value}" }) { device ->
+            OtherDeviceHistoryCard(
+                device = device,
+                onClick = { onAction(AppHistoryTimelineAction.OpenOtherDevice(device)) },
+                modifier = Modifier.padding(top = 16.dp),
+            )
+        }
         item(key = "footer") {
             Text(
                 text = stringResource(R.string.app_history_footer),
@@ -176,12 +200,17 @@ private fun LoadedContent(
 }
 
 @Composable
-private fun EmptyContent(modifier: Modifier = Modifier) {
+private fun EmptyContent(
+    otherDevices: List<AppHistoryDevice>,
+    onAction: (AppHistoryTimelineAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(32.dp),
     ) {
         Icon(
@@ -205,10 +234,39 @@ private fun EmptyContent(modifier: Modifier = Modifier) {
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
+        otherDevices.forEach { device ->
+            OtherDeviceHistoryCard(
+                device = device,
+                onClick = { onAction(AppHistoryTimelineAction.OpenOtherDevice(device)) },
+                modifier = Modifier.padding(top = 16.dp),
+            )
+        }
     }
 }
 
+@Composable
+private fun OtherDeviceHistoryCard(
+    device: AppHistoryDevice,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    InfoCard(
+        icon = ApkAnalyzerIcons.Screen,
+        title = stringResource(HistoryR.string.app_history_from_device, device.name),
+        body = historyDateRange(LocalContext.current, device.firstRecordedAt, device.lastRecordedAt),
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
 private val sampleSince = Instant.ofEpochMilli(1_760_227_200_000)
+
+private val samplePixel6 = AppHistoryDevice(
+    id = DeviceId("pixel-6"),
+    name = "Pixel 6",
+    firstRecordedAt = Instant.ofEpochMilli(1_678_000_000_000),
+    lastRecordedAt = Instant.ofEpochMilli(1_730_000_000_000),
+)
 
 private fun firstRecordedRow() = sampleHistoryRow(
     kind = AppHistoryRowKind.FirstRecorded,
@@ -217,11 +275,12 @@ private fun firstRecordedRow() = sampleHistoryRow(
     summary = emptyList(),
 )
 
-private fun loadedState(vararg months: List<AppHistoryRow>) = AppHistoryTimelineState.Loaded(
+private fun loadedState(vararg months: List<AppHistoryRow>, otherDevices: List<AppHistoryDevice> = emptyList()) = AppHistoryTimelineState.Loaded(
     appName = "Spotify",
     recordingSince = sampleSince,
     changeCount = months.sumOf { it.size } - 1,
     months = months.mapIndexed { index, rows -> AppHistoryMonth(YearMonth.of(2026, 3).minusMonths(index.toLong()), rows) },
+    otherDevices = otherDevices,
 )
 
 @Preview
@@ -244,7 +303,15 @@ private fun AppHistoryTimelineErrorPreview() {
 @Composable
 private fun AppHistoryTimelineEmptyPreview() {
     ApkAnalyzerTheme {
-        AppHistoryTimelineContent(state = AppHistoryTimelineState.Empty, fallbackAppName = "Spotify", onAction = {})
+        AppHistoryTimelineContent(state = AppHistoryTimelineState.Empty(otherDevices = emptyList()), fallbackAppName = "Spotify", onAction = {})
+    }
+}
+
+@Preview
+@Composable
+private fun AppHistoryTimelineEmptyWithOtherDevicePreview() {
+    ApkAnalyzerTheme {
+        AppHistoryTimelineContent(state = AppHistoryTimelineState.Empty(otherDevices = listOf(samplePixel6)), fallbackAppName = "Spotify", onAction = {})
     }
 }
 
@@ -253,6 +320,31 @@ private fun AppHistoryTimelineEmptyPreview() {
 private fun AppHistoryTimelineFirstOnlyPreview() {
     ApkAnalyzerTheme {
         AppHistoryTimelineContent(state = loadedState(listOf(firstRecordedRow())), fallbackAppName = "Spotify", onAction = {})
+    }
+}
+
+@Preview
+@Composable
+private fun AppHistoryTimelineWithOtherDevicePreview() {
+    ApkAnalyzerTheme {
+        AppHistoryTimelineContent(
+            state = loadedState(listOf(sampleHistoryRow(snapshotId = 2), firstRecordedRow()), otherDevices = listOf(samplePixel6)),
+            fallbackAppName = "Spotify",
+            onAction = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun AppHistoryTimelineOnOtherDevicePreview() {
+    ApkAnalyzerTheme {
+        AppHistoryTimelineContent(
+            state = loadedState(listOf(sampleHistoryRow(snapshotId = 2), firstRecordedRow())),
+            fallbackAppName = "Spotify",
+            onAction = {},
+            recordedOn = RecordedOn.OtherDevice(deviceId = "pixel-6", deviceName = "Pixel 6"),
+        )
     }
 }
 

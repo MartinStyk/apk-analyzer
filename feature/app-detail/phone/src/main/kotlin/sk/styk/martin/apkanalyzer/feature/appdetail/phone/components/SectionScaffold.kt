@@ -23,9 +23,9 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Text
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.TextButton
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Toolbar
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
-import java.time.Instant
 
 @Composable
 internal fun AppDetailSectionScaffold(
@@ -33,11 +33,11 @@ internal fun AppDetailSectionScaffold(
     appName: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    recordedAt: Instant? = null,
+    asSeenOn: AppDetailInput.Historical? = null,
     overlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppDetailModeFrame(recordedAt = recordedAt, modifier = modifier) {
+    AppDetailModeFrame(asSeenOn = asSeenOn, modifier = modifier) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -151,7 +151,7 @@ private fun AppDetailSectionScaffoldHistoricalPreview() {
             title = "Certificates",
             appName = "Spotify",
             onBack = {},
-            recordedAt = Instant.ofEpochMilli(1_773_014_400_000),
+            asSeenOn = PreviewHistoricalInput,
         ) {
             SectionLoading()
         }

@@ -34,6 +34,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibrariesReposit
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeRepositoryFake
 import sk.styk.martin.apkanalyzer.core.common.coroutines.TestDispatcherProvider
 import sk.styk.martin.apkanalyzer.core.common.device.DeviceInfoProviderFake
+import sk.styk.martin.apkanalyzer.core.common.model.DeviceId
 import sk.styk.martin.apkanalyzer.core.common.performance.PerformanceTrackerFake
 import sk.styk.martin.apkanalyzer.core.common.settings.Key
 import sk.styk.martin.apkanalyzer.core.common.settings.PersistenceRepositoryFake
@@ -174,7 +175,7 @@ class AppHistoryCaptureRepositoryImplTest {
     }
 }
 
-private const val THIS_PHONE = "this-phone"
+private val THIS_PHONE = DeviceId("this-phone")
 
 private fun anOlderRecord() = StoredAppHistoryRecord(
     id = 1,

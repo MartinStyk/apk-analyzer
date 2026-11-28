@@ -31,17 +31,20 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Icon
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Text
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.format.historyFullDate
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.RecordedOn
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
 import java.time.Instant
+import sk.styk.martin.apkanalyzer.core.apphistory.api.R as HistoryR
 
 @Composable
 internal fun AppDetailModeFrame(
-    recordedAt: Instant?,
+    asSeenOn: AppDetailInput.Historical?,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        recordedAt?.let { AsSeenOnBar(recordedAt = it) }
+        asSeenOn?.let { AsSeenOnBar(input = it) }
         Box(modifier = Modifier.weight(1f)) {
             content()
         }
@@ -49,10 +52,14 @@ internal fun AppDetailModeFrame(
 }
 
 @Composable
-internal fun AsSeenOnBar(recordedAt: Instant, modifier: Modifier = Modifier) {
+internal fun AsSeenOnBar(input: AppDetailInput.Historical, modifier: Modifier = Modifier) {
     var showExplanation by rememberSaveable { mutableStateOf(false) }
-    val date = recordedAt.historyFullDate()
-    val text = stringResource(R.string.app_history_as_seen_on, date)
+    val date = input.capturedAt.historyFullDate()
+    val recording = when (val recordedOn = input.recordedOn) {
+        RecordedOn.ThisDevice -> date
+        is RecordedOn.OtherDevice -> stringResource(HistoryR.string.app_history_summary_join, date, recordedOn.deviceName)
+    }
+    val text = stringResource(R.string.app_history_as_seen_on, recording)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -93,7 +100,7 @@ internal fun AsSeenOnBar(recordedAt: Instant, modifier: Modifier = Modifier) {
         RationaleBottomSheet(
             row = InfoRow(
                 label = stringResource(R.string.app_history_as_seen_on_label),
-                value = date,
+                value = recording,
                 rationale = stringResource(R.string.app_history_as_seen_on_explanation),
             ),
             onDismiss = { showExplanation = false },
@@ -101,11 +108,25 @@ internal fun AsSeenOnBar(recordedAt: Instant, modifier: Modifier = Modifier) {
     }
 }
 
+internal val PreviewHistoricalInput = AppDetailInput.Historical(
+    packageName = "com.spotify.music",
+    snapshotId = 1,
+    capturedAt = Instant.ofEpochMilli(1_773_014_400_000),
+)
+
 @Preview
 @Composable
 private fun AsSeenOnBarPreview() {
     ApkAnalyzerTheme {
-        AsSeenOnBar(recordedAt = Instant.ofEpochMilli(1_773_014_400_000))
+        AsSeenOnBar(input = PreviewHistoricalInput)
+    }
+}
+
+@Preview
+@Composable
+private fun AsSeenOnBarOtherDevicePreview() {
+    ApkAnalyzerTheme {
+        AsSeenOnBar(input = PreviewHistoricalInput.copy(recordedOn = RecordedOn.OtherDevice(deviceId = "pixel-6", deviceName = "Pixel 6")))
     }
 }
 
@@ -113,6 +134,6 @@ private fun AsSeenOnBarPreview() {
 @Composable
 private fun AsSeenOnBarDarkPreview() {
     ApkAnalyzerTheme(isDarkTheme = true) {
-        AsSeenOnBar(recordedAt = Instant.ofEpochMilli(1_773_014_400_000))
+        AsSeenOnBar(input = PreviewHistoricalInput)
     }
 }

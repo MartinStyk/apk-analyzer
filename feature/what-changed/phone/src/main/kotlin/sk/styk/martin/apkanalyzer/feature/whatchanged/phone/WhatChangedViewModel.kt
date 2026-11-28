@@ -7,7 +7,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -18,6 +17,7 @@ import sk.styk.martin.apkanalyzer.core.apphistory.api.capture.AppHistoryRecordin
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.AppHistoryRepository
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryAppTimeline
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryChangedApp
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDevice
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDeviceTimeline
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.changeCount
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.hasCertificateChange
@@ -31,9 +31,11 @@ import sk.styk.martin.apkanalyzer.core.apps.api.InstalledAppsRepository
 import sk.styk.martin.apkanalyzer.core.common.clipboard.ClipboardManager
 import sk.styk.martin.apkanalyzer.core.common.clipboard.CopyResult
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
+import sk.styk.martin.apkanalyzer.core.common.coroutines.combine
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.core.common.settings.Key
 import sk.styk.martin.apkanalyzer.core.common.settings.PersistenceRepository
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.RecordedOn
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.LockableRow
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.WhatChangedAccessPolicy
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.WhatChangedProSummarizer
@@ -92,6 +94,10 @@ internal class WhatChangedViewModel @Inject constructor(
 
             is WhatChangedAction.OpenAppHistory -> sendEvent(WhatChangedEvent.NavigateToAppHistory(action.packageName, action.appName))
 
+            is WhatChangedAction.OpenOtherDevice -> sendEvent(
+                WhatChangedEvent.NavigateToOtherDevice(RecordedOn.OtherDevice(deviceId = action.device.id.value, deviceName = action.device.name)),
+            )
+
             is WhatChangedAction.OpenLocked -> viewModelScope.launch(dispatcherProvider.default()) {
                 val summary = proSummarizer.summarize(appHistoryRepository.deviceTimeline().first())
                 eventChannel.send(WhatChangedEvent.NavigateToPaywall(action.placement, summary))
@@ -120,7 +126,8 @@ internal class WhatChangedViewModel @Inject constructor(
                 pickedRange,
                 accessPolicy.hasPro(),
                 recordingRepository.recording(),
-            ) { timeline, installed, picked, hasPro, recording ->
+                appHistoryRepository.otherDevices(),
+            ) { timeline, installed, picked, hasPro, recording, otherDevices ->
                 val range = picked ?: initialRange
                 timeline.toState(
                     range = range,
@@ -128,6 +135,7 @@ internal class WhatChangedViewModel @Inject constructor(
                     installed = installed,
                     hasPro = hasPro,
                     isRecordingOff = recording == AppHistoryRecording.Off,
+                    otherDevices = otherDevices,
                 )
             }.collect { state.value = it }
         }
@@ -143,11 +151,12 @@ internal class WhatChangedViewModel @Inject constructor(
         installed: Set<PackageName>,
         hasPro: Boolean,
         isRecordingOff: Boolean,
+        otherDevices: List<AppHistoryDevice>,
     ): WhatChangedState = when (this) {
         AppHistoryDeviceTimeline.Unavailable -> WhatChangedState.Error
 
-        is AppHistoryDeviceTimeline.Available -> toLoadedState(range, previousVisit, installed, hasPro, isRecordingOff)
-            ?: WhatChangedState.Empty(isRecordingOff)
+        is AppHistoryDeviceTimeline.Available -> toLoadedState(range, previousVisit, installed, hasPro, isRecordingOff, otherDevices)
+            ?: WhatChangedState.Empty(isRecordingOff = isRecordingOff, otherDevices = otherDevices)
     }
 
     private fun AppHistoryDeviceTimeline.Available.toLoadedState(
@@ -156,6 +165,7 @@ internal class WhatChangedViewModel @Inject constructor(
         installed: Set<PackageName>,
         hasPro: Boolean,
         isRecordingOff: Boolean,
+        otherDevices: List<AppHistoryDevice>,
     ): WhatChangedState.Loaded? {
         val recordingSince = recordingSince ?: return null
         val since = range.since(now = Instant.now(), previousVisit = previousVisit, recordingSince = recordingSince)
@@ -201,6 +211,7 @@ internal class WhatChangedViewModel @Inject constructor(
                 else -> null
             },
             isRecordingOff = isRecordingOff,
+            otherDevices = otherDevices,
         )
     }
 

@@ -29,3 +29,6 @@ val AppDetailInput.installedPackage: PackageName?
 
 val AppDetailInput.recordedAt: Instant?
     get() = (this as? AppDetailInput.Historical)?.capturedAt
+
+val AppDetailInput.historical: AppDetailInput.Historical?
+    get() = this as? AppDetailInput.Historical

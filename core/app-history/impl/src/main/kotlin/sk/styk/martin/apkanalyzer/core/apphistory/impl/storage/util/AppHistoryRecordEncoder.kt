@@ -23,38 +23,37 @@ internal class AppHistoryRecordEncoder @Inject constructor(private val digestMan
     }
 
     private fun hashSections(record: AppHistoryRecord): HashedSections {
-        val packageName = record.packageName.value
         val detail = record.detail
         return HashedSections(
-            permissions = hashSection(packageName, detail.permissions.toSnapshot()),
-            activities = hashSection(packageName, detail.activities.map { it.toSnapshot() }.sortedBy { it.name }),
-            services = hashSection(packageName, detail.services.map { it.toSnapshot() }.sortedBy { it.name }),
-            receivers = hashSection(packageName, detail.receivers.map { it.toSnapshot() }.sortedBy { it.name }),
-            providers = hashSection(packageName, detail.contentProviders.map { it.toSnapshot() }.sortedBy { it.name }),
-            features = hashSection(packageName, detail.features.map { it.toSnapshot() }.sortedBy { snapshotJson.encodeToString(it) }),
-            signing = hashSection(packageName, detail.signing.toSnapshot()),
-            installedSplits = hashSection(packageName, detail.info.installedSplits.map { it.toSnapshot() }.sortedBy { it.fileName }),
+            permissions = hashSection(detail.permissions.toSnapshot()),
+            activities = hashSection(detail.activities.map { it.toSnapshot() }.sortedBy { it.name }),
+            services = hashSection(detail.services.map { it.toSnapshot() }.sortedBy { it.name }),
+            receivers = hashSection(detail.receivers.map { it.toSnapshot() }.sortedBy { it.name }),
+            providers = hashSection(detail.contentProviders.map { it.toSnapshot() }.sortedBy { it.name }),
+            features = hashSection(detail.features.map { it.toSnapshot() }.sortedBy { snapshotJson.encodeToString(it) }),
+            signing = hashSection(detail.signing.toSnapshot()),
+            installedSplits = hashSection(detail.info.installedSplits.map { it.toSnapshot() }.sortedBy { it.fileName }),
             nativeLibraries = record.nativeLibraries.valueOrNull()?.let { libraries ->
                 val sorted = libraries.files.map { it.toSnapshot() }.sortedWith(compareBy({ it.name }, { it.abi }, { it.containingApkFileName }))
-                hashSection(packageName, sorted)
+                hashSection(sorted)
             },
             signingScheme = (record.signingScheme as? CapturedSection.Captured)?.let { captured ->
-                hashSection(packageName, captured.value?.map { it.name }?.sorted())
+                hashSection(captured.value?.map { it.name }?.sorted())
             },
         )
     }
 
-    private inline fun <reified T> hashSection(packageName: String, content: T): HashedSection {
+    private inline fun <reified T> hashSection(content: T): HashedSection {
         val serialized = snapshotJson.encodeToString(content)
         val hash = digestManager.sha256Digest(serialized).take(SECTION_HASH_HEX_LENGTH).toULong(radix = 16).toLong()
-        return HashedSection(hash, AppHistoryBlobEntity(packageName = packageName, hash = hash, content = serialized.compressBlob()))
+        return HashedSection(hash, AppHistoryBlobEntity(hash = hash, content = serialized.compressBlob()))
     }
 
     private fun AppHistoryRecord.toSnapshotEntity(sections: HashedSections): AppHistorySnapshotEntity {
         val info = detail.info
         return AppHistorySnapshotEntity(
             packageName = packageName.value,
-            deviceId = captureKey.deviceId,
+            deviceId = captureKey.deviceId.value,
             capturedAt = capturedAt.toEpochMilli(),
             blobFormatVersion = BLOB_FORMAT_VERSION,
             firstInstallTime = captureKey.firstInstallTime.toEpochMilli(),

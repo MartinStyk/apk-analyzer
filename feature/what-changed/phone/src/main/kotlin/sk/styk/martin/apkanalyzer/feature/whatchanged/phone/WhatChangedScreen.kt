@@ -51,10 +51,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.filterNotNull
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDevice
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryEntry
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistorySummaryPart
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryVersion
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.ValueChange
+import sk.styk.martin.apkanalyzer.core.common.model.DeviceId
 import sk.styk.martin.apkanalyzer.core.common.model.megabytes
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
@@ -69,6 +71,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Text
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.TextButton
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.navigationBarContentPadding
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.format.historyDate
+import sk.styk.martin.apkanalyzer.core.designsystem.phone.format.historyDateRange
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.lazylist.ListItemPosition
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.lazylist.itemsPositioned
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.lazylist.shape
@@ -77,6 +80,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.modifier.shimmer
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.Shapes
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.RecordedOn
 import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedPlacement
 import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedProSummary
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.LockableRow
@@ -90,6 +94,7 @@ import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.LockedRow
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.ProUnlockBar
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.ProUnlockCard
 import java.time.Instant
+import sk.styk.martin.apkanalyzer.core.apphistory.api.R as HistoryR
 
 private const val PRO_CARD_KEY = "pro-card"
 private val ProBarSpace = 96.dp
@@ -101,6 +106,7 @@ internal fun WhatChangedScreen(
     onNavigateToChange: (packageName: String, snapshotId: Long, appName: String) -> Unit,
     onNavigateToFullDetail: (AppDetailInput.Historical) -> Unit,
     onNavigateToAppHistory: (packageName: String, appName: String) -> Unit,
+    onNavigateToOtherDevice: (RecordedOn.OtherDevice) -> Unit,
     onNavigateToPaywall: (WhatChangedPlacement, WhatChangedProSummary?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: WhatChangedViewModel = hiltViewModel(),
@@ -116,6 +122,7 @@ internal fun WhatChangedScreen(
                 is WhatChangedEvent.NavigateToChange -> onNavigateToChange(event.packageName, event.snapshotId, event.appName)
                 is WhatChangedEvent.NavigateToFullDetail -> onNavigateToFullDetail(event.input)
                 is WhatChangedEvent.NavigateToAppHistory -> onNavigateToAppHistory(event.packageName, event.appName)
+                is WhatChangedEvent.NavigateToOtherDevice -> onNavigateToOtherDevice(event.recordedOn)
                 is WhatChangedEvent.NavigateToPaywall -> onNavigateToPaywall(event.placement, event.summary)
                 WhatChangedEvent.ShowCopiedFeedback -> Toast.makeText(context, R.string.what_changed_copied, Toast.LENGTH_SHORT).show()
             }
@@ -147,7 +154,15 @@ private fun WhatChangedContent(
 
             is WhatChangedState.Empty -> {
                 if (state.isRecordingOff) RecordingOffNotice(onTurnOn = { onAction(WhatChangedAction.TurnOnRecording) })
-                HistoryEmpty()
+                HistoryEmpty {
+                    state.otherDevices.forEach { device ->
+                        OtherDeviceCard(
+                            device = device,
+                            onClick = { onAction(WhatChangedAction.OpenOtherDevice(device)) },
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
+                }
             }
 
             is WhatChangedState.Loaded -> {
@@ -359,6 +374,23 @@ private fun LoadedContent(
                     UninstalledAppRow(app = item, position = position, onAction = onAction, modifier = Modifier.animateItem())
                 }
             }
+            if (state.otherDevices.isNotEmpty()) {
+                item(key = "other-devices-header") {
+                    ListSectionHeader(
+                        title = stringResource(R.string.what_changed_section_other_devices).uppercase(locale),
+                        modifier = Modifier.animateItem(),
+                    )
+                }
+                items(items = state.otherDevices, key = { "other-device-${it.id.value}" }) { device ->
+                    OtherDeviceCard(
+                        device = device,
+                        onClick = { onAction(WhatChangedAction.OpenOtherDevice(device)) },
+                        modifier = Modifier
+                            .animateItem()
+                            .padding(bottom = 8.dp),
+                    )
+                }
+            }
         }
         AnimatedVisibility(
             visible = showBar,
@@ -420,6 +452,21 @@ private fun <T> LazyListScope.rowGroup(
             is LockableRow.Readable -> readableRow(row.item, position)
         }
     }
+}
+
+@Composable
+private fun OtherDeviceCard(
+    device: AppHistoryDevice,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    InfoCard(
+        icon = ApkAnalyzerIcons.Screen,
+        title = stringResource(HistoryR.string.app_history_from_device, device.name),
+        body = historyDateRange(LocalContext.current, device.firstRecordedAt, device.lastRecordedAt),
+        onClick = onClick,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -620,6 +667,14 @@ private val PreviewLoaded = WhatChangedState.Loaded(
     lockedAppCount = 3,
     proCardSection = WhatChangedSection.NeedsAttention,
     isRecordingOff = false,
+    otherDevices = emptyList(),
+)
+
+private val PreviewPixel6 = AppHistoryDevice(
+    id = DeviceId("pixel-6"),
+    name = "Pixel 6",
+    firstRecordedAt = PreviewNow.minusSeconds(600 * 86_400L),
+    lastRecordedAt = PreviewNow.minusSeconds(40 * 86_400L),
 )
 
 private val PreviewPro = PreviewLoaded.copy(
@@ -648,6 +703,14 @@ private fun WhatChangedProPreview() {
     }
 }
 
+@Preview(heightDp = 1400)
+@Composable
+private fun WhatChangedOtherDevicePreview() {
+    ApkAnalyzerTheme {
+        WhatChangedContent(state = PreviewPro.copy(otherDevices = listOf(PreviewPixel6)), onAction = {})
+    }
+}
+
 @Preview
 @Composable
 private fun WhatChangedNothingInRangePreview() {
@@ -670,7 +733,7 @@ private fun WhatChangedNothingInRangePreview() {
 @Composable
 private fun WhatChangedEmptyPreview() {
     ApkAnalyzerTheme {
-        WhatChangedContent(state = WhatChangedState.Empty(isRecordingOff = false), onAction = {})
+        WhatChangedContent(state = WhatChangedState.Empty(isRecordingOff = false, otherDevices = emptyList()), onAction = {})
     }
 }
 
@@ -679,6 +742,14 @@ private fun WhatChangedEmptyPreview() {
 private fun WhatChangedRecordingOffPreview() {
     ApkAnalyzerTheme {
         WhatChangedContent(state = PreviewPro.copy(isRecordingOff = true), onAction = {})
+    }
+}
+
+@Preview
+@Composable
+private fun WhatChangedEmptyWithOtherDevicePreview() {
+    ApkAnalyzerTheme {
+        WhatChangedContent(state = WhatChangedState.Empty(isRecordingOff = false, otherDevices = listOf(PreviewPixel6)), onAction = {})
     }
 }
 

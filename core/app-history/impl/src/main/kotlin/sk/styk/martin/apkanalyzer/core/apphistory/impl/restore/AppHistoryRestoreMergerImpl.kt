@@ -11,6 +11,7 @@ import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.AppHisto
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.entity.AppHistoryBlobEntity
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.entity.AppHistoryDeviceEntity
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.entity.AppHistorySnapshotEntity
+import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.withAppHistoryMigrations
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.core.common.coroutines.runCatchingCancellable
 import sk.styk.martin.apkanalyzer.core.common.logger.Logger
@@ -56,7 +57,9 @@ internal class AppHistoryRestoreMergerImpl @Inject constructor(
     }
 
     private suspend fun readStagedData(): StagedData {
-        val stagingDatabase = Room.databaseBuilder(context, AppHistoryDatabase::class.java, APP_HISTORY_STAGING_DATABASE_NAME).build()
+        val stagingDatabase = Room.databaseBuilder(context, AppHistoryDatabase::class.java, APP_HISTORY_STAGING_DATABASE_NAME)
+            .withAppHistoryMigrations()
+            .build()
         return try {
             val readDao = stagingDatabase.appHistoryReadDao()
             StagedData(readDao.allSnapshots().map { it.copy(id = 0) }, readDao.allBlobs(), readDao.allDevices())

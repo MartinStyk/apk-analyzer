@@ -13,6 +13,7 @@
     <string name="what_changed_section_attention">확인 필요</string>
     <string name="what_changed_section_changed_apps">변경된 앱</string>
     <string name="what_changed_section_uninstalled">더 이상 설치되어 있지 않음</string>
+    <string name="what_changed_section_other_devices">다른 장치</string>
     <string name="what_changed_new_app">새 앱</string>
     <string name="what_changed_no_net_change">결과적으로 변경 없음</string>
     <string name="what_changed_reverted">%1$s에 되돌려짐</string>

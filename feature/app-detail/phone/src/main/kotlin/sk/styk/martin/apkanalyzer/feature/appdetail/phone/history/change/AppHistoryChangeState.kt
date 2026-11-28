@@ -15,6 +15,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.signing.Certificate
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
 import sk.styk.martin.apkanalyzer.core.common.model.AppSize
 import sk.styk.martin.apkanalyzer.core.common.model.ChangeDirection
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.RecordedOn
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.AppDetailInsight
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.appcomponents.ComponentItem
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.history.HistoryVersionTag
@@ -144,6 +145,7 @@ internal sealed interface AppHistoryChangeState {
         val kind: AppHistoryEntry.Change.Kind,
         val timestamp: Instant,
         val capturedAt: Instant,
+        val recordedOn: RecordedOn,
         val version: AppHistoryVersion,
         val versionChange: ValueChange<AppHistoryVersion>?,
         val versionTag: HistoryVersionTag?,

@@ -14,11 +14,14 @@ only, is described under [TV Module](#tv-module).
 
 * `api` owns `AppDetailInput`, the one description of what app detail shows: an installed package, an
   APK file, or a recorded version. It also owns `AppHistoryTimelineNavKey` and `AppHistoryChangeNavKey`,
-  because `feature:what-changed` opens a per-app timeline and change detail.
+  because `feature:what-changed` opens a per-app timeline and change detail, and `RecordedOn`, which
+  names the phone a recorded version, timeline, or change belongs to: this one, or another by id and
+  name. It holds the raw id because `api` depends on nothing; `phone` wraps it in `DeviceId`.
 * `domain` (`sk.styk.martin.apkanalyzer.feature.appdetail.domain`) is shared by `phone` and `tv`:
   `AppDetailSectionRepository`, which loads each section for an `AppDetailInput` from the live
   repositories or from `core:app-history`; `SectionErrorReason` with `toSectionErrorReason()`; and the input helpers
-  `isHistorical`, `isOnDevice`, `liveReference`, `installedPackage`, `iconReference`, and `recordedAt`.
+  `isHistorical`, `isOnDevice`, `liveReference`, `installedPackage`, `iconReference`, `recordedAt`,
+  and `historical`.
 
 ## Package Map
 
@@ -65,9 +68,13 @@ a past state means nothing to them.
   recents, launching components, disabled-component state). A historical input has neither, so it cannot reach them by accident.
   A mode check reads `isHistorical` or `isOnDevice`, never a null `liveReference` or `recordedAt`.
 * **One label.** Every app-detail stateless content composable wraps its root in `AppDetailModeFrame`
-  with the input's `recordedAt` (section sub-screens get this via `AppDetailSectionScaffold`), which
-  pins `AsSeenOnBar` above the screen in every state and shows it in previews. A new app-detail
-  destination must do the same.
+  with the input's `historical` (section sub-screens get this via `AppDetailSectionScaffold`), which
+  pins `AsSeenOnBar` above the screen in every state and shows it in previews. The bar adds the phone
+  name when the version was recorded on another phone. A new app-detail destination must do the same.
+* **One phone per timeline.** The timeline, change detail, and a recorded version carry their
+  `RecordedOn` and read only that phone's history (`history/HistoryTimelines.kt`). This phone's
+  timeline links each other phone with history of the app ("History from Pixel 6") below its oldest
+  row; another phone's timeline is titled with that phone's name and links nothing further.
 * **Judge as of the recorded date, against no device.** Dates are judged at `recordedAt ?: now`: the
   capture date for a historical input, now otherwise. That covers certificate validity, "not yet valid", unused
   time, and recency badges. Device facts (features, ABIs, SDK) need a live app, so a screen reads them

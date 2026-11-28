@@ -13,6 +13,7 @@
     <string name="what_changed_section_attention">Requiere atención</string>
     <string name="what_changed_section_changed_apps">Apps con cambios</string>
     <string name="what_changed_section_uninstalled">Ya no instaladas</string>
+    <string name="what_changed_section_other_devices">Otros dispositivos</string>
     <string name="what_changed_new_app">App nueva</string>
     <string name="what_changed_no_net_change">Sin cambios netos</string>
     <string name="what_changed_reverted">Revertido el %1$s</string>

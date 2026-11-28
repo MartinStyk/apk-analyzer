@@ -56,8 +56,9 @@ exception is `InactiveSearchBar`, which lives in `SearchBarInactive.kt`.
   `InfoCardTone` picks the meaning: `Info` introduces a screen or says what it shows, `Attention`
   flags something worth a look, `Warning` flags a problem, and `Pro` identifies a paid-tier prompt
   with the shared gold colors.
-  Use it rather than a feature-local tinted card or banner; pass a clickable modifier when the card
-  leads somewhere.
+  Use it rather than a feature-local tinted card or banner; pass `onClick` when the card leads
+  somewhere, which makes the whole card the touch target and adds a chevron unless a
+  `trailingAction` is given.
 * `SwipeDismiss` wraps content that can be dismissed by swiping in either direction. The caller
   removes it on `onDismiss` and provides a visible dismiss action as an alternative to swiping.
 * `AppRow` (and `AppRowSkeleton`) is the shared installed-app row: icon, name, package, and a

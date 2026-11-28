@@ -23,6 +23,8 @@ import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.APP_HIST
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.AppHistoryDatabase
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.AppHistoryReadDao
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.AppHistoryWriteDao
+import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.blobsOf
+import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.withAppHistoryMigrations
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.core.common.coroutines.runCatchingCancellable
 import sk.styk.martin.apkanalyzer.core.common.file.DocumentFileManager
@@ -117,6 +119,7 @@ internal class AppHistoryStorageRepositoryImpl @Inject constructor(
     private suspend fun <T> withTransferDatabase(file: File, block: suspend (AppHistoryDatabase) -> T): T {
         val database = Room.databaseBuilder(context, AppHistoryDatabase::class.java, file.absolutePath)
             .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
+            .withAppHistoryMigrations()
             .build()
         return try {
             block(database)
@@ -128,8 +131,8 @@ internal class AppHistoryStorageRepositoryImpl @Inject constructor(
     private suspend fun copyHistory(from: AppHistoryReadDao, to: AppHistoryWriteDao): Int {
         val snapshotsByPackage = from.allSnapshots().map { it.copy(id = 0) }.groupBy { it.packageName }
         val devices = from.allDevices()
-        return snapshotsByPackage.count { (packageName, snapshots) ->
-            to.mergeRestoredData(snapshots, from.blobs(packageName), devices).any { it != IGNORED_ROW_ID }
+        return snapshotsByPackage.values.count { snapshots ->
+            to.mergeRestoredData(snapshots, from.blobsOf(snapshots), devices).any { it != IGNORED_ROW_ID }
         }
     }
 }

@@ -10,9 +10,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.AppHistoryRepository
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDevice
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryEntry
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryTimeline
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.changeCount
@@ -27,8 +30,10 @@ import sk.styk.martin.apkanalyzer.core.common.clipboard.CopyResult
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.RecordedOn
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.analytics.AppDetailAnalytics
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.analytics.AppDetailAnalyticsEvent
+import sk.styk.martin.apkanalyzer.feature.appdetail.phone.history.timeline
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.history.versionTag
 import java.time.YearMonth
 import java.time.ZoneId
@@ -38,6 +43,7 @@ private const val FEW_CHANGES_LIMIT = 5
 @HiltViewModel(assistedFactory = AppHistoryTimelineViewModel.Factory::class)
 internal class AppHistoryTimelineViewModel @AssistedInject constructor(
     @Assisted private val packageName: String,
+    @Assisted private val recordedOn: RecordedOn,
     private val appHistoryRepository: AppHistoryRepository,
     private val permissionLabelProvider: PermissionLabelProvider,
     private val clipboardManager: ClipboardManager,
@@ -47,7 +53,7 @@ internal class AppHistoryTimelineViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(packageName: String): AppHistoryTimelineViewModel
+        fun create(packageName: String, recordedOn: RecordedOn): AppHistoryTimelineViewModel
     }
 
     private var isOpenTracked = false
@@ -71,6 +77,10 @@ internal class AppHistoryTimelineViewModel @AssistedInject constructor(
 
             is AppHistoryTimelineAction.OpenRow -> openRow(action.row)
 
+            is AppHistoryTimelineAction.OpenOtherDevice -> sendEvent(
+                AppHistoryTimelineEvent.NavigateToOtherDevice(RecordedOn.OtherDevice(deviceId = action.device.id.value, deviceName = action.device.name)),
+            )
+
             is AppHistoryTimelineAction.CopyRow -> {
                 if (clipboardManager.copy(action.label, action.value) == CopyResult.FeedbackNotShown) {
                     sendEvent(AppHistoryTimelineEvent.ShowCopiedFeedback)
@@ -88,6 +98,7 @@ internal class AppHistoryTimelineViewModel @AssistedInject constructor(
                         packageName = packageName,
                         snapshotId = row.snapshotId,
                         capturedAt = row.capturedAt,
+                        recordedOn = recordedOn,
                     ),
                 ),
             )
@@ -100,10 +111,15 @@ internal class AppHistoryTimelineViewModel @AssistedInject constructor(
         loadJob?.cancel()
         state.value = AppHistoryTimelineState.Loading
         loadJob = viewModelScope.launch(dispatcherProvider.default()) {
-            appHistoryRepository.timeline(PackageName(packageName)).collect { timeline ->
-                trackOpened(timeline)
-                state.value = timeline.toState()
+            val otherDevices = when (recordedOn) {
+                RecordedOn.ThisDevice -> appHistoryRepository.otherDevices(PackageName(packageName))
+                is RecordedOn.OtherDevice -> flowOf(emptyList())
             }
+            combine(appHistoryRepository.timeline(packageName, recordedOn), otherDevices) { timeline, devices -> timeline to devices }
+                .collect { (timeline, devices) ->
+                    trackOpened(timeline)
+                    state.value = timeline.toState(devices)
+                }
         }
     }
 
@@ -128,18 +144,19 @@ internal class AppHistoryTimelineViewModel @AssistedInject constructor(
         )
     }
 
-    private fun AppHistoryTimeline.toState(): AppHistoryTimelineState = when (this) {
+    private fun AppHistoryTimeline.toState(otherDevices: List<AppHistoryDevice>): AppHistoryTimelineState = when (this) {
         AppHistoryTimeline.Unavailable -> AppHistoryTimelineState.Error
-        is AppHistoryTimeline.Available -> entries.toLoadedState() ?: AppHistoryTimelineState.Empty
+        is AppHistoryTimeline.Available -> entries.toLoadedState(otherDevices) ?: AppHistoryTimelineState.Empty(otherDevices)
     }
 
-    private fun List<AppHistoryEntry>.toLoadedState(): AppHistoryTimelineState.Loaded? {
+    private fun List<AppHistoryEntry>.toLoadedState(otherDevices: List<AppHistoryDevice>): AppHistoryTimelineState.Loaded? {
         val since = recordingSince ?: return null
         return AppHistoryTimelineState.Loaded(
             appName = first().snapshot.applicationName,
             recordingSince = since,
             changeCount = changeCount,
             months = map { it.toRow() }.withTimeOnSharedDays().groupedByMonth(),
+            otherDevices = otherDevices,
         )
     }
 

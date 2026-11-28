@@ -37,6 +37,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.format.historyMonth
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.lazylist.itemsPositioned
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.RecordedOn
 import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedProSummary
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.R
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.LockableRow
@@ -49,15 +50,17 @@ import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.HistoryLo
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.LockedRow
 import java.time.Instant
 import java.time.YearMonth
+import sk.styk.martin.apkanalyzer.core.apphistory.api.R as HistoryR
 
 @Composable
 internal fun WhatChangedLogScreen(
+    recordedOn: RecordedOn,
     onBack: () -> Unit,
     onNavigateToChange: (packageName: String, snapshotId: Long, appName: String) -> Unit,
     onNavigateToFullDetail: (AppDetailInput.Historical) -> Unit,
     onNavigateToPaywall: (WhatChangedProSummary?) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: WhatChangedLogViewModel = hiltViewModel(),
+    viewModel: WhatChangedLogViewModel = hiltViewModel { factory: WhatChangedLogViewModel.Factory -> factory.create(recordedOn) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -74,7 +77,7 @@ internal fun WhatChangedLogScreen(
         }
     }
 
-    WhatChangedLogContent(state = state, onAction = viewModel::onAction, modifier = modifier)
+    WhatChangedLogContent(state = state, onAction = viewModel::onAction, modifier = modifier, recordedOn = recordedOn)
 }
 
 @Composable
@@ -82,13 +85,20 @@ private fun WhatChangedLogContent(
     state: WhatChangedLogState,
     onAction: (WhatChangedLogAction) -> Unit,
     modifier: Modifier = Modifier,
+    recordedOn: RecordedOn = RecordedOn.ThisDevice,
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(AppTheme.colors.background),
     ) {
-        Toolbar(title = stringResource(R.string.what_changed_full_history), onBack = { onAction(WhatChangedLogAction.Back) })
+        Toolbar(
+            title = when (recordedOn) {
+                RecordedOn.ThisDevice -> stringResource(R.string.what_changed_full_history)
+                is RecordedOn.OtherDevice -> stringResource(HistoryR.string.app_history_from_device, recordedOn.deviceName)
+            },
+            onBack = { onAction(WhatChangedLogAction.Back) },
+        )
         when (state) {
             WhatChangedLogState.Loading -> HistoryLoading()
             WhatChangedLogState.Error -> HistoryError(onRetry = { onAction(WhatChangedLogAction.Retry) })
@@ -242,6 +252,18 @@ private val PreviewLoaded = WhatChangedLogState.Loaded(
 private fun WhatChangedLogPreview() {
     ApkAnalyzerTheme {
         WhatChangedLogContent(state = PreviewLoaded, onAction = {})
+    }
+}
+
+@Preview
+@Composable
+private fun WhatChangedLogOtherDevicePreview() {
+    ApkAnalyzerTheme {
+        WhatChangedLogContent(
+            state = PreviewLoaded,
+            onAction = {},
+            recordedOn = RecordedOn.OtherDevice(deviceId = "pixel-6", deviceName = "Pixel 6"),
+        )
     }
 }
 

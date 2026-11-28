@@ -2,6 +2,7 @@
 <resources>
     <string name="app_history_signing_method_changed">署名方式が変更されました</string>
     <string name="app_history_reinstalled">削除後に再インストール</string>
+    <string name="app_history_from_device">%1$s の履歴</string>
     <string name="app_history_version">バージョン %1$s</string>
     <string name="app_history_version_with_code">%1$s (%2$d)</string>
     <string name="app_history_value_change">%1$s → %2$s</string>

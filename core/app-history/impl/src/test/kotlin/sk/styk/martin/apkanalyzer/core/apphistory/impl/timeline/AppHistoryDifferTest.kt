@@ -18,6 +18,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.model.Detail.WhatsApp
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibraries
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibraryFile
 import sk.styk.martin.apkanalyzer.core.common.model.AppSize
+import sk.styk.martin.apkanalyzer.core.common.model.DeviceId
 import sk.styk.martin.apkanalyzer.core.common.model.megabytes
 import java.time.Instant
 
@@ -155,7 +156,7 @@ private fun aRecord(
     packageName = WhatsApp.info.packageName,
     capturedAt = Instant.ofEpochMilli(1_000),
     captureKey = AppHistoryCaptureKey(
-        deviceId = "device",
+        deviceId = DeviceId("device"),
         firstInstallTime = Instant.ofEpochMilli(1_000),
         lastUpdateTime = Instant.ofEpochMilli(1_000),
         versionCode = 1,

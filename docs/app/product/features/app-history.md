@@ -59,9 +59,10 @@ of them as alerts.
   its own baseline; restored history never stands in for it.
 - **The per-app timeline and What Changed** show only this phone. Moving to a new phone is not a
   change, so it has no row, no count, and no alert.
-- **History from an earlier phone** stays reachable as that phone's own history: an "Earlier on
-  Pixel 6" link below an app's "First recorded" row, and each earlier phone listed in What Changed,
-  opening that phone's change log. Its entries are compared only with each other.
+- **History from another phone** stays reachable as that phone's own history: a "History from
+  Pixel 6" link below an app's oldest row, and an Other devices section in What Changed that opens
+  each phone's change log. A phone goes by the name its owner gave it, or by its manufacturer and
+  model. Its entries are compared only with each other.
 - **Old-version detail** adds the phone to its label when it is not this one ("As seen on 12 March
   2025 · Pixel 6") and offers a comparison with this phone's latest snapshot of the app: a summary
   card opening the full comparison. Both sides are named, rows that can differ by phone alone — APK
@@ -73,7 +74,8 @@ of them as alerts.
 The phone is `ANDROID_ID`. A backup does not carry it and reinstalling Apk Analyzer keeps it, so a
 restore onto the same phone continues its history while a restore onto a new phone starts another. A
 factory reset makes the same hardware a new phone. Built so far: per-phone capture, timeline, and What
-Changed; the earlier-phone views and the old-version comparison are not.
+Changed, other phones' history, and the phone name in old-version labels; the old-version comparison
+is not.
 
 ### State moves on two tiers
 
@@ -116,12 +118,13 @@ captured at all (they were nearly a quarter of history storage and R1 never diff
 decision to start diffing them would cover only history recorded after capture begins.
 
 Storage is handled by **content addressing** rather than by delta chains. Permission sets, component
-sets, certificates and library lists are hashed into per-package tables; a snapshot row is scalars
-plus foreign keys into them. An update that changes nothing but `versionCode` and size reuses every
-set and costs about a hundred bytes. Scoping the hash tables per package, rather than sharing them
-globally, means deleting one app's entire history is a direct delete, not a garbage-collection sweep
-over what other apps might still reference. That gives delta-like efficiency without a chain's
-fragility — no keyframes, no reconstruct-by-replay, no corruption blast radius.
+sets, certificates and library lists are hashed into one table shared by every app and phone; a
+snapshot row is scalars plus the hashes of its sections. An update that changes nothing but
+`versionCode` and size reuses every set and costs about a hundred bytes, and two apps with the same
+section — an empty list, a shared platform certificate — store it once. Deleting history removes the
+snapshots and then whatever no snapshot still references, in one transaction. That gives delta-like
+efficiency without a chain's fragility — no keyframes, no reconstruct-by-replay, no corruption blast
+radius.
 
 It also makes the read path naturally tiered, which is exactly what the screens need:
 

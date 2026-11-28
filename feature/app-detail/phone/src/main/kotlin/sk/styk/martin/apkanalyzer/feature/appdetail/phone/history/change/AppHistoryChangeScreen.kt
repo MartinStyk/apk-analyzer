@@ -76,6 +76,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.modifier.card
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.Shapes
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.RecordedOn
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.AppDetailInsight
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.label
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
@@ -115,11 +116,12 @@ internal fun AppHistoryChangeScreen(
     packageName: String,
     snapshotId: Long,
     appName: String,
+    recordedOn: RecordedOn,
     onBack: () -> Unit,
     onNavigateToFullDetail: (AppDetailInput.Historical) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AppHistoryChangeViewModel = hiltViewModel { factory: AppHistoryChangeViewModel.Factory ->
-        factory.create(packageName, snapshotId)
+        factory.create(packageName, snapshotId, recordedOn)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -206,7 +208,11 @@ private fun AppHistoryChangeState.Loaded.whenLine(): String {
         if (kind == AppHistoryEntry.Change.Kind.Updated) R.string.app_history_when_updated else R.string.app_history_when_reinstalled,
         date,
     )
-    return if (isSameDay) primary else stringResource(R.string.app_history_when_with_recorded, primary, recordedDate)
+    val line = if (isSameDay) primary else stringResource(R.string.app_history_when_with_recorded, primary, recordedDate)
+    return when (val device = recordedOn) {
+        RecordedOn.ThisDevice -> line
+        is RecordedOn.OtherDevice -> stringResource(HistoryR.string.app_history_summary_join, line, device.deviceName)
+    }
 }
 
 @Composable
@@ -895,11 +901,13 @@ private fun loadedState(
     sections: List<HistoryChangeSection> = emptyList(),
     versionChange: ValueChange<AppHistoryVersion>? = ValueChange(AppHistoryVersion(31200, "312.0"), AppHistoryVersion(31500, "315.0")),
     isSigningMethodUncomparable: Boolean = false,
+    recordedOn: RecordedOn = RecordedOn.ThisDevice,
 ) = AppHistoryChangeState.Loaded(
     appName = "Spotify",
     kind = kind,
     timestamp = sampleTimestamp,
     capturedAt = sampleCapturedAt,
+    recordedOn = recordedOn,
     version = AppHistoryVersion(31500, "315.0"),
     versionChange = versionChange,
     versionTag = null,
@@ -1076,6 +1084,18 @@ private fun AppHistoryChangeEmptyDiffPreview() {
     ApkAnalyzerTheme {
         AppHistoryChangeContent(
             state = loadedState(kind = AppHistoryEntry.Change.Kind.Reinstalled, versionChange = null),
+            fallbackAppName = "Spotify",
+            onAction = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun AppHistoryChangeOtherDevicePreview() {
+    ApkAnalyzerTheme {
+        AppHistoryChangeContent(
+            state = loadedState(sections = normalSections, recordedOn = RecordedOn.OtherDevice(deviceId = "pixel-6", deviceName = "Pixel 6")),
             fallbackAppName = "Spotify",
             onAction = {},
         )

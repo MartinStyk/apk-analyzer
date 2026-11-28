@@ -13,6 +13,7 @@
     <string name="what_changed_section_attention">需要注意</string>
     <string name="what_changed_section_changed_apps">有更改的應用程式</string>
     <string name="what_changed_section_uninstalled">已解除安裝</string>
+    <string name="what_changed_section_other_devices">其他裝置</string>
     <string name="what_changed_new_app">新應用程式</string>
     <string name="what_changed_no_net_change">整體沒有更改</string>
     <string name="what_changed_reverted">已於 %1$s 還原</string>
