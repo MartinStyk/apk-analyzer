@@ -80,8 +80,14 @@ class DataStoreFeatureFlagRepositoryTest {
         val statuses = overrides.observe().first()
 
         statuses.map { it.override } shouldBe
-            listOf(FeatureFlagOverride.Enabled, FeatureFlagOverride.Default, FeatureFlagOverride.Default, FeatureFlagOverride.Default)
-        statuses.map { it.isEnabled } shouldBe listOf(true, true, true, true)
+            listOf(
+                FeatureFlagOverride.Enabled,
+                FeatureFlagOverride.Default,
+                FeatureFlagOverride.Default,
+                FeatureFlagOverride.Default,
+                FeatureFlagOverride.Default,
+            )
+        statuses.map { it.isEnabled } shouldBe listOf(true, true, true, true, false)
     }
 
     @Test
