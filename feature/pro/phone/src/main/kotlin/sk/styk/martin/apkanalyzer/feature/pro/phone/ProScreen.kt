@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -67,6 +68,7 @@ private val PictureCardShape = RoundedCornerShape(16.dp)
 private val PlaceholderShape = RoundedCornerShape(4.dp)
 private val AuthorPhotoSize = 44.dp
 private val BuyButtonHeight = 56.dp
+private val SheetPadding = 24.dp
 private const val PLACEHOLDER_ALPHA = 0.3f
 
 @Composable
@@ -110,7 +112,7 @@ private fun ProContent(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = SheetPadding)
             .padding(bottom = 12.dp),
     ) {
         Column(
@@ -450,7 +452,7 @@ private fun SupportRow(@DrawableRes photo: Int, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
     ) {
         Image(
             painter = painterResource(photo),
@@ -469,8 +471,13 @@ private fun SupportRow(@DrawableRes photo: Int, modifier: Modifier = Modifier) {
 private fun SectionDivider() {
     Box(
         modifier = Modifier
-            .fillMaxWidth()
             .padding(bottom = 16.dp)
+            .layout { measurable, constraints ->
+                val bleed = SheetPadding.roundToPx()
+                val width = constraints.maxWidth + 2 * bleed
+                val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                layout(constraints.maxWidth, placeable.height) { placeable.place(-bleed, 0) }
+            }
             .height(1.dp)
             .background(AppTheme.colors.surfaceVariant),
     )
