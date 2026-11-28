@@ -629,7 +629,7 @@ private fun ProContentSettingsDarkPreview() {
 private fun ProContentLoadingPreview() {
     ApkAnalyzerTheme {
         ProContent(
-            state = ProState(reason = PaywallReason.WhatChanged(WhatChangedPlacement.LockedRow)),
+            state = ProState(reason = PaywallReason.WhatChanged(WhatChangedPlacement.LockedRow, PreviewSummary)),
             onUnlock = {},
             onAction = {},
         )
