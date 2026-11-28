@@ -51,6 +51,7 @@ class DataStoreFeatureFlagRepositoryTest {
             FeatureFlagStatus(FeatureFlag.WhatChangedTab, FeatureFlagOverride.Default, true),
             FeatureFlagStatus(FeatureFlag.AppDetailHistory, FeatureFlagOverride.Default, true),
             FeatureFlagStatus(FeatureFlag.AppHistoryRecording, FeatureFlagOverride.Default, true),
+            FeatureFlagStatus(FeatureFlag.Pro, FeatureFlagOverride.Default, false),
         )
     }
 
@@ -98,9 +99,8 @@ class DataStoreFeatureFlagRepositoryTest {
         overrides.resetAll()
         val statuses = overrides.observe().first()
 
-        statuses.map { it.override } shouldBe
-            listOf(FeatureFlagOverride.Default, FeatureFlagOverride.Default, FeatureFlagOverride.Default, FeatureFlagOverride.Default)
-        statuses.map { it.isEnabled } shouldBe listOf(false, true, true, true)
+        statuses.map { it.override } shouldBe FeatureFlag.entries.map { FeatureFlagOverride.Default }
+        statuses.map { it.isEnabled } shouldBe listOf(false, true, true, true, false)
     }
 
     @Test
