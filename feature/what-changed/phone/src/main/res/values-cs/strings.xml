@@ -75,4 +75,8 @@
     <string name="what_changed_pro_card_body">Každé přidané oprávnění, komponenta i změna velikosti. Změny certifikátů zůstávají zdarma.</string>
     <string name="what_changed_pro_bar_body">Oprávnění, komponenty, velikosti</string>
     <string name="what_changed_pro_unlock">Odemknout</string>
+    <string name="what_changed_settings">Nastavení historie</string>
+    <string name="what_changed_recording_off_title">Zaznamenávání je vypnuté</string>
+    <string name="what_changed_recording_off_body">Nové instalace a aktualizace se nezaznamenávají.</string>
+    <string name="what_changed_recording_turn_on">Zapnout</string>
 </resources>

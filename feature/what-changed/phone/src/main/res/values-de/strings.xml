@@ -65,4 +65,8 @@
     <string name="what_changed_pro_card_body">Jede hinzugefügte Berechtigung, Komponente und Größenänderung. Zertifikatsänderungen bleiben kostenlos.</string>
     <string name="what_changed_pro_bar_body">Berechtigungen, Komponenten, Größen</string>
     <string name="what_changed_pro_unlock">Freischalten</string>
+    <string name="what_changed_settings">Verlaufseinstellungen</string>
+    <string name="what_changed_recording_off_title">Die Erfassung ist deaktiviert</string>
+    <string name="what_changed_recording_off_body">Neue Installationen und Updates werden nicht erfasst.</string>
+    <string name="what_changed_recording_turn_on">Aktivieren</string>
 </resources>

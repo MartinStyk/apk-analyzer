@@ -60,4 +60,8 @@
     <string name="what_changed_pro_card_body">追加されたすべての権限、コンポーネント、サイズの変更。証明書の変更は引き続き無料です。</string>
     <string name="what_changed_pro_bar_body">権限、コンポーネント、サイズ</string>
     <string name="what_changed_pro_unlock">アンロック</string>
+    <string name="what_changed_settings">履歴の設定</string>
+    <string name="what_changed_recording_off_title">記録はオフです</string>
+    <string name="what_changed_recording_off_body">新しいインストールや更新は記録されていません。</string>
+    <string name="what_changed_recording_turn_on">オンにする</string>
 </resources>

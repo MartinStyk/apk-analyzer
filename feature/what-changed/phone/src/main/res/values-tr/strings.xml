@@ -65,4 +65,8 @@
     <string name="what_changed_pro_card_body">Eklenen her izin, bileşen ve boyut değişikliği. Sertifika değişiklikleri ücretsiz kalır.</string>
     <string name="what_changed_pro_bar_body">İzinler, bileşenler, boyutlar</string>
     <string name="what_changed_pro_unlock">Kilidi aç</string>
+    <string name="what_changed_settings">Geçmiş ayarları</string>
+    <string name="what_changed_recording_off_title">Kayıt kapalı</string>
+    <string name="what_changed_recording_off_body">Yeni yüklemeler ve güncellemeler kaydedilmiyor.</string>
+    <string name="what_changed_recording_turn_on">Aç</string>
 </resources>

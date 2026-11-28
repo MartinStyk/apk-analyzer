@@ -85,4 +85,8 @@
     <string name="what_changed_pro_card_body">كل إذن أو مكوّن أو تغيير في الحجم أُضيف. تغييرات الشهادات تبقى مجانية.</string>
     <string name="what_changed_pro_bar_body">الأذونات، المكوّنات، الأحجام</string>
     <string name="what_changed_pro_unlock">فتح</string>
+    <string name="what_changed_settings">إعدادات السجل</string>
+    <string name="what_changed_recording_off_title">الرصد متوقف</string>
+    <string name="what_changed_recording_off_body">لا تُرصد عمليات التثبيت والتحديثات الجديدة حاليًا.</string>
+    <string name="what_changed_recording_turn_on">تشغيل</string>
 </resources>

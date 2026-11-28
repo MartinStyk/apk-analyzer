@@ -5,11 +5,12 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import sk.styk.martin.apkanalyzer.core.apphistory.api.capture.AppHistoryRecordingRepository
 import sk.styk.martin.apkanalyzer.core.common.applanguage.AppLanguageRepository
+import sk.styk.martin.apkanalyzer.core.common.coroutines.combine
 import sk.styk.martin.apkanalyzer.core.common.settings.Key
 import sk.styk.martin.apkanalyzer.core.common.settings.PersistenceRepository
 import sk.styk.martin.apkanalyzer.core.entitlements.api.Entitlement
@@ -20,6 +21,7 @@ import javax.inject.Inject
 internal class SettingsViewModel @Inject constructor(
     private val persistenceRepository: PersistenceRepository,
     private val appLanguageRepository: AppLanguageRepository,
+    appHistoryRecordingRepository: AppHistoryRecordingRepository,
     entitlementsRepository: EntitlementsRepository,
 ) : ViewModel() {
 
@@ -30,13 +32,15 @@ internal class SettingsViewModel @Inject constructor(
         persistenceRepository.observe(Key.ColorScheme),
         persistenceRepository.observe(Key.HexFingerprintFormat),
         persistenceRepository.observe(Key.RecentlyViewedAppsEnabled),
+        appHistoryRecordingRepository.recording(),
         entitlementsRepository.entitlements(),
         entitlementsRepository.offers(),
-    ) { colorScheme, fingerprintFormat, recentlyViewedEnabled, entitlements, offers ->
+    ) { colorScheme, fingerprintFormat, recentlyViewedEnabled, appHistoryRecording, entitlements, offers ->
         SettingsState(
             colorScheme = colorScheme,
             fingerprintFormat = fingerprintFormat,
             recentlyViewedAppsEnabled = recentlyViewedEnabled,
+            appHistoryRecording = appHistoryRecording,
             appLanguageSetting = this.appLanguageRepository.getAppLanguageSetting(),
             pro = when {
                 offers.none { it.entitlement == Entitlement.Pro } -> SettingsPro.Hidden
@@ -58,6 +62,10 @@ internal class SettingsViewModel @Inject constructor(
 
             is SettingsAction.RecentlyViewedAppsToggled -> {
                 viewModelScope.launch { persistenceRepository.save(Key.RecentlyViewedAppsEnabled, action.enabled) }
+            }
+
+            SettingsAction.OpenAppHistorySettings -> {
+                eventChannel.trySend(SettingsEvent.OpenAppHistorySettings)
             }
 
             is SettingsAction.OpenLanguageSettings -> {

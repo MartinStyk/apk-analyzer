@@ -30,6 +30,8 @@ sealed interface Key<T : Any> {
     data object SupportPromptShownCount : Key<Int>
 
     data object SupportPromptLastVersion : Key<Long>
+
+    data object AppHistoryRecordingEnabled : Key<Boolean>
 }
 
 enum class ColorAppScheme {

@@ -12,7 +12,7 @@ internal sealed interface WhatChangedState {
 
     data object Error : WhatChangedState
 
-    data object Empty : WhatChangedState
+    data class Empty(val isRecordingOff: Boolean) : WhatChangedState
 
     @Immutable
     data class Loaded(
@@ -26,6 +26,7 @@ internal sealed interface WhatChangedState {
         val uninstalledApps: List<LockableRow<UninstalledAppItem>>,
         val lockedAppCount: Int,
         val proCardSection: WhatChangedSection?,
+        val isRecordingOff: Boolean,
     ) : WhatChangedState
 }
 

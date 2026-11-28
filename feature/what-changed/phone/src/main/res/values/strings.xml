@@ -66,4 +66,8 @@
     <string name="what_changed_pro_card_body">Every added permission, component and size change. Certificate changes stay free.</string>
     <string name="what_changed_pro_bar_body">Permissions, components, sizes</string>
     <string name="what_changed_pro_unlock">Unlock</string>
+    <string name="what_changed_settings">History settings</string>
+    <string name="what_changed_recording_off_title">Recording is off</string>
+    <string name="what_changed_recording_off_body">New installs and updates aren\'t being recorded.</string>
+    <string name="what_changed_recording_turn_on">Turn on</string>
 </resources>

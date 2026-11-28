@@ -75,4 +75,8 @@
     <string name="what_changed_pro_card_body">Каждое добавленное разрешение, компонент и изменение размера. Изменения сертификатов остаются бесплатными.</string>
     <string name="what_changed_pro_bar_body">Разрешения, компоненты, размеры</string>
     <string name="what_changed_pro_unlock">Открыть</string>
+    <string name="what_changed_settings">Настройки истории</string>
+    <string name="what_changed_recording_off_title">Фиксация выключена</string>
+    <string name="what_changed_recording_off_body">Новые установки и обновления не фиксируются.</string>
+    <string name="what_changed_recording_turn_on">Включить</string>
 </resources>

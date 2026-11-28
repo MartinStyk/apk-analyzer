@@ -75,4 +75,8 @@
     <string name="what_changed_pro_card_body">Кожен доданий дозвіл, компонент і зміна розміру. Зміни сертифікатів лишаються безкоштовними.</string>
     <string name="what_changed_pro_bar_body">Дозволи, компоненти, розміри</string>
     <string name="what_changed_pro_unlock">Відкрити</string>
+    <string name="what_changed_settings">Налаштування історії</string>
+    <string name="what_changed_recording_off_title">Фіксацію вимкнено</string>
+    <string name="what_changed_recording_off_body">Нові встановлення й оновлення не фіксуються.</string>
+    <string name="what_changed_recording_turn_on">Увімкнути</string>
 </resources>

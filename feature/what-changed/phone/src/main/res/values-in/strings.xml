@@ -60,4 +60,8 @@
     <string name="what_changed_pro_card_body">Setiap izin, komponen, dan perubahan ukuran yang ditambahkan. Perubahan sertifikat tetap gratis.</string>
     <string name="what_changed_pro_bar_body">Izin, komponen, ukuran</string>
     <string name="what_changed_pro_unlock">Buka</string>
+    <string name="what_changed_settings">Pengaturan riwayat</string>
+    <string name="what_changed_recording_off_title">Pencatatan nonaktif</string>
+    <string name="what_changed_recording_off_body">Instalasi dan pembaruan baru tidak sedang dicatat.</string>
+    <string name="what_changed_recording_turn_on">Aktifkan</string>
 </resources>

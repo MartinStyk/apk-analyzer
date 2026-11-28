@@ -35,6 +35,8 @@ private val KEY_REVIEW_FLOW_REQUESTED_AT = longPreferencesKey("review_flow_reque
 private val KEY_SUPPORT_PROMPT_SHOWN_COUNT = intPreferencesKey("support_prompt_shown_count")
 private val KEY_SUPPORT_PROMPT_LAST_VERSION = longPreferencesKey("support_prompt_last_version")
 
+private val KEY_APP_HISTORY_RECORDING_ENABLED = booleanPreferencesKey("app_history_recording_enabled")
+
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
     name = "app_settings",
     produceMigrations = { context ->
@@ -66,6 +68,7 @@ constructor(@param:ApplicationContext private val context: Context) : Persistenc
         context.dataStore.edit { prefs -> key.write(prefs, value) }
     }
 
+    @Suppress("CyclomaticComplexMethod")
     private fun <T : Any> Key<T>.read(prefs: Preferences): T = when (this) {
         Key.ColorScheme -> {
             prefs[KEY_COLOR_SCHEME].toColorAppScheme()
@@ -125,6 +128,10 @@ constructor(@param:ApplicationContext private val context: Context) : Persistenc
 
         Key.SupportPromptLastVersion -> {
             prefs.getOrDefault(KEY_SUPPORT_PROMPT_LAST_VERSION, 0L)
+        }
+
+        Key.AppHistoryRecordingEnabled -> {
+            prefs.getOrDefault(KEY_APP_HISTORY_RECORDING_ENABLED, true)
         }
     } as T
 
@@ -196,6 +203,9 @@ constructor(@param:ApplicationContext private val context: Context) : Persistenc
 
         Key.SupportPromptLastVersion -> {
             prefs[KEY_SUPPORT_PROMPT_LAST_VERSION] = value as Long
+
+        Key.AppHistoryRecordingEnabled -> {
+            prefs[KEY_APP_HISTORY_RECORDING_ENABLED] = value as Boolean
         }
     }
 }

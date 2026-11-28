@@ -6,6 +6,8 @@ import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedPlacement
 internal sealed interface WhatChangedEvent {
     data object NavigateToFullHistory : WhatChangedEvent
 
+    data object NavigateToSettings : WhatChangedEvent
+
     data class NavigateToChange(
         val packageName: String,
         val snapshotId: Long,

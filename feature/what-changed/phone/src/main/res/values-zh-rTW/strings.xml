@@ -60,4 +60,8 @@
     <string name="what_changed_pro_card_body">每項新增的權限、元件和大小變更。憑證變更依然免費。</string>
     <string name="what_changed_pro_bar_body">權限、元件、大小</string>
     <string name="what_changed_pro_unlock">解鎖</string>
+    <string name="what_changed_settings">歷史記錄設定</string>
+    <string name="what_changed_recording_off_title">記錄功能已關閉</string>
+    <string name="what_changed_recording_off_body">目前不會記錄新的安裝和更新。</string>
+    <string name="what_changed_recording_turn_on">開啟</string>
 </resources>

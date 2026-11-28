@@ -70,4 +70,8 @@
     <string name="what_changed_pro_card_body">Cada permiso, componente y cambio de tamaño añadido. Los cambios de certificado siguen siendo gratis.</string>
     <string name="what_changed_pro_bar_body">Permisos, componentes, tamaños</string>
     <string name="what_changed_pro_unlock">Desbloquear</string>
+    <string name="what_changed_settings">Configuración del historial</string>
+    <string name="what_changed_recording_off_title">El registro está desactivado</string>
+    <string name="what_changed_recording_off_body">Las nuevas instalaciones y actualizaciones no se están registrando.</string>
+    <string name="what_changed_recording_turn_on">Activar</string>
 </resources>

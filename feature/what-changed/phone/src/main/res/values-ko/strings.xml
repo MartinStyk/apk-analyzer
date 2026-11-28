@@ -60,4 +60,8 @@
     <string name="what_changed_pro_card_body">추가된 모든 권한, 구성요소, 크기 변경. 인증서 변경은 계속 무료입니다.</string>
     <string name="what_changed_pro_bar_body">권한, 구성요소, 크기</string>
     <string name="what_changed_pro_unlock">잠금 해제</string>
+    <string name="what_changed_settings">기록 설정</string>
+    <string name="what_changed_recording_off_title">기록이 꺼져 있음</string>
+    <string name="what_changed_recording_off_body">새로운 설치 및 업데이트가 기록되지 않고 있습니다.</string>
+    <string name="what_changed_recording_turn_on">켜기</string>
 </resources>

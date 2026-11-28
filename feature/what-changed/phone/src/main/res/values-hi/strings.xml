@@ -65,4 +65,8 @@
     <string name="what_changed_pro_card_body">जोड़ी गई हर अनुमति, कॉम्पोनेंट और साइज़ बदलाव। सर्टिफ़िकेट बदलाव मुफ़्त रहते हैं।</string>
     <string name="what_changed_pro_bar_body">अनुमतियां, कॉम्पोनेंट, साइज़</string>
     <string name="what_changed_pro_unlock">अनलॉक करें</string>
+    <string name="what_changed_settings">इतिहास सेटिंग्स</string>
+    <string name="what_changed_recording_off_title">दर्ज करना बंद है</string>
+    <string name="what_changed_recording_off_body">नए इंस्टॉल और अपडेट दर्ज नहीं किए जा रहे हैं।</string>
+    <string name="what_changed_recording_turn_on">चालू करें</string>
 </resources>

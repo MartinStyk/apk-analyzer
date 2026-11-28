@@ -60,4 +60,8 @@
     <string name="what_changed_pro_card_body">Mọi quyền, thành phần và thay đổi kích thước được thêm. Thay đổi chứng chỉ vẫn miễn phí.</string>
     <string name="what_changed_pro_bar_body">Quyền, thành phần, kích thước</string>
     <string name="what_changed_pro_unlock">Mở khóa</string>
+    <string name="what_changed_settings">Cài đặt lịch sử</string>
+    <string name="what_changed_recording_off_title">Đã tắt ghi nhận</string>
+    <string name="what_changed_recording_off_body">Các lượt cài đặt và cập nhật mới hiện không được ghi nhận.</string>
+    <string name="what_changed_recording_turn_on">Bật</string>
 </resources>
