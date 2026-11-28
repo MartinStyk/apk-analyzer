@@ -84,5 +84,4 @@
     <string name="pro_feature_history_empty">Enregistre chaque mise à jour</string>
     <string name="pro_feature_export_title">Export de l\'inventaire</string>
     <string name="pro_feature_export_detail">Tous les détails</string>
-    <string name="pro_continue_free">Continuer gratuitement</string>
 </resources>

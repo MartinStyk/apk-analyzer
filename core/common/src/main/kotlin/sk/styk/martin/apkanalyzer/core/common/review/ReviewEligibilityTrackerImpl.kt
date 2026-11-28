@@ -8,8 +8,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
-import sk.styk.martin.apkanalyzer.core.common.engagement.EngagementPrompt
-import sk.styk.martin.apkanalyzer.core.common.engagement.SessionAccomplishments
 import sk.styk.martin.apkanalyzer.core.common.settings.Key
 import sk.styk.martin.apkanalyzer.core.common.settings.PersistenceRepository
 import java.time.Duration
@@ -25,11 +23,9 @@ internal class ReviewEligibilityTrackerImpl @Inject constructor(
     private val persistenceRepository: PersistenceRepository,
     private val applicationScope: CoroutineScope,
     private val dispatcherProvider: DispatcherProvider,
-    private val sessionAccomplishments: SessionAccomplishments,
-) : ReviewEligibilityTracker,
-    EngagementPrompt {
+) : ReviewEligibilityTracker {
 
-    override val requests: Flow<Unit> = combine(
+    override val reviewPromptRequests: Flow<Unit> = combine(
         persistenceRepository.observe(Key.AppDetailQualifiedSessionCount),
         persistenceRepository.observe(Key.ReviewFlowRequested),
     ) { qualifiedSessionCount, alreadyRequested ->
@@ -47,7 +43,6 @@ internal class ReviewEligibilityTrackerImpl @Inject constructor(
         val dwelled = Duration.between(startTime, endTime) >= MIN_QUALIFYING_DWELL
         val qualified = engaged || dwelled
         if (!qualified) return
-        sessionAccomplishments.record()
         applicationScope.launch(dispatcherProvider.io()) {
             val current = persistenceRepository[Key.AppDetailQualifiedSessionCount]
             persistenceRepository.save(Key.AppDetailQualifiedSessionCount, current + 1)

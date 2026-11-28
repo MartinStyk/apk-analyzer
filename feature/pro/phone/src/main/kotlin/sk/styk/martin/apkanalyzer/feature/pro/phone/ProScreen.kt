@@ -124,7 +124,7 @@ private fun ProContent(
             when (val reason = state.reason) {
                 is PaywallReason.WhatChanged -> HistoryPitch(history = state.history)
                 is PaywallReason.Export -> ExportPitch(reason = reason, history = state.history)
-                PaywallReason.Settings, PaywallReason.Launch -> SupportPitch(history = state.history)
+                PaywallReason.Settings -> SupportPitch(history = state.history)
             }
         }
         PurchaseArea(
@@ -490,7 +490,7 @@ private fun PurchaseArea(
     onAction: (ProAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isSupportPitch = state.reason == PaywallReason.Settings || state.reason == PaywallReason.Launch
+    val isSupportPitch = state.reason == PaywallReason.Settings
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -547,14 +547,9 @@ private fun SecondaryActions(state: ProState, onAction: (ProAction) -> Unit) {
                 enabled = enabled,
             )
 
-            PaywallReason.Launch -> TextButton(
-                text = stringResource(R.string.pro_continue_free),
-                onClick = { onAction(ProAction.Dismiss) },
-            )
-
             is PaywallReason.WhatChanged, PaywallReason.Settings -> Unit
         }
-        if (state.offer is ProOffer.Available && state.reason != PaywallReason.Launch) {
+        if (state.offer is ProOffer.Available) {
             TextButton(
                 text = stringResource(R.string.pro_restore),
                 onClick = { onAction(ProAction.Restore) },
@@ -628,18 +623,6 @@ private fun ProContentExportPreview() {
     ApkAnalyzerTheme {
         ProContent(
             state = ProState(reason = PreviewExport, offer = PreviewOffer, history = ProHistory.Available(PreviewSummary)),
-            onUnlock = {},
-            onAction = {},
-        )
-    }
-}
-
-@Preview(heightDp = 900)
-@Composable
-private fun ProContentLaunchPreview() {
-    ApkAnalyzerTheme {
-        ProContent(
-            state = ProState(reason = PaywallReason.Launch, offer = PreviewOffer, history = ProHistory.Available(PreviewSummary)),
             onUnlock = {},
             onAction = {},
         )

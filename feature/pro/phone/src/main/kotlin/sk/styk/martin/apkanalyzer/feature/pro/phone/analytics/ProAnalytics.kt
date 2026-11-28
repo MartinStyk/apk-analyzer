@@ -51,8 +51,6 @@ private val PaywallReason.analyticsValue: String
         }
 
         PaywallReason.Settings -> "settings"
-
-        PaywallReason.Launch -> "launch_prompt"
     }
 
 private val PurchaseResult.analyticsValue: String

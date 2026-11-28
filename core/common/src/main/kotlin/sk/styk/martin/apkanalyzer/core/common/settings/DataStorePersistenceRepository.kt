@@ -31,9 +31,6 @@ private val KEY_INVENTORY_EXPORT_FORMAT = stringPreferencesKey("inventory_export
 private val KEY_INVENTORY_EXPORT_INTRO_DISMISSED = booleanPreferencesKey("inventory_export_intro_dismissed")
 private val KEY_WHAT_CHANGED_LAST_VISIT_AT = longPreferencesKey("what_changed_last_visit_at")
 private val KEY_WHAT_CHANGED_RANGE = stringPreferencesKey("what_changed_range")
-private val KEY_SUPPORT_PROMPT_SHOWN_COUNT = intPreferencesKey("support_prompt_shown_count")
-private val KEY_SUPPORT_PROMPT_LAST_VERSION = longPreferencesKey("support_prompt_last_version")
-
 private val KEY_APP_HISTORY_RECORDING_ENABLED = booleanPreferencesKey("app_history_recording_enabled")
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
@@ -78,55 +75,47 @@ constructor(@param:ApplicationContext private val context: Context) : Persistenc
         }
 
         Key.OnboardingRequired -> {
-            prefs.getOrDefault(KEY_ONBOARDING, true)
+            prefs[KEY_ONBOARDING] ?: true
         }
 
         Key.AppStartNumber -> {
-            prefs.getOrDefault(KEY_APP_START_NUMBER, 0)
+            prefs[KEY_APP_START_NUMBER] ?: 0
         }
 
         Key.RecentlyViewedAppsEnabled -> {
-            prefs.getOrDefault(KEY_RECENTLY_VIEWED_ENABLED, true)
+            prefs[KEY_RECENTLY_VIEWED_ENABLED] ?: true
         }
 
         Key.AppDetailQualifiedSessionCount -> {
-            prefs.getOrDefault(KEY_APP_DETAIL_QUALIFIED_SESSION_COUNT, 0)
+            prefs[KEY_APP_DETAIL_QUALIFIED_SESSION_COUNT] ?: 0
         }
 
         Key.ReviewFlowRequested -> {
-            prefs.getOrDefault(KEY_REVIEW_FLOW_REQUESTED, false)
+            prefs[KEY_REVIEW_FLOW_REQUESTED] ?: false
         }
 
         Key.InventoryExportColumns -> {
-            prefs.getOrDefault(KEY_INVENTORY_EXPORT_COLUMNS, emptySet<String>())
+            prefs[KEY_INVENTORY_EXPORT_COLUMNS] ?: emptySet<String>()
         }
 
         Key.InventoryExportFormat -> {
-            prefs.getOrDefault(KEY_INVENTORY_EXPORT_FORMAT, "")
+            prefs[KEY_INVENTORY_EXPORT_FORMAT] ?: ""
         }
 
         Key.InventoryExportIntroDismissed -> {
-            prefs.getOrDefault(KEY_INVENTORY_EXPORT_INTRO_DISMISSED, false)
+            prefs[KEY_INVENTORY_EXPORT_INTRO_DISMISSED] ?: false
         }
 
         Key.WhatChangedLastVisitAt -> {
-            prefs.getOrDefault(KEY_WHAT_CHANGED_LAST_VISIT_AT, 0L)
+            prefs[KEY_WHAT_CHANGED_LAST_VISIT_AT] ?: 0L
         }
 
         Key.WhatChangedRange -> {
-            prefs.getOrDefault(KEY_WHAT_CHANGED_RANGE, "")
-        }
-
-        Key.SupportPromptShownCount -> {
-            prefs.getOrDefault(KEY_SUPPORT_PROMPT_SHOWN_COUNT, 0)
-        }
-
-        Key.SupportPromptLastVersion -> {
-            prefs.getOrDefault(KEY_SUPPORT_PROMPT_LAST_VERSION, 0L)
+            prefs[KEY_WHAT_CHANGED_RANGE] ?: ""
         }
 
         Key.AppHistoryRecordingEnabled -> {
-            prefs.getOrDefault(KEY_APP_HISTORY_RECORDING_ENABLED, true)
+            prefs[KEY_APP_HISTORY_RECORDING_ENABLED] ?: true
         }
     } as T
 
@@ -188,21 +177,11 @@ constructor(@param:ApplicationContext private val context: Context) : Persistenc
             prefs[KEY_WHAT_CHANGED_RANGE] = value as String
         }
 
-        Key.SupportPromptShownCount -> {
-            prefs[KEY_SUPPORT_PROMPT_SHOWN_COUNT] = value as Int
-        }
-
-        Key.SupportPromptLastVersion -> {
-            prefs[KEY_SUPPORT_PROMPT_LAST_VERSION] = value as Long
-        }
-
         Key.AppHistoryRecordingEnabled -> {
             prefs[KEY_APP_HISTORY_RECORDING_ENABLED] = value as Boolean
         }
     }
 }
-
-private fun <V : Any> Preferences.getOrDefault(key: Preferences.Key<V>, default: V): V = this[key] ?: default
 
 private fun String?.toColorAppScheme(): ColorAppScheme = when (this) {
     "light" -> ColorAppScheme.Day

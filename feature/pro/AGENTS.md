@@ -8,8 +8,8 @@ out of Pro v1).
 
 The API module exposes `ProNavKey(reason)`. `PaywallReason` says what opened the sheet:
 `Export` (with the app count, sample app names and the free and Pro detail counts its picture and
-copy quote), `WhatChanged(placement)` (row, card, bar or log, for analytics), `Settings`, or
-`Launch` (the after-update support prompt). The design is
+copy quote), `WhatChanged(placement)` (row, card, bar or log, for analytics), or `Settings` (the Settings Pro
+row, gated by the debug-only `FeatureFlag.Pro`). The design is
 [`docs/app/product/features/pro.md`](../../docs/app/product/features/pro.md).
 The phone implementation uses the package `sk.styk.martin.apkanalyzer.feature.pro.phone`.
 
@@ -18,11 +18,6 @@ The phone implementation uses the package `sk.styk.martin.apkanalyzer.feature.pr
 * Root - `ProScreen` (the sheet content) and `ProViewModel` with State/Action/Event. The sheet reads
   the history counts it quotes from `AppHistoryProSummary` in `core:app-history`, the same rule that
   locks rows in What Changed.
-* `support/` - the after-update support prompt, off unless `FeatureFlag.Pro` is on (debug only for now): `SupportPromptPolicy` (when it may show),
-  `SupportEngagementPrompt` (an `EngagementPrompt` queued by `core:common`'s coordinator behind
-  higher-priority prompts; the app shell opens `PaywallReason.Launch` and reports it handled when the
-  sheet closes), the
-  session flag recording that a paywall was already shown, and install details.
 * `analytics/` - the paywall funnel: opened, purchase started and finished, restore finished, each
   with the paywall source.
 * `navigation/` - the entry provider. The entry carries `BottomSheetSceneStrategy.bottomSheet()`, so
@@ -30,10 +25,9 @@ The phone implementation uses the package `sk.styk.martin.apkanalyzer.feature.pr
 
 ## Rules
 
-* **Open the sheet from an explicit tap on something locked or on the Settings Pro row.** The one
-  exception is the after-update support prompt, which `SupportPromptPolicy` allows at most twice ever,
-  only after an accomplishment in the current run and never on cold start. Never on a timer or after a
-  number of uses.
+* **Open the sheet only from an explicit tap on something locked or on the Settings Pro row.** Never
+  on launch, on a timer or after a number of uses. The after-update support prompt in the design is
+  deferred.
 * **The sheet returns nothing to its origin, with one exception.** Origins read
   `EntitlementsRepository.entitlements()` and unlock when it holds `Entitlement.Pro`. The exception is
   `ProSheetResult.ExportBasicsOnly`, set in `LocalResultStore` before the sheet

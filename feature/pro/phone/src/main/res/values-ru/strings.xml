@@ -95,5 +95,4 @@
     <string name="pro_feature_history_empty">Записывает каждое обновление</string>
     <string name="pro_feature_export_title">Экспорт списка приложений</string>
     <string name="pro_feature_export_detail">Все сведения</string>
-    <string name="pro_continue_free">Продолжить бесплатно</string>
 </resources>

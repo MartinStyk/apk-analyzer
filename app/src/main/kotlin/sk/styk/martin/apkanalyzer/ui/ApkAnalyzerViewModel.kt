@@ -10,8 +10,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import sk.styk.martin.apkanalyzer.core.common.engagement.EngagementPromptCoordinator
-import sk.styk.martin.apkanalyzer.core.common.engagement.EngagementPromptId
+import sk.styk.martin.apkanalyzer.core.common.review.ReviewEligibilityTracker
 import sk.styk.martin.apkanalyzer.core.common.settings.Key
 import sk.styk.martin.apkanalyzer.core.common.settings.PersistenceRepository
 import sk.styk.martin.apkanalyzer.core.featureflags.api.FeatureFlag
@@ -22,7 +21,7 @@ import javax.inject.Inject
 internal class ApkAnalyzerViewModel @Inject constructor(
     persistenceRepository: PersistenceRepository,
     featureFlagRepository: FeatureFlagRepository,
-    private val engagementPromptCoordinator: EngagementPromptCoordinator,
+    private val reviewEligibilityTracker: ReviewEligibilityTracker,
 ) : ViewModel() {
     val state: StateFlow<ApkAnalyzerState> =
         combine(
@@ -46,20 +45,9 @@ internal class ApkAnalyzerViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            engagementPromptCoordinator.prompts.collect { prompt ->
-                eventChannel.send(
-                    when (prompt) {
-                        EngagementPromptId.Review -> ApkAnalyzerEvent.RequestReview
-                        EngagementPromptId.Support -> ApkAnalyzerEvent.ShowSupportPrompt
-                    },
-                )
+            reviewEligibilityTracker.reviewPromptRequests.collect {
+                eventChannel.send(ApkAnalyzerEvent.RequestReview)
             }
-        }
-    }
-
-    fun onAction(action: ApkAnalyzerAction) {
-        when (action) {
-            is ApkAnalyzerAction.EngagementPromptHandled -> engagementPromptCoordinator.onHandled(action.prompt)
         }
     }
 }

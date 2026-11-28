@@ -62,5 +62,4 @@
     <string name="pro_feature_history_empty">모든 업데이트 기록</string>
     <string name="pro_feature_export_title">인벤토리 내보내기</string>
     <string name="pro_feature_export_detail">모든 세부정보</string>
-    <string name="pro_continue_free">무료로 계속하기</string>
 </resources>
