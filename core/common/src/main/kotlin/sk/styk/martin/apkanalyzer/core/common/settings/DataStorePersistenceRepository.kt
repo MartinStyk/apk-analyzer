@@ -203,6 +203,7 @@ constructor(@param:ApplicationContext private val context: Context) : Persistenc
 
         Key.SupportPromptLastVersion -> {
             prefs[KEY_SUPPORT_PROMPT_LAST_VERSION] = value as Long
+        }
 
         Key.AppHistoryRecordingEnabled -> {
             prefs[KEY_APP_HISTORY_RECORDING_ENABLED] = value as Boolean
