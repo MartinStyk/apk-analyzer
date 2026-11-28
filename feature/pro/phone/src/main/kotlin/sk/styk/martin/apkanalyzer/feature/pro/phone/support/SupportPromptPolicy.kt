@@ -6,7 +6,6 @@ import javax.inject.Inject
 
 private const val MAX_TIMES_SHOWN = 2
 private val MIN_INSTALL_AGE = Duration.ofDays(7)
-private val MIN_TIME_SINCE_REVIEW = Duration.ofDays(14)
 
 internal data class SupportPromptInput(
     val now: Instant,
@@ -18,7 +17,6 @@ internal data class SupportPromptInput(
     val hasPro: Boolean,
     val isPriceAvailable: Boolean,
     val paywallShownThisSession: Boolean,
-    val reviewRequestedAt: Instant?,
 )
 
 internal class SupportPromptPolicy @Inject constructor() {
@@ -30,7 +28,6 @@ internal class SupportPromptPolicy @Inject constructor() {
             !paywallShownThisSession &&
             timesShown < MAX_TIMES_SHOWN &&
             versionCode > lastShownVersionCode &&
-            !installedAt.plus(MIN_INSTALL_AGE).isAfter(now) &&
-            (reviewRequestedAt == null || !reviewRequestedAt.plus(MIN_TIME_SINCE_REVIEW).isAfter(now))
+            !installedAt.plus(MIN_INSTALL_AGE).isAfter(now)
     }
 }

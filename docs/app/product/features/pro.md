@@ -120,7 +120,7 @@ Show only when **all** of these hold:
   `ReviewEligibilityTracker` counter), or a finished Basics export;
 - installed at least 7 days ago; entitlements refreshed first and Pro not owned;
 - Play Billing is reachable and returns a price; phone only; not opened from an external APK;
-- no paywall shown this session, and the review prompt not shown in the last 14 days;
+- no paywall shown this session;
 - shown fewer than 2 times ever.
 
 Show it on the first return to the main tab, never over cold start. Swiping it away counts as
@@ -195,10 +195,11 @@ Everything free keeps working.", no buy button.
 5. **Export** (`feature:app-export`). Coin on presets and rows, the rule line, the reworded notice,
    the coin on Save and Share. Verify: previews of both steps.
 6. **Settings** (`feature:settings`). The Pro row in both states.
-7. **After-update prompt.** `SupportPromptPolicy` and `SupportPromptScheduler` in `feature:pro`
+7. **After-update prompt.** `SupportPromptPolicy` and `SupportEngagementPrompt` in `feature:pro`
    (`core:common` keeps only the `engagement/` accomplishment signal, since feature policy does not
    belong there), with persisted keys for last shown version and times shown, and the conditions in
-   [A3](#a3--after-update-prompt). The app shell collects the scheduler and navigates to
+   [A3](#a3--after-update-prompt). The engagement prompt coordinator queues it behind the review prompt; the app shell
+   navigates to
    `ProNavKey(PaywallReason.Launch)` once the user is on a main tab. The policy lives in a phone
    module, so it has no unit tests under the repo's test rules. Rewrite the "open only from an
    explicit tap" rule in `feature/pro/AGENTS.md` and decision 3B.

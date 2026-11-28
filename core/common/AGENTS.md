@@ -20,8 +20,14 @@ logic do not belong here.
   user property (`phone` or `tv`) at startup so their events can be separated in Firebase reports.
 * `review/` - in-app review eligibility tracking and the internal Play Core adapter.
 * `engagement/` - `SessionAccomplishments`, an in-memory signal that the user finished something
-  worthwhile this run (a qualified app-detail session or a finished export). Prompts read it; the
-  policy for what to show stays in the feature that shows it.
+  worthwhile this run (a qualified app-detail session or a finished export), and
+  `EngagementPromptCoordinator`, which serialises the prompts the app shows unasked. Each prompt is an
+  `EngagementPrompt` bound `@IntoMap` under its `EngagementPromptId`; the enum's declaration order is
+  the priority. The coordinator shows one prompt at a time: the others wait, and the highest-priority
+  waiting one shows once the app shell reports the open one handled. There is no cooldown between
+  different prompts. Each prompt decides when it is due; the policy stays in the module that owns it.
+  To add a prompt, add an id, bind its `EngagementPrompt`, and present it in the app shell, which
+  maps every id to its presenter.
 * `settings/` - generic typed DataStore persistence and preference keys.
 * Feature flags live in [`core:feature-flags`](../feature-flags/AGENTS.md), not in this foundation
   module. Each application supplies its `ApplicationVariant` through Hilt; these identity bindings
@@ -82,7 +88,7 @@ logic do not belong here.
 * Read a preference with `persistenceRepository[key]` in a suspend context; use `observe(key)` for
   reactive reads and `save(key, value)` for writes.
 * Play Core review APIs stay inside `review/`'s internal adapter, same rule as Firebase Performance.
-  `ReviewEligibilityTracker.reviewPromptRequests` is a one-shot event stream (`Flow<Unit>`), not
+  The review tracker's `EngagementPrompt.requests` is a one-shot event stream (`Flow<Unit>`), not
   observable state — showing the review dialog is a side effect, and this codebase's rule that
   one-shot signals go through an event channel rather than state applies here too, even though this
   tracker sits below the ViewModel layer. It deliberately has no cooldown or lifetime cap beyond

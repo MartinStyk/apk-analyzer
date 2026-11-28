@@ -19,7 +19,9 @@ The phone implementation uses the package `sk.styk.martin.apkanalyzer.feature.pr
   the history counts it quotes from `AppHistoryProSummary` in `core:app-history`, the same rule that
   locks rows in What Changed.
 * `support/` - the after-update support prompt, off unless `FeatureFlag.Pro` is on (debug only for now): `SupportPromptPolicy` (when it may show),
-  `SupportPromptScheduler` (collected by the app shell, which opens `PaywallReason.Launch`), the
+  `SupportEngagementPrompt` (an `EngagementPrompt` queued by `core:common`'s coordinator behind
+  higher-priority prompts; the app shell opens `PaywallReason.Launch` and reports it handled when the
+  sheet closes), the
   session flag recording that a paywall was already shown, and install details.
 * `analytics/` - the paywall funnel: opened, purchase started and finished, restore finished, each
   with the paywall source.

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
+import sk.styk.martin.apkanalyzer.core.common.engagement.EngagementPrompt
 import sk.styk.martin.apkanalyzer.core.common.engagement.SessionAccomplishments
 import sk.styk.martin.apkanalyzer.core.common.settings.Key
 import sk.styk.martin.apkanalyzer.core.common.settings.PersistenceRepository
@@ -25,9 +26,10 @@ internal class ReviewEligibilityTrackerImpl @Inject constructor(
     private val applicationScope: CoroutineScope,
     private val dispatcherProvider: DispatcherProvider,
     private val sessionAccomplishments: SessionAccomplishments,
-) : ReviewEligibilityTracker {
+) : ReviewEligibilityTracker,
+    EngagementPrompt {
 
-    override val reviewPromptRequests: Flow<Unit> = combine(
+    override val requests: Flow<Unit> = combine(
         persistenceRepository.observe(Key.AppDetailQualifiedSessionCount),
         persistenceRepository.observe(Key.ReviewFlowRequested),
     ) { qualifiedSessionCount, alreadyRequested ->
@@ -55,7 +57,6 @@ internal class ReviewEligibilityTrackerImpl @Inject constructor(
     override fun recordPromptShown() {
         applicationScope.launch(dispatcherProvider.io()) {
             persistenceRepository.save(Key.ReviewFlowRequested, true)
-            persistenceRepository.save(Key.ReviewFlowRequestedAt, Instant.now().toEpochMilli())
         }
     }
 }

@@ -31,7 +31,6 @@ private val KEY_INVENTORY_EXPORT_FORMAT = stringPreferencesKey("inventory_export
 private val KEY_INVENTORY_EXPORT_INTRO_DISMISSED = booleanPreferencesKey("inventory_export_intro_dismissed")
 private val KEY_WHAT_CHANGED_LAST_VISIT_AT = longPreferencesKey("what_changed_last_visit_at")
 private val KEY_WHAT_CHANGED_RANGE = stringPreferencesKey("what_changed_range")
-private val KEY_REVIEW_FLOW_REQUESTED_AT = longPreferencesKey("review_flow_requested_at")
 private val KEY_SUPPORT_PROMPT_SHOWN_COUNT = intPreferencesKey("support_prompt_shown_count")
 private val KEY_SUPPORT_PROMPT_LAST_VERSION = longPreferencesKey("support_prompt_last_version")
 
@@ -118,10 +117,6 @@ constructor(@param:ApplicationContext private val context: Context) : Persistenc
             prefs.getOrDefault(KEY_WHAT_CHANGED_RANGE, "")
         }
 
-        Key.ReviewFlowRequestedAt -> {
-            prefs.getOrDefault(KEY_REVIEW_FLOW_REQUESTED_AT, 0L)
-        }
-
         Key.SupportPromptShownCount -> {
             prefs.getOrDefault(KEY_SUPPORT_PROMPT_SHOWN_COUNT, 0)
         }
@@ -191,10 +186,6 @@ constructor(@param:ApplicationContext private val context: Context) : Persistenc
 
         Key.WhatChangedRange -> {
             prefs[KEY_WHAT_CHANGED_RANGE] = value as String
-        }
-
-        Key.ReviewFlowRequestedAt -> {
-            prefs[KEY_REVIEW_FLOW_REQUESTED_AT] = value as Long
         }
 
         Key.SupportPromptShownCount -> {

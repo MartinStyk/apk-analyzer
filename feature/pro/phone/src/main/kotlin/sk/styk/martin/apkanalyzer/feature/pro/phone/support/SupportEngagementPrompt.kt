@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
+import sk.styk.martin.apkanalyzer.core.common.engagement.EngagementPrompt
 import sk.styk.martin.apkanalyzer.core.common.engagement.SessionAccomplishments
 import sk.styk.martin.apkanalyzer.core.common.logger.Logger
 import sk.styk.martin.apkanalyzer.core.common.settings.Key
@@ -21,7 +22,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private const val TAG = "SupportPrompt"
 private const val OFFER_TIMEOUT_MS = 10_000L
 
-class SupportPromptScheduler @Inject internal constructor(
+internal class SupportEngagementPrompt @Inject constructor(
     sessionAccomplishments: SessionAccomplishments,
     private val entitlementsRepository: EntitlementsRepository,
     private val persistenceRepository: PersistenceRepository,
@@ -30,9 +31,9 @@ class SupportPromptScheduler @Inject internal constructor(
     private val policy: SupportPromptPolicy,
     dispatcherProvider: DispatcherProvider,
     private val featureFlagRepository: FeatureFlagRepository,
-) {
+) : EngagementPrompt {
 
-    val promptRequests: Flow<Unit> = flow {
+    override val requests: Flow<Unit> = flow {
         sessionAccomplishments.hasAccomplishment.first { it }
         val details = withContext(dispatcherProvider.io()) { appInstallInfo.read() }
         val isDue = isDue(details)
@@ -49,7 +50,6 @@ class SupportPromptScheduler @Inject internal constructor(
         entitlementsRepository.refresh()
         val hasPro = Entitlement.Pro in entitlementsRepository.entitlements().first()
         val offers = withTimeoutOrNull(OFFER_TIMEOUT_MS.milliseconds) { entitlementsRepository.offers().first { it.isNotEmpty() } }
-        val reviewRequestedAt = persistenceRepository[Key.ReviewFlowRequestedAt].takeIf { it > 0 }?.let(Instant::ofEpochMilli)
         return policy.shouldShow(
             SupportPromptInput(
                 now = Instant.now(),
@@ -61,7 +61,6 @@ class SupportPromptScheduler @Inject internal constructor(
                 hasPro = hasPro,
                 isPriceAvailable = offers?.any { it.entitlement == Entitlement.Pro } == true,
                 paywallShownThisSession = supportPromptSession.paywallShownThisSession,
-                reviewRequestedAt = reviewRequestedAt,
             ),
         )
     }

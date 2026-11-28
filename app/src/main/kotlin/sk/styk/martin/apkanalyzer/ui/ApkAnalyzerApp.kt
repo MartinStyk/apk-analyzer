@@ -9,7 +9,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
@@ -38,12 +42,15 @@ import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.navigation.whatChang
 import sk.styk.martin.apkanalyzer.ui.navigation.TOP_LEVEL_KEYS
 import sk.styk.martin.apkanalyzer.ui.navigation.topLevelDestinations
 
+private val SupportPromptKey = ProNavKey(PaywallReason.Launch)
+
 @Composable
 internal fun ApkAnalyzerApp(
     isWhatChangedEnabled: Boolean,
     onBackAtRoot: () -> Unit,
     isSupportPromptPending: Boolean,
     onShowSupportPrompt: () -> Unit,
+    onHandleSupportPrompt: () -> Unit,
 ) {
     val navigationState = rememberNavigationState(
         startKey = AppsNavKey,
@@ -58,10 +65,20 @@ internal fun ApkAnalyzerApp(
         Logger.i("Navigation", "Screen opened: ${navigationState.currentKey}")
     }
 
+    var isSupportPromptOpen by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(isSupportPromptPending, navigationState.currentKey) {
-        if (isSupportPromptPending && navigationState.currentKey in navigationState.topLevelKeys) {
-            onShowSupportPrompt()
-            navigator.navigate(ProNavKey(PaywallReason.Launch))
+        val currentKey = navigationState.currentKey
+        when {
+            isSupportPromptPending && currentKey in navigationState.topLevelKeys -> {
+                onShowSupportPrompt()
+                isSupportPromptOpen = true
+                navigator.navigate(SupportPromptKey)
+            }
+
+            isSupportPromptOpen && currentKey != SupportPromptKey -> {
+                isSupportPromptOpen = false
+                onHandleSupportPrompt()
+            }
         }
     }
 
