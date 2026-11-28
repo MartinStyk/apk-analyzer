@@ -54,6 +54,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.format.historyDate
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.core.entitlements.api.Entitlement
 import sk.styk.martin.apkanalyzer.core.entitlements.api.Offer
+import sk.styk.martin.apkanalyzer.core.navigation.LocalResultStore
 import sk.styk.martin.apkanalyzer.feature.pro.api.PaywallReason
 import sk.styk.martin.apkanalyzer.feature.pro.api.ProSheetResult
 import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedPlacement
@@ -70,17 +71,20 @@ private const val PLACEHOLDER_ALPHA = 0.3f
 internal fun ProScreen(
     reason: PaywallReason,
     onClose: () -> Unit,
-    onCloseWithResult: (ProSheetResult) -> Unit,
     viewModel: ProViewModel = hiltViewModel { factory: ProViewModel.Factory -> factory.create(reason) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val activity = LocalActivity.current
+    val resultStore = LocalResultStore.current
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
             when (event) {
                 ProEvent.Close -> onClose()
-                is ProEvent.CloseWithResult -> onCloseWithResult(event.result)
+                is ProEvent.CloseWithResult -> {
+                    resultStore.setResult(ProSheetResult::class, event.result)
+                    onClose()
+                }
             }
         }
     }

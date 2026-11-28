@@ -20,8 +20,10 @@ import sk.styk.martin.apkanalyzer.core.common.logger.Logger
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.NavigationBar
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.modifier.LocalSharedTransitionScope
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.navigation.BottomSheetSceneStrategy
+import sk.styk.martin.apkanalyzer.core.navigation.LocalResultStore
 import sk.styk.martin.apkanalyzer.core.navigation.Navigator
 import sk.styk.martin.apkanalyzer.core.navigation.rememberNavigationState
+import sk.styk.martin.apkanalyzer.core.navigation.rememberResultStore
 import sk.styk.martin.apkanalyzer.core.navigation.toEntries
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.navigation.appDetailEntries
 import sk.styk.martin.apkanalyzer.feature.appexport.phone.navigation.inventoryExportEntries
@@ -50,6 +52,7 @@ internal fun ApkAnalyzerApp(
     val navigator = remember {
         Navigator(navigationState, onBackAtRoot = onBackAtRoot)
     }
+    val resultStore = rememberResultStore()
 
     LaunchedEffect(navigationState.currentKey) {
         Logger.i("Navigation", "Screen opened: ${navigationState.currentKey}")
@@ -69,7 +72,10 @@ internal fun ApkAnalyzerApp(
                 .semantics { testTagsAsResourceId = true },
         ) {
             SharedTransitionLayout {
-                CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+                CompositionLocalProvider(
+                    LocalSharedTransitionScope provides this,
+                    LocalResultStore provides resultStore,
+                ) {
                     val entryProvider = entryProvider {
                         appEntries(navigator)
                         appDetailEntries(navigator)

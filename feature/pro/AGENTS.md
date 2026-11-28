@@ -34,8 +34,8 @@ The phone implementation uses the package `sk.styk.martin.apkanalyzer.feature.pr
   number of uses.
 * **The sheet returns nothing to its origin, with one exception.** Origins read
   `EntitlementsRepository.entitlements()` and unlock when it holds `Entitlement.Pro`. The exception is
-  `ProSheetResult.ExportBasicsOnly`, sent with `Navigator.goBack(result)` so the export screen
-  switches to the Basics preset.
+  `ProSheetResult.ExportBasicsOnly`, set in `LocalResultStore` before the sheet
+  closes, so the export screen switches to the Basics preset (see `core/navigation/AGENTS.md`).
 * The sheet closes itself once Pro is owned: after a purchase, after a restore that finds Pro, or
   when it opens for someone who already owns it. It closes once, so it never pops the origin.
 * `purchase()` needs an `Activity`; the screen passes `LocalActivity` in `ProAction.Unlock`, and the
