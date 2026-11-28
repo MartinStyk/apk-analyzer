@@ -25,8 +25,15 @@ internal sealed interface WhatChangedState {
         val changedApps: List<LockableRow<ChangedAppItem>>,
         val uninstalledApps: List<LockableRow<UninstalledAppItem>>,
         val lockedAppCount: Int,
+        val proCardSection: WhatChangedSection?,
         val isRecordingOff: Boolean,
     ) : WhatChangedState
+}
+
+internal enum class WhatChangedSection {
+    NeedsAttention,
+    ChangedApps,
+    Uninstalled,
 }
 
 @Immutable

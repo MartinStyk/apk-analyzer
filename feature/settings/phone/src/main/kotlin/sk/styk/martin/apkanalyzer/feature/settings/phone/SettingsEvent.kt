@@ -5,4 +5,5 @@ sealed interface SettingsEvent {
     data object OpenAppHistorySettings : SettingsEvent
     data object OpenAppLanguageSettings : SettingsEvent
     data object OpenFeatureFlags : SettingsEvent
+    data object OpenPro : SettingsEvent
 }

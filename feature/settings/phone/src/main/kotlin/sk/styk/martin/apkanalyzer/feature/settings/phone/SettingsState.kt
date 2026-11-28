@@ -13,4 +13,11 @@ data class SettingsState(
     val recentlyViewedAppsEnabled: Boolean = true,
     val appHistoryRecording: AppHistoryRecording = AppHistoryRecording.Unavailable,
     val appLanguageSetting: AppLanguageSetting = AppLanguageSetting.Unavailable,
+    val pro: SettingsPro = SettingsPro.Hidden,
 )
+
+enum class SettingsPro {
+    Hidden,
+    NotOwned,
+    Owned,
+}

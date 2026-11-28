@@ -17,8 +17,9 @@ package `sk.styk.martin.apkanalyzer.feature.whatchanged.phone`. There is no TV m
 * The root package owns the tab: State/Action/Event/ViewModel/Screen, the selectable
   `WhatChangedRange`, and `WhatChangedVisitTracker`.
 * `log/` owns the full change log ("Full history"), opened from the tab's top bar.
-* `access/` owns the Pro gate: `WhatChangedAccessPolicy`, the `WhatChangedAccess` it produces, and
-  `LockableRow`, the readable-or-locked wrapper every row in both screens' state goes through.
+* `access/` owns the Pro gate: `WhatChangedAccessPolicy`, the `WhatChangedAccess` it produces,
+  `LockableRow`, the readable-or-locked wrapper every row in both screens' state goes through, and
+  `WhatChangedProSummarizer`, which counts what the paywall quotes.
 * `components/` owns `AppChangeItem` (one change or first-recorded entry for one app) with its
   injected mapper, the row composables both screens share (including `LockedRow`), and the
   loading/error/empty content.
@@ -71,12 +72,20 @@ every app.
   Changed apps row whose net change includes one) and all first-recorded rows. These exceptions
   still occupy their normal positions in the preview. Summary counts and range chips stay free.
   Everything else is a locked row. With Pro (and in release, where `noop` grants it) nothing is locked.
-* **A locked row never carries real data.** State holds `LockableRow.Locked(key)` only, and
-  `LockedRow` draws blurred placeholder shapes with a `ProBadge`, because `Modifier.blur` does nothing
-  below Android 12 and TalkBack reads text. Its only semantics are the "Locked app change, part of
-  Pro" description and the click action. There is no long-press on a locked row.
-* **Tapping a locked row opens the paywall only**, with `PaywallReason.WhatChanged` quoting the
-  number of distinct locked apps. Nothing comes back from the sheet: rows unlock when
-  `entitlements()` reports Pro.
+* **A locked row carries the app's identity, never its change.** State holds
+  `LockableRow.Locked(key, packageName, appName)`; `LockedRow` shows the app icon and name, a
+  placeholder bar where the detail would be, and a `ProBadge`. Never render the real detail, even
+  blurred: `Modifier.blur` does nothing below Android 12 and TalkBack reads text. There is no
+  long-press on a locked row.
+* **One Pro card, then a bar.** The tab places one `ProUnlockCard` where the first locked row of the
+  first section with locked rows begins. Once the card has scrolled off the top, `ProUnlockBar`
+  appears above the tab bar; the two are never visible together and the bar never shows above the
+  free rows.
+* **Tapping a locked row, the card or the bar opens the paywall only**, with
+  `PaywallReason.WhatChanged` naming the placement and carrying a `WhatChangedProSummary`.
+  `WhatChangedProSummarizer` builds it at tap time with a no-Pro `WhatChangedAccess`, so the sheet's
+  counts come from the same rule that locks the rows; the sheet only displays them. Nothing comes back
+  from the sheet: rows unlock when `entitlements()` reports Pro. The free-row limits and the
+  certificate exception live only in `WhatChangedAccess`.
 * The log's filter chips still filter locked rows by their categories, so a locked row can appear
   under a filter it matches.

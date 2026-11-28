@@ -14,4 +14,6 @@ dependencies {
     implementation(projects.core.appHistory.api)
     implementation(projects.core.common)
     implementation(projects.core.featureFlags.api)
+    implementation(projects.core.entitlements.api)
+    implementation(projects.feature.pro.api)
 }

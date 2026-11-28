@@ -124,6 +124,7 @@ private fun FeatureFlagRow(
             FeatureFlag.WhatChangedTab -> R.string.feature_flags_what_changed_tab
             FeatureFlag.AppDetailHistory -> R.string.feature_flags_history_display
             FeatureFlag.AppHistoryRecording -> R.string.feature_flags_history_recording
+            FeatureFlag.Pro -> R.string.feature_flags_pro
         },
     )
     Column(

@@ -66,6 +66,15 @@
     <string name="what_changed_uncomparable_only">Některé údaje nešlo porovnat</string>
     <string name="what_changed_locked_row">Uzamčená změna aplikace, součást Pro</string>
     <string name="what_changed_locked_click_label">Odemknout s Pro</string>
+    <plurals name="what_changed_pro_title">
+        <item quantity="one">Podívejte se, co se změnilo v další %d aplikaci</item>
+        <item quantity="few">Podívejte se, co se změnilo v dalších %d aplikacích</item>
+        <item quantity="many">Podívejte se, co se změnilo v dalších %d aplikacích</item>
+        <item quantity="other">Podívejte se, co se změnilo v dalších %d aplikacích</item>
+    </plurals>
+    <string name="what_changed_pro_card_body">Každé přidané oprávnění, komponenta i změna velikosti.</string>
+    <string name="what_changed_pro_bar_body">Oprávnění, komponenty, velikosti</string>
+    <string name="what_changed_pro_unlock">Odemknout</string>
     <string name="what_changed_settings">Nastavení historie</string>
     <string name="what_changed_recording_off_title">Zaznamenávání je vypnuté</string>
     <string name="what_changed_recording_off_body">Nové instalace a aktualizace se nezaznamenávají.</string>

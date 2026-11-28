@@ -8,6 +8,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.AppHistoryRepository
@@ -18,6 +19,7 @@ import sk.styk.martin.apkanalyzer.core.common.clipboard.ClipboardManager
 import sk.styk.martin.apkanalyzer.core.common.clipboard.CopyResult
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.WhatChangedAccessPolicy
+import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.WhatChangedProSummarizer
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.toLockableRow
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.AppChangeItem
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.AppChangeItemMapper
@@ -30,6 +32,7 @@ import javax.inject.Inject
 internal class WhatChangedLogViewModel @Inject constructor(
     private val appHistoryRepository: AppHistoryRepository,
     private val accessPolicy: WhatChangedAccessPolicy,
+    private val proSummarizer: WhatChangedProSummarizer,
     private val itemMapper: AppChangeItemMapper,
     private val clipboardManager: ClipboardManager,
     private val dispatcherProvider: DispatcherProvider,
@@ -65,8 +68,9 @@ internal class WhatChangedLogViewModel @Inject constructor(
                 },
             )
 
-            WhatChangedLogAction.OpenLocked -> (state.value as? WhatChangedLogState.Loaded)?.let {
-                sendEvent(WhatChangedLogEvent.NavigateToPaywall(it.lockedAppCount))
+            WhatChangedLogAction.OpenLocked -> viewModelScope.launch(dispatcherProvider.default()) {
+                val summary = proSummarizer.summarize(appHistoryRepository.deviceTimeline().first())
+                eventChannel.send(WhatChangedLogEvent.NavigateToPaywall(summary))
             }
 
             is WhatChangedLogAction.CopyItem -> {
@@ -119,10 +123,11 @@ private fun List<LogEntry>.toState(selectedFilters: Set<LogFilter>): WhatChanged
     return WhatChangedLogState.Loaded(
         months = filter { it.item.matches(activeFilters) }
             .groupBy { YearMonth.from(it.item.date.atZone(zone)) }
-            .map { (month, entries) -> AppChangeMonth(month, entries.map { it.item.toLockableRow(it.item.key, it.isReadable) }) },
+            .map { (month, entries) ->
+                AppChangeMonth(month, entries.map { it.item.toLockableRow(it.item.key, it.isReadable, it.item.packageName, it.item.appName) })
+            },
         filters = available,
         selectedFilters = activeFilters,
-        lockedAppCount = filterNot { it.isReadable }.distinctBy { it.item.packageName }.size,
     )
 }
 

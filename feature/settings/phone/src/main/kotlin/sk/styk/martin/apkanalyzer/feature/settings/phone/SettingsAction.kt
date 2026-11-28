@@ -10,5 +10,6 @@ sealed interface SettingsAction {
     data object OpenAppHistorySettings : SettingsAction
     data object OpenLanguageSettings : SettingsAction
     data object OpenFeatureFlags : SettingsAction
+    data object OpenPro : SettingsAction
     data object NavigateBack : SettingsAction
 }

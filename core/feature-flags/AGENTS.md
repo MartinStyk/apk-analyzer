@@ -10,11 +10,14 @@ dependencies, not variant source sets.
 
 The build-backed implementation declares defaults explicitly:
 
-| Build | Inventory export | What changed tab, app-detail history, history recording |
-|---|---|---|
-| Release, phone and TV | Off | Off |
-| Phone debug | On | On |
-| TV debug | On | Off |
+| Build | Inventory export | What changed tab, app-detail history, history recording | Pro |
+|---|---|---|---|
+| Release, phone and TV | Off | Off | Off |
+| Phone debug | On | On | On |
+| TV debug | On | Off | Off |
+
+`Pro` gates only the Pro entry point that isn't tied to a gated feature: the Settings Pro row. What
+Changed and Export open the Pro sheet regardless, since those features ship together with Pro.
 
 Only phone debug builds read persisted overrides. TV always uses build defaults, even when old
 phone overrides remain on disk. There is no support policy or support metadata in the editor.

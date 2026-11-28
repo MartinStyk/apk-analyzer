@@ -75,6 +75,7 @@ internal class DataStoreFeatureFlagRepository @Inject constructor(
             FeatureFlag.WhatChangedTab -> "what_changed_tab"
             FeatureFlag.AppDetailHistory -> "app_history_display"
             FeatureFlag.AppHistoryRecording -> "app_history_recording"
+            FeatureFlag.Pro -> "pro"
         },
     )
 }

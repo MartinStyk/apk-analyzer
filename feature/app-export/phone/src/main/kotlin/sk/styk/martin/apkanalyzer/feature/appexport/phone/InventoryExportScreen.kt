@@ -36,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import sk.styk.martin.apkanalyzer.core.appexport.api.column.InventoryPreset
 import sk.styk.martin.apkanalyzer.core.appexport.api.format.InventoryFormat
 import sk.styk.martin.apkanalyzer.core.common.util.openBrowser
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.animation.NAV_DURATION_STANDARD
@@ -46,6 +47,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.ConfirmDial
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.IconButton
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.launcher.launchSafely
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
+import sk.styk.martin.apkanalyzer.core.navigation.LocalResultStore
 import sk.styk.martin.apkanalyzer.feature.appexport.phone.apps.AppSelectionState
 import sk.styk.martin.apkanalyzer.feature.appexport.phone.apps.AppSelectionSummary
 import sk.styk.martin.apkanalyzer.feature.appexport.phone.apps.AppsPage
@@ -54,6 +56,7 @@ import sk.styk.martin.apkanalyzer.feature.appexport.phone.components.StepScaffol
 import sk.styk.martin.apkanalyzer.feature.appexport.phone.export.ExportBottomBar
 import sk.styk.martin.apkanalyzer.feature.appexport.phone.export.ExportPage
 import sk.styk.martin.apkanalyzer.feature.pro.api.PaywallReason
+import sk.styk.martin.apkanalyzer.feature.pro.api.ProSheetResult
 
 @Composable
 internal fun InventoryExportScreen(
@@ -77,6 +80,16 @@ internal fun InventoryExportScreen(
         contract = ActivityResultContracts.CreateDocument(InventoryFormat.Json.mimeType),
     ) { destination ->
         if (destination != null) viewModel.onAction(InventoryExportAction.SaveTo(destination, InventoryFormat.Json))
+    }
+
+    val resultStore = LocalResultStore.current
+    val sheetResult = resultStore.result(ProSheetResult::class)
+    LaunchedEffect(sheetResult) {
+        if (sheetResult == null) return@LaunchedEffect
+        resultStore.removeResult(ProSheetResult::class)
+        when (sheetResult) {
+            ProSheetResult.ExportBasicsOnly -> viewModel.onAction(InventoryExportAction.PresetSelected(InventoryPreset.Basics))
+        }
     }
 
     LaunchedEffect(Unit) {

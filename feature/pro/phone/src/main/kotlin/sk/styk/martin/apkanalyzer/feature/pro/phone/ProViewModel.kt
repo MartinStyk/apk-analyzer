@@ -14,11 +14,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.AppHistoryRepository
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDeviceTimeline
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryEntry
 import sk.styk.martin.apkanalyzer.core.entitlements.api.Entitlement
 import sk.styk.martin.apkanalyzer.core.entitlements.api.EntitlementsRepository
 import sk.styk.martin.apkanalyzer.core.entitlements.api.PurchaseResult
 import sk.styk.martin.apkanalyzer.core.entitlements.api.RefreshResult
 import sk.styk.martin.apkanalyzer.feature.pro.api.PaywallReason
+import sk.styk.martin.apkanalyzer.feature.pro.api.ProSheetResult
 import sk.styk.martin.apkanalyzer.feature.pro.phone.analytics.ProAnalytics
 import sk.styk.martin.apkanalyzer.feature.pro.phone.analytics.ProAnalyticsEvent
 import sk.styk.martin.apkanalyzer.feature.pro.phone.analytics.RestoreOutcome
@@ -27,6 +31,7 @@ import sk.styk.martin.apkanalyzer.feature.pro.phone.analytics.RestoreOutcome
 internal class ProViewModel @AssistedInject constructor(
     @Assisted private val reason: PaywallReason,
     private val entitlementsRepository: EntitlementsRepository,
+    private val appHistoryRepository: AppHistoryRepository,
     private val analytics: ProAnalytics,
 ) : ViewModel() {
 
@@ -47,12 +52,19 @@ internal class ProViewModel @AssistedInject constructor(
         analytics.track(ProAnalyticsEvent.Opened(reason))
         viewModelScope.launch {
             entitlementsRepository.entitlements().first { Entitlement.Pro in it }
-            close()
+            close(ProEvent.Close)
         }
         viewModelScope.launch {
             entitlementsRepository.offers().collect { offers ->
                 val offer = offers.firstOrNull { it.entitlement == Entitlement.Pro }?.let(ProOffer::Available) ?: ProOffer.Unavailable
                 state.update { it.copy(offer = offer) }
+            }
+        }
+        if (reason !is PaywallReason.WhatChanged) {
+            viewModelScope.launch {
+                appHistoryRepository.deviceTimeline().collect { timeline ->
+                    state.update { it.copy(recordedChangeCount = timeline.recordedChangeCount) }
+                }
             }
         }
     }
@@ -61,6 +73,7 @@ internal class ProViewModel @AssistedInject constructor(
         when (action) {
             is ProAction.Unlock -> unlock(action.activity)
             ProAction.Restore -> restore()
+            ProAction.ExportBasicsOnly -> close(ProEvent.CloseWithResult(ProSheetResult.ExportBasicsOnly))
         }
     }
 
@@ -73,7 +86,7 @@ internal class ProViewModel @AssistedInject constructor(
             val result = entitlementsRepository.purchase(activity, offer)
             analytics.track(ProAnalyticsEvent.PurchaseFinished(reason, result))
             when (result) {
-                PurchaseResult.Purchased -> close()
+                PurchaseResult.Purchased -> close(ProEvent.Close)
                 PurchaseResult.Pending -> state.update { it.copy(status = ProStatus.Pending) }
                 PurchaseResult.Cancelled -> state.update { it.copy(status = ProStatus.Idle) }
                 PurchaseResult.Failed -> state.update { it.copy(status = ProStatus.Failed) }
@@ -91,16 +104,21 @@ internal class ProViewModel @AssistedInject constructor(
             }
             analytics.track(ProAnalyticsEvent.RestoreFinished(reason, outcome))
             when (outcome) {
-                RestoreOutcome.Restored -> close()
+                RestoreOutcome.Restored -> close(ProEvent.Close)
                 RestoreOutcome.NothingFound -> state.update { it.copy(status = ProStatus.NothingToRestore) }
                 RestoreOutcome.Failed -> state.update { it.copy(status = ProStatus.Failed) }
             }
         }
     }
 
-    private fun close() {
+    private fun close(event: ProEvent) {
         if (isClosing) return
         isClosing = true
-        eventChannel.trySend(ProEvent.Close)
+        eventChannel.trySend(event)
     }
 }
+
+private val AppHistoryDeviceTimeline.recordedChangeCount: Int
+    get() = (this as? AppHistoryDeviceTimeline.Available)?.apps?.sumOf { app ->
+        app.entries.count { it is AppHistoryEntry.Change && it.kind != AppHistoryEntry.Change.Kind.NewDevice }
+    } ?: 0

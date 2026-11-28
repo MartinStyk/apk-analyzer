@@ -30,6 +30,7 @@ import sk.styk.martin.apkanalyzer.core.appexport.api.InventoryExportManager
 import sk.styk.martin.apkanalyzer.core.appexport.api.InventoryExportProgress
 import sk.styk.martin.apkanalyzer.core.appexport.api.InventoryExportRequest
 import sk.styk.martin.apkanalyzer.core.appexport.api.column.InventoryColumn
+import sk.styk.martin.apkanalyzer.core.appexport.api.column.InventoryPreset
 import sk.styk.martin.apkanalyzer.core.appexport.api.format.INVENTORY_REFERENCE_URL
 import sk.styk.martin.apkanalyzer.core.appexport.api.format.InventoryFormat
 import sk.styk.martin.apkanalyzer.core.appexport.api.preferences.InventoryExportPreferences
@@ -37,6 +38,7 @@ import sk.styk.martin.apkanalyzer.core.appexport.api.preferences.InventorySelect
 import sk.styk.martin.apkanalyzer.core.apps.api.InstalledAppsRepository
 import sk.styk.martin.apkanalyzer.core.apps.api.filtering.AppFilterRepositories
 import sk.styk.martin.apkanalyzer.core.apps.api.model.InstalledApp
+import sk.styk.martin.apkanalyzer.core.apps.api.signing.AppSigningRepository
 import sk.styk.martin.apkanalyzer.core.apps.api.usagestats.UsageStatsRepository
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.core.common.coroutines.combine
@@ -44,6 +46,7 @@ import sk.styk.martin.apkanalyzer.core.entitlements.api.Entitlement
 import sk.styk.martin.apkanalyzer.core.entitlements.api.EntitlementsRepository
 import sk.styk.martin.apkanalyzer.feature.appexport.phone.apps.AppSelection
 import sk.styk.martin.apkanalyzer.feature.appexport.phone.columns.ColumnSelection
+import sk.styk.martin.apkanalyzer.feature.pro.api.ExportSampleApp
 import sk.styk.martin.apkanalyzer.feature.pro.api.PaywallReason
 import java.time.LocalDateTime
 
@@ -57,6 +60,7 @@ internal class InventoryExportViewModel @AssistedInject constructor(
     private val inventoryExportPreferences: InventoryExportPreferences,
     usageStatsRepository: UsageStatsRepository,
     entitlementsRepository: EntitlementsRepository,
+    appSigningRepository: AppSigningRepository,
     dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
 
@@ -111,6 +115,9 @@ internal class InventoryExportViewModel @AssistedInject constructor(
     private val proOwnership: StateFlow<ProOwnership> = entitlementsRepository.entitlements()
         .map { if (Entitlement.Pro in it) ProOwnership.Owned else ProOwnership.NotOwned }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ProOwnership.Unknown)
+
+    private val signing = appSigningRepository.signing()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     private val selection = combine(
         step,
@@ -172,8 +179,7 @@ internal class InventoryExportViewModel @AssistedInject constructor(
 
             is InventoryExportAction.DismissHint -> dismissedHints.value += action.hint
 
-            InventoryExportAction.OpenPro ->
-                eventChannel.trySend(InventoryExportEvent.OpenPro(PaywallReason.Export(appCount = state.value.apps.summary.selectedCount)))
+            InventoryExportAction.OpenPro -> eventChannel.trySend(InventoryExportEvent.OpenPro(paywallReason(state.value)))
 
             InventoryExportAction.ShowIntro -> showIntro.value = true
 
@@ -248,8 +254,7 @@ internal class InventoryExportViewModel @AssistedInject constructor(
             when {
                 !current.canExport -> Unit
 
-                current.requiresPro ->
-                    eventChannel.send(InventoryExportEvent.OpenPro(PaywallReason.Export(appCount = current.apps.summary.selectedCount)))
+                current.requiresPro -> eventChannel.send(InventoryExportEvent.OpenPro(paywallReason(current)))
 
                 else -> when (action) {
                     InventoryExportAction.Save -> {
@@ -301,6 +306,19 @@ internal class InventoryExportViewModel @AssistedInject constructor(
         deliver(completed, destination, selection.format)
     }
 
+    private fun paywallReason(current: InventoryExportState) = PaywallReason.Export(
+        appCount = current.apps.summary.selectedCount,
+        sampleApps = apps.selectedApps.value.orEmpty().take(PAYWALL_SAMPLE_APP_COUNT).map { app ->
+            ExportSampleApp(
+                name = app.applicationName,
+                permissions = app.requestedPermissions.take(PAYWALL_SAMPLE_PERMISSION_COUNT).map { it.substringAfterLast('.') },
+                certificateSha256 = signing.value[app.packageName]?.currentCertificates?.firstOrNull()?.certificateHashSha256,
+            )
+        },
+        freeDetailCount = InventoryPreset.Basics.columns.size,
+        proDetailCount = InventoryColumn.entries.size - InventoryPreset.Basics.columns.size,
+    )
+
     private fun deliver(
         completed: InventoryExportProgress.Completed,
         destination: InventoryDestination,
@@ -326,6 +344,8 @@ internal class InventoryExportViewModel @AssistedInject constructor(
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
+        const val PAYWALL_SAMPLE_APP_COUNT = 4
+        const val PAYWALL_SAMPLE_PERMISSION_COUNT = 3
     }
 }
 

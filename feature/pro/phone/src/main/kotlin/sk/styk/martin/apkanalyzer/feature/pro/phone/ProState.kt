@@ -9,6 +9,7 @@ internal data class ProState(
     val reason: PaywallReason,
     val offer: ProOffer = ProOffer.Loading,
     val status: ProStatus = ProStatus.Idle,
+    val recordedChangeCount: Int = 0,
 )
 
 @Immutable
