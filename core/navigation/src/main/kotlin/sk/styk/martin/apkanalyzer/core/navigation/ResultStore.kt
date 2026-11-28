@@ -16,7 +16,7 @@ class ResultStore {
         results[type] = result
     }
 
-    fun <T : Any> result(type: KClass<T>): T? = results[type]?.let(type::cast)
+    fun <T : Any> result(type: KClass<T>): T? = results[type]?.let(type.javaObjectType::cast)
 
     fun <T : Any> removeResult(type: KClass<T>) {
         results.remove(type)

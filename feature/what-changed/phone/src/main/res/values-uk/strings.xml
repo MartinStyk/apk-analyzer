@@ -72,7 +72,7 @@
         <item quantity="many">Дізнайтеся, що змінилося ще в %d програмах</item>
         <item quantity="other">Дізнайтеся, що змінилося ще в %d програмах</item>
     </plurals>
-    <string name="what_changed_pro_card_body">Кожен доданий дозвіл, компонент і зміна розміру. Зміни сертифікатів лишаються безкоштовними.</string>
+    <string name="what_changed_pro_card_body">Кожен доданий дозвіл, компонент і зміна розміру.</string>
     <string name="what_changed_pro_bar_body">Дозволи, компоненти, розміри</string>
     <string name="what_changed_pro_unlock">Відкрити</string>
     <string name="what_changed_settings">Налаштування історії</string>

@@ -67,7 +67,7 @@
         <item quantity="many">Voyez ce qui a changé dans %d applications de plus</item>
         <item quantity="other">Voyez ce qui a changé dans %d applications de plus</item>
     </plurals>
-    <string name="what_changed_pro_card_body">Chaque autorisation, composant et changement de taille ajouté. Les changements de certificat restent gratuits.</string>
+    <string name="what_changed_pro_card_body">Chaque autorisation, composant et changement de taille ajouté.</string>
     <string name="what_changed_pro_bar_body">Autorisations, composants, tailles</string>
     <string name="what_changed_pro_unlock">Débloquer</string>
     <string name="what_changed_settings">Paramètres de l\'historique</string>

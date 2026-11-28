@@ -82,7 +82,7 @@
         <item quantity="many">اطّلع على ما تغيّر في %d من التطبيقات الأخرى</item>
         <item quantity="other">اطّلع على ما تغيّر في %d من التطبيقات الأخرى</item>
     </plurals>
-    <string name="what_changed_pro_card_body">كل إذن أو مكوّن أو تغيير في الحجم أُضيف. تغييرات الشهادات تبقى مجانية.</string>
+    <string name="what_changed_pro_card_body">كل إذن أو مكوّن أو تغيير في الحجم أُضيف.</string>
     <string name="what_changed_pro_bar_body">الأذونات، المكوّنات، الأحجام</string>
     <string name="what_changed_pro_unlock">فتح</string>
     <string name="what_changed_settings">إعدادات السجل</string>

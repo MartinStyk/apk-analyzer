@@ -1,6 +1,7 @@
 package sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -36,7 +38,9 @@ internal fun ProUnlockCard(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier
             .fillMaxWidth()
-            .background(AppTheme.colors.proContainer, Shapes.CardShape)
+            .clip(Shapes.CardShape)
+            .background(AppTheme.colors.proContainer)
+            .clickable(onClick = onUnlock)
             .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
     ) {
         ProMark(size = 22.dp)
@@ -68,7 +72,9 @@ internal fun ProUnlockBar(
         modifier = modifier
             .fillMaxWidth()
             .shadow(elevation = 6.dp, shape = BarShape)
-            .background(AppTheme.colors.proContainer, BarShape)
+            .clip(BarShape)
+            .background(AppTheme.colors.proContainer)
+            .clickable(onClick = onUnlock)
             .padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
     ) {
         ProMark(size = 22.dp)

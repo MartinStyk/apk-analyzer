@@ -11,7 +11,7 @@ sealed interface PaywallReason {
     @Serializable
     data class Export(
         val appCount: Int,
-        val sampleAppNames: List<String>,
+        val sampleApps: List<ExportSampleApp>,
         val freeDetailCount: Int,
         val proDetailCount: Int,
     ) : PaywallReason
@@ -25,6 +25,13 @@ sealed interface PaywallReason {
     @Serializable
     data object Launch : PaywallReason
 }
+
+@Serializable
+data class ExportSampleApp(
+    val name: String,
+    val permissions: List<String>,
+    val certificateSha256: String?,
+)
 
 @Serializable
 enum class WhatChangedPlacement {

@@ -29,6 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -55,6 +56,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.core.entitlements.api.Entitlement
 import sk.styk.martin.apkanalyzer.core.entitlements.api.Offer
 import sk.styk.martin.apkanalyzer.core.navigation.LocalResultStore
+import sk.styk.martin.apkanalyzer.feature.pro.api.ExportSampleApp
 import sk.styk.martin.apkanalyzer.feature.pro.api.PaywallReason
 import sk.styk.martin.apkanalyzer.feature.pro.api.ProSheetResult
 import sk.styk.martin.apkanalyzer.feature.pro.api.WhatChangedPlacement
@@ -126,7 +128,7 @@ private fun ProContent(
             state = state,
             onUnlock = onUnlock,
             onAction = onAction,
-            modifier = Modifier.padding(top = 16.dp),
+            modifier = Modifier.padding(top = 24.dp),
         )
     }
 }
@@ -149,7 +151,7 @@ private fun HistoryPitch(history: ProHistory, modifier: Modifier = Modifier) {
                     pluralStringResource(R.plurals.pro_history_free, summary.freeAppCount, summary.freeAppCount),
                     pluralStringResource(R.plurals.pro_history_locked, summary.lockedAppCount, summary.lockedAppCount),
                 ).joinToString(separator = " "),
-                style = AppTheme.typography.bodyLarge,
+                style = AppTheme.typography.bodyMedium,
                 color = AppTheme.colors.onSurfaceVariant,
             )
         }
@@ -184,12 +186,12 @@ private fun ExportPitch(
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier) {
-        if (reason.sampleAppNames.isNotEmpty()) ExportPreviewPicture(appNames = reason.sampleAppNames)
+        if (reason.sampleApps.isNotEmpty()) ExportPreviewPicture(apps = reason.sampleApps)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Headline(text = stringResource(R.string.pro_export_headline))
             Text(
                 text = stringResource(R.string.pro_export_details, reason.freeDetailCount, reason.proDetailCount),
-                style = AppTheme.typography.bodyLarge,
+                style = AppTheme.typography.bodyMedium,
                 color = AppTheme.colors.onSurfaceVariant,
             )
         }
@@ -253,7 +255,7 @@ private fun SupportPitch(history: ProHistory, modifier: Modifier = Modifier) {
 private fun Headline(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = AppTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Medium),
+        style = AppTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium),
         color = AppTheme.colors.onSurface,
         modifier = modifier.padding(top = 4.dp),
     )
@@ -278,11 +280,11 @@ private fun BenefitLine(
         Icon(
             imageVector = icon,
             tint = if (isSecondary) AppTheme.colors.onSurfaceVariant else AppTheme.colors.pro,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(18.dp),
         )
         Text(
             text = text,
-            style = AppTheme.typography.bodyLarge,
+            style = AppTheme.typography.bodyMedium,
             color = if (isSecondary) AppTheme.colors.onSurfaceVariant else AppTheme.colors.onSurface,
         )
     }
@@ -371,7 +373,7 @@ private fun PictureLine(text: String) {
 }
 
 @Composable
-private fun ExportPreviewPicture(appNames: List<String>, modifier: Modifier = Modifier) {
+private fun ExportPreviewPicture(apps: List<ExportSampleApp>, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -390,11 +392,13 @@ private fun ExportPreviewPicture(appNames: List<String>, modifier: Modifier = Mo
                 second = { PreviewHeaderCell(stringResource(R.string.pro_export_preview_permissions)) },
                 third = { PreviewHeaderCell(stringResource(R.string.pro_export_preview_certificate)) },
             )
-            appNames.forEach { name ->
+            apps.forEach { app ->
                 PreviewTableRow(
-                    first = { Text(name, style = AppTheme.typography.bodySmall, color = AppTheme.colors.onSurface, maxLines = 1) },
-                    second = { PreviewPlaceholder(widthFraction = 0.4f) },
-                    third = { PreviewPlaceholder(widthFraction = 0.8f) },
+                    first = { PreviewValueCell(app.name) },
+                    second = {
+                        if (app.permissions.isEmpty()) PreviewPlaceholder(widthFraction = 0.4f) else PreviewValueCell(app.permissions.joinToString())
+                    },
+                    third = { app.certificateSha256?.let { PreviewValueCell(it) } ?: PreviewPlaceholder(widthFraction = 0.8f) },
                 )
             }
         }
@@ -422,6 +426,17 @@ private fun PreviewHeaderCell(text: String) {
 }
 
 @Composable
+private fun PreviewValueCell(text: String) {
+    Text(
+        text = text,
+        style = AppTheme.typography.bodySmall,
+        color = AppTheme.colors.onSurface,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
 private fun PreviewPlaceholder(widthFraction: Float) {
     Box(
         modifier = Modifier
@@ -437,7 +452,7 @@ private fun SupportRow(@DrawableRes photo: Int, modifier: Modifier = Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier,
     ) {
         Image(
             painter = painterResource(photo),
@@ -446,10 +461,21 @@ private fun SupportRow(@DrawableRes photo: Int, modifier: Modifier = Modifier) {
             modifier = Modifier.size(AuthorPhotoSize).clip(CircleShape),
         )
         Column {
-            Text(text = stringResource(R.string.pro_support_title), style = AppTheme.typography.titleMedium, color = AppTheme.colors.onSurface)
+            Text(text = stringResource(R.string.pro_support_title), style = AppTheme.typography.titleSmall, color = AppTheme.colors.onSurface)
             Text(text = stringResource(R.string.pro_author), style = AppTheme.typography.bodySmall, color = AppTheme.colors.onSurfaceVariant)
         }
     }
+}
+
+@Composable
+private fun SectionDivider() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 16.dp)
+            .height(1.dp)
+            .background(AppTheme.colors.surfaceVariant),
+    )
 }
 
 @Composable
@@ -465,7 +491,8 @@ private fun PurchaseArea(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        SupportRow(photo = R.drawable.pro_author, modifier = Modifier.padding(bottom = 4.dp))
+        if (!isSupportPitch) SectionDivider()
+        SupportRow(photo = R.drawable.pro_author, modifier = Modifier.padding(bottom = 8.dp))
         statusMessage(state)?.let { message ->
             Text(
                 text = message,
@@ -564,7 +591,12 @@ private val PreviewSummary = AppHistoryProSummary(
 
 private val PreviewExport = PaywallReason.Export(
     appCount = 142,
-    sampleAppNames = listOf("Chrome", "WhatsApp", "Revolut", "Spotify"),
+    sampleApps = listOf(
+        ExportSampleApp("Chrome", listOf("INTERNET", "CAMERA", "RECORD_AUDIO"), "A5:5F:4B:2C:61:9E:37:D8:05:1A:FF:42:9B:C3:70:E1"),
+        ExportSampleApp("WhatsApp", listOf("READ_CONTACTS", "CAMERA", "INTERNET"), "39:87:D0:43:D1:18:AB:F2:46:0A:7C:55:E9:13:B8:6D"),
+        ExportSampleApp("Revolut", listOf("USE_BIOMETRIC", "INTERNET", "CAMERA"), null),
+        ExportSampleApp("Spotify", emptyList(), "C1:0E:22:9A:7B:43:F5:61:08:DD:3E:94:B7:2A:56:0F"),
+    ),
     freeDetailCount = 8,
     proDetailCount = 49,
 )

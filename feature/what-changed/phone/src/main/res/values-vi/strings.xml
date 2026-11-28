@@ -57,7 +57,7 @@
     <plurals name="what_changed_pro_title">
         <item quantity="other">Xem điều gì đã thay đổi ở %d ứng dụng khác</item>
     </plurals>
-    <string name="what_changed_pro_card_body">Mọi quyền, thành phần và thay đổi kích thước được thêm. Thay đổi chứng chỉ vẫn miễn phí.</string>
+    <string name="what_changed_pro_card_body">Mọi quyền, thành phần và thay đổi kích thước được thêm.</string>
     <string name="what_changed_pro_bar_body">Quyền, thành phần, kích thước</string>
     <string name="what_changed_pro_unlock">Mở khóa</string>
     <string name="what_changed_settings">Cài đặt lịch sử</string>

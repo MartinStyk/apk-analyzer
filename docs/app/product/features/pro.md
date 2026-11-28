@@ -59,7 +59,7 @@ decision 3B in [business-model.md](../business-model.md) and the "never on launc
 
 | Where | Text |
 |---|---|
-| Support row (A1, A2, A3) | **Built open. Supported by you.** / Martin, author of Apk Analyzer |
+| Support row (A1, A2, A3) | **Built open. Supported by you.** / Martin, author of Apk Analyzer — centred, under a divider in A1 and A2 |
 | Buy button | Unlock lifetime Pro · {Play price} |
 | A3 buy button | Support and get lifetime Pro · {Play price} |
 | Caption | One payment. No subscription. |
@@ -97,8 +97,9 @@ The price is always Play's formatted price. Only the button and caption mention 
 
 ### A2 — Sheet opened from Export
 
-Same frame as A1. Picture: a preview of the user's export file with their real app names; the Pro
-columns are Marigold-headed. Headline "Add every detail to your export", line "The 8 Basics are
+Same frame as A1. Picture: a preview of the user's export file with real values from their first
+four apps (name, first permissions, certificate SHA-256), truncated to fit; the Pro columns are
+Marigold-headed. Headline "Add every detail to your export", line "The 8 Basics are
 free. Pro adds the other 49." Benefit lines: **Audit permissions** of all 142 apps in one
 spreadsheet; **Check every signing certificate** with SHA-256, subject and schemes; **Count
 components per app**, from activities to intent filters; grey "Plus: read all 214 changes recorded
@@ -129,7 +130,7 @@ ready rather than showing a spinner.
 ### A4 / A4b — What Changed
 
 - The 5 free rows, then **one card**: coin, "See what changed in 55 more apps", "Every added
-  permission, component and size change. Certificate changes stay free.", **Unlock**.
+  permission, component and size change.", **Unlock**. The whole card and the bar are tappable.
 - Below the card the list continues. Locked rows show the **app icon and name**; only the detail
   line is blurred, with a small "◉ Pro" label. Certificate-change rows stay fully readable.
   Tapping a locked row opens the sheet; long-press still copies.

@@ -57,7 +57,7 @@
     <plurals name="what_changed_pro_title">
         <item quantity="other">查看另外 %d 個應用程式的更改</item>
     </plurals>
-    <string name="what_changed_pro_card_body">每項新增的權限、組件和大小更改。證書更改依然免費。</string>
+    <string name="what_changed_pro_card_body">每項新增的權限、組件和大小更改。</string>
     <string name="what_changed_pro_bar_body">權限、組件、大小</string>
     <string name="what_changed_pro_unlock">解鎖</string>
     <string name="what_changed_settings">歷史記錄設定</string>

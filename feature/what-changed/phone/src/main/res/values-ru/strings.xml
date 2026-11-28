@@ -72,7 +72,7 @@
         <item quantity="many">Узнайте, что изменилось ещё в %d приложениях</item>
         <item quantity="other">Узнайте, что изменилось ещё в %d приложениях</item>
     </plurals>
-    <string name="what_changed_pro_card_body">Каждое добавленное разрешение, компонент и изменение размера. Изменения сертификатов остаются бесплатными.</string>
+    <string name="what_changed_pro_card_body">Каждое добавленное разрешение, компонент и изменение размера.</string>
     <string name="what_changed_pro_bar_body">Разрешения, компоненты, размеры</string>
     <string name="what_changed_pro_unlock">Открыть</string>
     <string name="what_changed_settings">Настройки истории</string>
