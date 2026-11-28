@@ -68,7 +68,8 @@ two separately fetched sections as `CapturedSection<T>` (`Captured(value)` / `Un
 holds exactly what the *live* app can be compared on: `deviceId` belongs in it, because install
 timestamps can be identical across devices and a restored row from another device must not match the
 live app; `capturedAt` deliberately does not, because the live app has no capture time and including
-it would make every app look changed on every sweep.
+it would make every app look changed on every sweep. Every read except `read(id)`, and both gate
+lookups, take a `deviceId` and see only that phone's rows — see [One Phone per History](#one-phone-per-history).
 
 * **Write** (`save`, via `AppHistoryRecordEncoder`): maps to the `storage/database/snapshot/` DTOs, serializes canonical JSON, hashes,
   compresses, and inserts the device row (`IGNORE`), blobs, and snapshot row in one transaction, so
@@ -166,23 +167,31 @@ hashing, and decoding all go through the one `snapshotJson` in `storage/database
 which sets `explicitNulls = false`: a `null` field is left out of the JSON and decodes back as `null`.
 Hashing with any other `Json` configuration would give identical content a different hash.
 
+## One Phone per History
+
+History is kept per phone and never compared across phones; the product reasoning is in
+[`app-history.md`](../../docs/app/product/features/app-history.md#history-belongs-to-one-phone).
+`deviceId` is `DeviceInfoProvider.deviceId` (`ANDROID_ID`), which a backup does not carry, so the
+[restore merge](#restore-merge) brings another phone's rows in still marked as that phone's. Capture
+compares the live app only with this phone's latest row, so a new phone starts its own baseline
+instead of diffing against a restored one. `timeline()` and `deviceTimeline()` read only this phone's
+rows, reading `deviceId` inside the flow so the `ANDROID_ID` lookup runs on the background dispatcher
+rather than on the caller's thread. `snapshot(id)` reads any row, because an id already names one
+snapshot. Rows from other phones are kept, but nothing lists them yet.
+
 ## Timeline and Diff
 
 `AppHistoryRepository` has two public reads. `snapshot(packageName, id)` returns one past state as
 `AppHistorySnapshotRead`: `Found`, `NotFound` (no such row, nothing a retry would change), or
 `Unavailable` (the read failed, including a row whose required sections no longer decode). Its two
 separately fetched sections are `AppHistorySection` — `Recorded` or `NotRecorded` — so a failed capture
-can never read as "no native code". `timeline(packageName)` returns newest first, one
+can never read as "no native code". `timeline(packageName)` returns this phone's snapshots newest first, one
 `AppHistoryEntry` per snapshot — `FirstSeen` for the oldest, then one `Change` per later snapshot,
-carrying the previous snapshot, an `AppHistoryDiff` against it, and a `Change.Kind`: `NewDevice`
-(adjacent snapshots with different `deviceId`, i.e. history continued after a restore onto another
-device; checked first, since a device move usually also changes `firstInstallTime`), `Reinstalled`
-(different `firstInstallTime`, the schema doc's chain break), or `Updated`. The kind is the only thing
-the three differ in besides their date, so they are one class rather than three; `Change.timestamp`
-switches on it. `NewDevice` is dated by `capturedAt`, since the new device's install timestamps say
-nothing about when history moved. Two devices restored from one backup and both still capturing would
-interleave and alternate `NewDevice` changes; grouping a timeline per device is an open product
-question, not handled here. Diffs are computed on read and never stored, per the schema doc. Snapshots
+carrying the previous snapshot, an `AppHistoryDiff` against it, and a `Change.Kind`: `Reinstalled`
+(different `firstInstallTime`, the schema doc's chain break) or `Updated`. The kind is the only thing
+the two differ in besides their date, so they are one class rather than two; `Change.timestamp`
+switches on it. No kind marks a move to another phone, because a timeline never holds two phones.
+Diffs are computed on read and never stored, per the schema doc. Snapshots
 are ordered by `capturedAt`, never by `lastUpdateTime`, which moves backwards on a system-app rollback;
 for the same reason an `Updated` change whose `lastUpdateTime` went backwards is dated by its
 `capturedAt` instead of the factory timestamp it rolled back to.
@@ -192,8 +201,8 @@ gate writes a row whenever the key moves — a same-APK reinstall or a Play re-d
 without changing content — and skipping those at write time would need somewhere to record the
 observed key, or the gate would re-capture the app on every trigger. Hiding on read costs about 1 KB
 per such row, since its blobs dedupe. The next change still diffs against the hidden row, whose
-visible content equals the one before it. `Reinstalled` and `NewDevice` are never dropped: the event
-itself is the information.
+visible content equals the one before it. `Reinstalled` is never dropped: the event itself is the
+information.
 
 It emits `AppHistoryTimeline`, not a bare list: `Available(entries)` — where an empty list honestly
 means "no history" — or `Unavailable` when the database read fails, so a screen can show an error
@@ -236,7 +245,7 @@ can be a factory date (`occurredAt` does this).
 
 ### Device-wide read
 
-`deviceTimeline()` emits one `AppHistoryAppTimeline` per recorded package, built by the same
+`deviceTimeline()` emits one `AppHistoryAppTimeline` per package recorded on this phone, built by the same
 `AppHistoryTimelineBuilder` as `timeline()`, so per-app entries and counts are identical in both. It
 watches snapshot rows only (`observeHeaders`, no blobs). A package with one snapshot becomes a
 `FirstSeen` straight from its row and is never decoded; a package with more is decoded and diffed.
@@ -274,7 +283,8 @@ declared component (see the schema doc's excluded data). `AppHistoryDeviceSummar
 would call every app new when recording starts), lists changed apps with their net change, and lists
 the newest attention-worthy change per app with the date a later update undid it, if all its reasons
 were undone. A certificate change or a size jump is never "undone". `latestChange` and `allEntries`
-ignore the range. Moves to a new device are never counted as app changes.
+ignore the range. Other phones' rows are never read, so moving to a new phone never counts as an app
+change.
 
 Install source is compared as `AppHistoryInstallSource`: the resolved `AppSource` plus the installing
 package. A move between two unrecognized stores resolves to Unknown on both sides, and must still read as

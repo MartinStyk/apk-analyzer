@@ -318,10 +318,8 @@
     <string name="app_history_uncomparable_only">Einige Angaben ließen sich nicht vergleichen</string>
     <string name="app_history_when_updated">Aktualisiert am %1$s</string>
     <string name="app_history_when_reinstalled">Neu installiert am %1$s</string>
-    <string name="app_history_when_recorded">Erfasst am %1$s</string>
     <string name="app_history_when_with_recorded">%1$s · erfasst am %2$s</string>
     <string name="app_history_changes_heading">Änderungen zwischen diesen Versionen</string>
-    <string name="app_history_device_note">Manche Unterschiede können vom Gerät stammen, nicht von der App.</string>
     <string name="app_history_empty_diff">Keine Unterschiede bei dem, was Apk Analyzer vergleicht</string>
     <string name="app_history_uncomparable_label">Nicht vergleichbar</string>
     <string name="app_history_uncomparable_explanation">Diese Angaben wurden für eine dieser Versionen nicht vollständig erfasst, daher lässt sich nicht sagen, ob sie sich geändert haben.</string>

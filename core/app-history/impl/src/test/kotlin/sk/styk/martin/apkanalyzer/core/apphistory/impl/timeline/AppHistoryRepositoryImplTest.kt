@@ -34,6 +34,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.model.Detail.WhatsApp
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibraries
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
 import sk.styk.martin.apkanalyzer.core.common.coroutines.TestDispatcherProvider
+import sk.styk.martin.apkanalyzer.core.common.device.DeviceInfoProviderFake
 import sk.styk.martin.apkanalyzer.core.common.model.AppSource
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.core.common.performance.PerformanceTrackerFake
@@ -47,8 +48,14 @@ class AppHistoryRepositoryImplTest {
 
     private val persistence = AppHistoryPersistenceRepositoryFake()
     private val appScope = CoroutineScope(SupervisorJob() + dispatcherProvider.default())
-    private val repository =
-        AppHistoryRepositoryImpl(persistence, AppHistoryTimelineBuilder(AppHistoryDiffer()), PerformanceTrackerFake(), dispatcherProvider, appScope)
+    private val repository = AppHistoryRepositoryImpl(
+        persistence,
+        AppHistoryTimelineBuilder(AppHistoryDiffer()),
+        DeviceInfoProviderFake(deviceId = THIS_PHONE),
+        PerformanceTrackerFake(),
+        dispatcherProvider,
+        appScope,
+    )
 
     @After
     fun tearDown() {
@@ -311,6 +318,8 @@ class AppHistoryRepositoryImplTest {
     }
 }
 
+private const val THIS_PHONE = "this-phone"
+
 private val GooglePlay = PackageName("com.android.vending")
 private val Signal = PackageName("org.thoughtcrime.securesms")
 
@@ -333,7 +342,7 @@ private fun aStoredRecord(
         packageName = packageName,
         capturedAt = Instant.ofEpochMilli(capturedAt),
         captureKey = AppHistoryCaptureKey(
-            deviceId = "device",
+            deviceId = THIS_PHONE,
             firstInstallTime = Instant.ofEpochMilli(1_000),
             lastUpdateTime = Instant.ofEpochMilli(lastUpdateTime),
             versionCode = detail.info.versionCode,

@@ -27,11 +27,11 @@ internal class AppHistoryPersistenceRepositoryFake(vararg records: StoredAppHist
         records.update { existing -> existing.filterNot { it.id == record.id } + record }
     }
 
-    override suspend fun latestCaptureKey(packageName: PackageName): Result<AppHistoryCaptureKey?> =
-        Result.success(records.value.lastOrNull { it.record.packageName == packageName }?.record?.captureKey)
+    override suspend fun latestCaptureKey(packageName: PackageName, deviceId: String): Result<AppHistoryCaptureKey?> =
+        Result.success(records.value.lastOrNull { it.record.packageName == packageName && it.isOn(deviceId) }?.record?.captureKey)
 
-    override suspend fun latestCaptureKeys(): Result<Map<PackageName, AppHistoryCaptureKey>> =
-        Result.success(records.value.associate { it.record.packageName to it.record.captureKey })
+    override suspend fun latestCaptureKeys(deviceId: String): Result<Map<PackageName, AppHistoryCaptureKey>> =
+        Result.success(records.value.filter { it.isOn(deviceId) }.associate { it.record.packageName to it.record.captureKey })
 
     override suspend fun save(record: AppHistoryRecord, device: AppHistoryDevice): Result<Unit> {
         saveBarrier?.await()
@@ -40,12 +40,14 @@ internal class AppHistoryPersistenceRepositoryFake(vararg records: StoredAppHist
         return Result.success(Unit)
     }
 
-    override fun observe(packageName: PackageName): Flow<Result<List<StoredAppHistoryRecord>>> =
-        records.map { all -> Result.success(all.filter { it.record.packageName == packageName }) }.distinctUntilChanged()
+    override fun observe(packageName: PackageName, deviceId: String): Flow<Result<List<StoredAppHistoryRecord>>> =
+        records.map { all -> Result.success(all.filter { it.record.packageName == packageName && it.isOn(deviceId) }) }.distinctUntilChanged()
 
-    override fun observeHeaders(): Flow<Result<List<AppHistorySnapshotHeader>>> = records.map { all ->
+    override fun observeHeaders(deviceId: String): Flow<Result<List<AppHistorySnapshotHeader>>> = records.map { all ->
         headersFailure?.let { Result.failure(it) } ?: Result.success(
-            all.sortedWith(compareBy({ it.record.packageName.value }, { it.record.capturedAt }, { it.id })).map { it.toHeader() },
+            all.filter { it.isOn(deviceId) }
+                .sortedWith(compareBy({ it.record.packageName.value }, { it.record.capturedAt }, { it.id }))
+                .map { it.toHeader() },
         )
     }.onStart {
         headerObservers++
@@ -54,15 +56,19 @@ internal class AppHistoryPersistenceRepositoryFake(vararg records: StoredAppHist
         headerObservers--
     }
 
-    override suspend fun records(packageName: PackageName): Result<List<StoredAppHistoryRecord>> {
+    override suspend fun records(packageName: PackageName, deviceId: String): Result<List<StoredAppHistoryRecord>> {
         recordReads += packageName
         return readFailure?.let { Result.failure(it) }
-            ?: Result.success(records.value.filter { it.record.packageName == packageName }.sortedWith(compareBy({ it.record.capturedAt }, { it.id })))
+            ?: Result.success(
+                records.value.filter { it.record.packageName == packageName && it.isOn(deviceId) }.sortedWith(compareBy({ it.record.capturedAt }, { it.id })),
+            )
     }
 
     override suspend fun read(id: Long): Result<StoredAppHistoryRecord?> =
         readFailure?.let { Result.failure(it) } ?: Result.success(records.value.firstOrNull { it.id == id })
 }
+
+private fun StoredAppHistoryRecord.isOn(deviceId: String): Boolean = record.captureKey.deviceId == deviceId
 
 private fun StoredAppHistoryRecord.toHeader() = AppHistorySnapshotHeader(
     id = id,

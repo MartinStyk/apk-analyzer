@@ -8,12 +8,12 @@ import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import java.time.Instant
 
 internal interface AppHistoryPersistenceRepository {
-    suspend fun latestCaptureKey(packageName: PackageName): Result<AppHistoryCaptureKey?>
-    suspend fun latestCaptureKeys(): Result<Map<PackageName, AppHistoryCaptureKey>>
+    suspend fun latestCaptureKey(packageName: PackageName, deviceId: String): Result<AppHistoryCaptureKey?>
+    suspend fun latestCaptureKeys(deviceId: String): Result<Map<PackageName, AppHistoryCaptureKey>>
     suspend fun save(record: AppHistoryRecord, device: AppHistoryDevice): Result<Unit>
-    fun observe(packageName: PackageName): Flow<Result<List<StoredAppHistoryRecord>>>
-    fun observeHeaders(): Flow<Result<List<AppHistorySnapshotHeader>>>
-    suspend fun records(packageName: PackageName): Result<List<StoredAppHistoryRecord>>
+    fun observe(packageName: PackageName, deviceId: String): Flow<Result<List<StoredAppHistoryRecord>>>
+    fun observeHeaders(deviceId: String): Flow<Result<List<AppHistorySnapshotHeader>>>
+    suspend fun records(packageName: PackageName, deviceId: String): Result<List<StoredAppHistoryRecord>>
     suspend fun read(id: Long): Result<StoredAppHistoryRecord?>
 }
 

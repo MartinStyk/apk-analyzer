@@ -92,7 +92,7 @@ internal class AppHistoryCaptureRepositoryImpl @Inject constructor(
                 Logger.i(APP_HISTORY, "Reconciliation sweep loading started")
                 val apps = installedAppsRepository.apps().first()
                 appCount = apps.size
-                val latestByPackage = persistenceRepository.latestCaptureKeys().getOrThrow()
+                val latestByPackage = persistenceRepository.latestCaptureKeys(deviceInfoProvider.deviceId).getOrThrow()
                 var capturedCount = 0
                 var failedCount = 0
                 apps.forEach { app ->
@@ -118,7 +118,7 @@ internal class AppHistoryCaptureRepositoryImpl @Inject constructor(
     }
 
     private suspend fun captureIfGateOpen(app: InstalledApp): Boolean = perPackageMutexes.computeIfAbsent(app.packageName) { Mutex() }.withLock {
-        if (!app.hasChangedSince(persistenceRepository.latestCaptureKey(app.packageName).getOrThrow())) {
+        if (!app.hasChangedSince(persistenceRepository.latestCaptureKey(app.packageName, deviceInfoProvider.deviceId).getOrThrow())) {
             return@withLock false
         }
         val result = performanceTracker.startCancellableTrace("app_history_capture") {

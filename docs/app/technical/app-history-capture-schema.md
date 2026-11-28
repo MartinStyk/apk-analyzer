@@ -99,12 +99,14 @@ tiebreak; the two install timestamps stay the identity compared by the gate, not
 
 `deviceId` (read live from `Settings.Secure.ANDROID_ID`, never a self-generated persisted value —
 a persisted UUID would itself be swept up by app-data backup/restore and defeat the purpose) is
-stored per snapshot so the timeline can distinguish "this app was updated" from "this history
-continued on a new device" (`AppHistoryEntry.Change.Kind.NewDevice`). It is also part of the gate's identity:
-install timestamps are facts about one device and can be identical on another — a never-updated
-system app carries the same factory timestamps on every device of a model — so after a restore the
-latest row, captured on the old device, could otherwise match the new device's live app and the new
-device would never be captured.
+stored per snapshot because history is kept per phone: the gate compares the live app only with this
+phone's latest row, and every timeline read takes one phone's rows, so snapshots from two phones are
+never diffed against each other (see
+[`core/app-history/AGENTS.md`](../../../core/app-history/AGENTS.md#one-phone-per-history)). Install
+timestamps are facts about one device and can be identical on another — a never-updated system app
+carries the same factory timestamps on every device of a model — so without it, after a restore the
+latest row, captured on the old device, could match the new device's live app and the new device
+would never be captured.
 
 Not speculative on `HI-16`/`HI-17` (Drive backup, gated on unresolved `OQ-08`) specifically: Android's
 own Auto Backup can already restore this app's private data — including the Room DB itself — to a new
@@ -209,15 +211,16 @@ The index deliberately omits `id`: it's a Room `@PrimaryKey(autoGenerate = true)
 to SQLite's `INTEGER PRIMARY KEY` — a direct alias for `rowid`. Every SQLite index on a rowid table
 implicitly carries the rowid in each entry, so `id`-ordering within a `packageName` group is
 already available for free; declaring it again would be redundant. The index serves the timeline's
-per-package `capturedAt` order and the gate's grouping by package. The gate queries also read
-`deviceId` and `versionCode`, which are not in the index, so they cost one row lookup per package —
-see [Capture Gate](#capture-gate).
+per-package `capturedAt` order and the gate's grouping by package. The gate queries also filter on
+`deviceId` and read `versionCode`, which are not in the index, so they cost one row lookup per
+scanned row — see [Capture Gate](#capture-gate).
 
-`deviceId` references [`app_history_device`](#app_history_device). The second index exists only for
+`deviceId` references [`app_history_device`](#app_history_device). The second index exists for
 that foreign key. Inserting a snapshot checks the key against `app_history_device`'s primary key, not
-this index; SQLite only uses it when a device row is deleted or its `deviceId` changes, which never
-happens today. It is kept so Room's missing-index warning stays clean without a suppression, and
-so a future device cleanup does not scan the whole snapshot table.
+this index; SQLite uses it when a device row is deleted or its `deviceId` changes, which never
+happens today, and may pick it for a read filtered to one phone. It is kept so Room's missing-index
+warning stays clean without a suppression, and so a future device cleanup does not scan the whole
+snapshot table.
 
 `uid` is included as a borderline call: OS-assigned rather than declared by the app, and can differ
 across reinstalls/devices the same way timestamps can, but it's already surfaced in the live
@@ -373,15 +376,16 @@ uses for list-shaped sections.
 
 ## Capture Gate
 
-Two query shapes, both served by the `(packageName, capturedAt, lastUpdateTime, firstInstallTime)`
-index — never a per-column filter, always a full-row projection compared in Kotlin:
+Two query shapes, both reading only this phone's rows through the
+`(packageName, capturedAt, lastUpdateTime, firstInstallTime)` index — the key is never matched in SQL;
+the latest row is projected whole and compared in Kotlin:
 
 **Single package** (fast path):
 
 ```sql
 SELECT packageName, deviceId, lastUpdateTime, firstInstallTime, versionCode, capturedAt
 FROM app_history_snapshot
-WHERE packageName = :packageName
+WHERE packageName = :packageName AND deviceId = :deviceId
 ORDER BY capturedAt DESC, id DESC LIMIT 1
 ```
 
@@ -389,7 +393,8 @@ ORDER BY capturedAt DESC, id DESC LIMIT 1
 
 ```sql
 SELECT packageName, deviceId, lastUpdateTime, firstInstallTime, versionCode, MAX(capturedAt) AS capturedAt
-FROM app_history_snapshot
+FROM app_history_snapshot INDEXED BY index_app_history_snapshot_packageName_capturedAt_lastUpdateTime_firstInstallTime
+WHERE deviceId = :deviceId
 GROUP BY packageName
 ```
 
@@ -400,6 +405,15 @@ holding the maximum. Only the `id` tiebreak is lost, and two rows of one package
 never collects: without them the planner searches the index by `packageName` alone, so the sweep grew
 with the square of each package's snapshot count — 824 ms against 78 ms for this form, measured with
 500 packages × 200 snapshots on a desktop.
+
+`INDEXED BY` keeps the sweep on that index. With `deviceId = :deviceId` in the `WHERE`, the planner,
+which has no statistics for the same reason, otherwise takes the `deviceId` index, expecting an
+equality to match a few rows, and sorts every row it returns into a temporary B-tree for the
+`GROUP BY` — on a one-phone store, that is every row. Measured in SQLite 3.49 with 500 packages × 200
+snapshots, median of 15 runs: 21.6 ms through the package index against 53.4 ms through the
+`deviceId` index, and 47.7 ms against 177.1 ms with another phone's 100,000 restored rows in the
+table. Room checks the index name when it compiles the query, so renaming the index fails the build
+rather than the sweep.
 
 Ordering by `capturedAt` (with `id` only as a tiebreak) is the gate's "what did we see most
 recently." Not `id` alone: restore merge ([`core/app-history/AGENTS.md`](../../../core/app-history/AGENTS.md#restore-merge))
@@ -419,10 +433,10 @@ Load the batch result into an in-memory `Map<packageName, LatestGate>` once, the
 installed app against it purely in memory — zero further DB round trips during the sweep.
 
 Write a new snapshot only if the live `(deviceId, firstInstallTime, lastUpdateTime, versionCode)`
-differs from the latest captured row's (or no prior row exists). Comparing all four, rather than
-relying on `lastUpdateTime` alone, costs nothing extra and matches the stated identity explicitly;
-`deviceId` is the current device's, so a row restored from another device never counts as
-"unchanged", and `versionCode` catches a system update that replaces a system app without moving its
+differs from this phone's latest captured row's, or this phone has none yet — including a new phone
+whose store holds only restored rows. Comparing all four, rather than relying on `lastUpdateTime`
+alone, costs nothing extra and matches the stated identity explicitly; `versionCode` catches a system
+update that replaces a system app without moving its
 timestamps (see [Identity](#identity-packagename--firstinstalltime--lastupdatetime)). Content is never
 compared at write time: a key change whose content turns out identical still writes a row, and the
 timeline hides it on read (see [`core/app-history/AGENTS.md`](../../../core/app-history/AGENTS.md#timeline-and-diff)).

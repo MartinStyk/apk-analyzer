@@ -32,12 +32,12 @@ internal class AppHistoryPersistenceRepositoryImpl @Inject constructor(
     private val dispatcherProvider: DispatcherProvider,
 ) : AppHistoryPersistenceRepository {
 
-    override suspend fun latestCaptureKey(packageName: PackageName): Result<AppHistoryCaptureKey?> = runCatchingCancellable {
-        appHistoryGateDao.latestGateState(packageName.value)?.toCaptureKey()
+    override suspend fun latestCaptureKey(packageName: PackageName, deviceId: String): Result<AppHistoryCaptureKey?> = runCatchingCancellable {
+        appHistoryGateDao.latestGateState(packageName.value, deviceId)?.toCaptureKey()
     }
 
-    override suspend fun latestCaptureKeys(): Result<Map<PackageName, AppHistoryCaptureKey>> = runCatchingCancellable {
-        appHistoryGateDao.latestGateStatesForAllPackages().associate { PackageName(it.packageName) to it.toCaptureKey() }
+    override suspend fun latestCaptureKeys(deviceId: String): Result<Map<PackageName, AppHistoryCaptureKey>> = runCatchingCancellable {
+        appHistoryGateDao.latestGateStatesForAllPackages(deviceId).associate { PackageName(it.packageName) to it.toCaptureKey() }
     }
 
     override suspend fun save(record: AppHistoryRecord, device: AppHistoryDevice): Result<Unit> = runCatchingCancellable {
@@ -45,20 +45,23 @@ internal class AppHistoryPersistenceRepositoryImpl @Inject constructor(
         appHistoryWriteDao.insertSnapshotWithBlobs(device.toEntity(record), encoded.snapshot, encoded.blobs)
     }
 
-    override fun observe(packageName: PackageName): Flow<Result<List<StoredAppHistoryRecord>>> = appHistoryReadDao.observeSnapshots(packageName.value)
-        .distinctUntilChanged()
-        .mapLatest { rows -> runCatchingCancellable { decoder.decode(rows, appHistoryReadDao.blobs(packageName.value)) } }
-        .catch { emit(Result.failure(it)) }
-        .flowOn(dispatcherProvider.default())
+    override fun observe(packageName: PackageName, deviceId: String): Flow<Result<List<StoredAppHistoryRecord>>> =
+        appHistoryReadDao.observeSnapshots(packageName.value, deviceId)
+            .distinctUntilChanged()
+            .mapLatest { rows -> runCatchingCancellable { decoder.decode(rows, appHistoryReadDao.blobs(packageName.value)) } }
+            .catch { emit(Result.failure(it)) }
+            .flowOn(dispatcherProvider.default())
 
-    override fun observeHeaders(): Flow<Result<List<AppHistorySnapshotHeader>>> = appHistoryReadDao.observeAllSnapshots()
+    override fun observeHeaders(deviceId: String): Flow<Result<List<AppHistorySnapshotHeader>>> = appHistoryReadDao.observeAllSnapshots(deviceId)
         .map { rows -> Result.success(rows.map { it.toHeader() }) }
         .distinctUntilChanged()
         .catch { emit(Result.failure(it)) }
         .flowOn(dispatcherProvider.default())
 
-    override suspend fun records(packageName: PackageName): Result<List<StoredAppHistoryRecord>> = withContext(dispatcherProvider.default()) {
-        runCatchingCancellable { decoder.decode(appHistoryReadDao.snapshots(packageName.value), appHistoryReadDao.blobs(packageName.value)) }
+    override suspend fun records(packageName: PackageName, deviceId: String): Result<List<StoredAppHistoryRecord>> = withContext(dispatcherProvider.default()) {
+        runCatchingCancellable {
+            decoder.decode(appHistoryReadDao.snapshots(packageName.value, deviceId), appHistoryReadDao.blobs(packageName.value))
+        }
     }
 
     override suspend fun read(id: Long): Result<StoredAppHistoryRecord?> = withContext(dispatcherProvider.default()) {

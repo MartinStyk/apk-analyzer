@@ -59,6 +59,7 @@ class AppHistoryCaptureRepositoryImplTest {
     private val installedApps = InstalledAppsRepositoryFake(installedApp)
     private val details = AppDetailRepositoryFake(detail)
     private val persistence = AppHistoryPersistenceRepositoryFake()
+    private val phone = DeviceInfoProviderFake(deviceId = THIS_PHONE)
     private val featureFlags = FeatureFlagRepositoryFake(FeatureFlag.AppHistoryRecording)
     private val preferences = PersistenceRepositoryFake(Key.AppHistoryRecordingEnabled to true)
     private val appScope = CoroutineScope(SupervisorJob() + dispatcherProvider.default())
@@ -68,14 +69,14 @@ class AppHistoryCaptureRepositoryImplTest {
         nativeLibrariesRepository = NativeLibrariesRepositoryFake(),
         signingSchemeRepository = SigningSchemeRepositoryFake(),
         persistenceRepository = persistence,
-        deviceInfoProvider = DeviceInfoProviderFake(),
+        deviceInfoProvider = phone,
         dispatcherProvider = dispatcherProvider,
         performanceTracker = PerformanceTrackerFake(),
         recordingRepository = AppHistoryRecordingRepositoryImpl(featureFlags, preferences),
         appScope = appScope,
     )
     private val history =
-        AppHistoryRepositoryImpl(persistence, AppHistoryTimelineBuilder(AppHistoryDiffer()), PerformanceTrackerFake(), dispatcherProvider, appScope)
+        AppHistoryRepositoryImpl(persistence, AppHistoryTimelineBuilder(AppHistoryDiffer()), phone, PerformanceTrackerFake(), dispatcherProvider, appScope)
 
     @After
     fun tearDown() {
@@ -113,7 +114,7 @@ class AppHistoryCaptureRepositoryImplTest {
         repository.requestCapture(installedApp.packageName)
         advanceUntilIdle()
 
-        val records = persistence.observe(installedApp.packageName).first().getOrThrow()
+        val records = persistence.observe(installedApp.packageName, phone.deviceId).first().getOrThrow()
         records.size shouldBe 1
         records.single().record.captureKey.versionCode shouldBe 2L
     }
@@ -125,7 +126,7 @@ class AppHistoryCaptureRepositoryImplTest {
         repository.requestCapture(installedApp.packageName)
         advanceUntilIdle()
 
-        persistence.observe(installedApp.packageName).first().getOrThrow() shouldBe emptyList()
+        persistence.observe(installedApp.packageName, phone.deviceId).first().getOrThrow() shouldBe emptyList()
     }
 
     @Test
@@ -135,7 +136,7 @@ class AppHistoryCaptureRepositoryImplTest {
         repository.requestCapture(installedApp.packageName)
         advanceUntilIdle()
 
-        persistence.observe(installedApp.packageName).first().getOrThrow() shouldBe emptyList()
+        persistence.observe(installedApp.packageName, phone.deviceId).first().getOrThrow() shouldBe emptyList()
     }
 
     @Test
@@ -146,13 +147,13 @@ class AppHistoryCaptureRepositoryImplTest {
 
         repository.requestCapture(installedApp.packageName)
         advanceUntilIdle()
-        val afterFailure = persistence.observe(installedApp.packageName).first().getOrThrow()
+        val afterFailure = persistence.observe(installedApp.packageName, phone.deviceId).first().getOrThrow()
         persistence.saveFailure = null
         repository.requestCapture(installedApp.packageName)
         advanceUntilIdle()
 
         afterFailure shouldBe listOf(older)
-        persistence.observe(installedApp.packageName).first().getOrThrow().map { it.record.captureKey.versionCode } shouldBe listOf(1L, 2L)
+        persistence.observe(installedApp.packageName, phone.deviceId).first().getOrThrow().map { it.record.captureKey.versionCode } shouldBe listOf(1L, 2L)
     }
 
     @Test
@@ -169,9 +170,11 @@ class AppHistoryCaptureRepositoryImplTest {
         barrier.complete(Unit)
         advanceUntilIdle()
 
-        persistence.observe(installedApp.packageName).first().getOrThrow().single().record.detail shouldBe detail
+        persistence.observe(installedApp.packageName, phone.deviceId).first().getOrThrow().single().record.detail shouldBe detail
     }
 }
+
+private const val THIS_PHONE = "this-phone"
 
 private fun anOlderRecord() = StoredAppHistoryRecord(
     id = 1,
@@ -179,7 +182,7 @@ private fun anOlderRecord() = StoredAppHistoryRecord(
         packageName = WhatsApp.info.packageName,
         capturedAt = Instant.parse("2026-01-02T00:00:00Z"),
         captureKey = AppHistoryCaptureKey(
-            deviceId = "device",
+            deviceId = THIS_PHONE,
             firstInstallTime = Instant.parse("2026-01-01T00:00:00Z"),
             lastUpdateTime = Instant.parse("2026-01-01T00:00:00Z"),
             versionCode = 1,

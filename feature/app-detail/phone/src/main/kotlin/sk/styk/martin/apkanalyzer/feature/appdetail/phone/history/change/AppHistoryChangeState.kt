@@ -156,8 +156,5 @@ internal sealed interface AppHistoryChangeState {
 
         val hasNoChanges: Boolean
             get() = sections.isEmpty() && versionChange == null && !hasUncomparableDetails
-
-        val showsDeviceNote: Boolean
-            get() = kind == AppHistoryEntry.Change.Kind.NewDevice && sections.isNotEmpty()
     }
 }

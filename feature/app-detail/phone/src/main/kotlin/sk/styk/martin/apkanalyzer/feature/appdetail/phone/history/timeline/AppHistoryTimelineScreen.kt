@@ -329,14 +329,6 @@ private fun AppHistoryTimelineBreaksPreview() {
                         summary = listOf(AppHistorySummaryPart.PermissionsRemoved(count = 2)),
                     ),
                 ),
-                listOf(
-                    sampleHistoryRow(
-                        kind = AppHistoryRowKind.Change(AppHistoryEntry.Change.Kind.NewDevice),
-                        snapshotId = 3,
-                        versionChange = null,
-                        summary = listOf(AppHistorySummaryPart.SizeChanged(before = 151.megabytes, after = 152.megabytes)),
-                    ),
-                ),
                 listOf(firstRecordedRow()),
             ),
             fallbackAppName = "Spotify",

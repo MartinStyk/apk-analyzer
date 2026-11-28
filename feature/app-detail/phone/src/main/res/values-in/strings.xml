@@ -287,10 +287,8 @@
     <string name="app_history_uncomparable_only">Beberapa detail tidak dapat dibandingkan</string>
     <string name="app_history_when_updated">Diperbarui %1$s</string>
     <string name="app_history_when_reinstalled">Dipasang lagi %1$s</string>
-    <string name="app_history_when_recorded">Tercatat %1$s</string>
     <string name="app_history_when_with_recorded">%1$s · tercatat %2$s</string>
     <string name="app_history_changes_heading">Perubahan antara versi ini</string>
-    <string name="app_history_device_note">Beberapa perbedaan bisa berasal dari perangkat, bukan aplikasi.</string>
     <string name="app_history_empty_diff">Tidak ada perbedaan pada hal yang dibandingkan Apk Analyzer</string>
     <string name="app_history_uncomparable_label">Tidak dapat dibandingkan</string>
     <string name="app_history_uncomparable_explanation">Informasi ini tidak tercatat sepenuhnya pada salah satu versi, jadi kami tidak bisa memastikan apakah berubah.</string>

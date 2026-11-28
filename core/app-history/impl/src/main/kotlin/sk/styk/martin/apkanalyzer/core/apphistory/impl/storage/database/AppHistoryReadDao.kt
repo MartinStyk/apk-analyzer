@@ -10,14 +10,14 @@ import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.entity.A
 @Dao
 internal interface AppHistoryReadDao {
 
-    @Query("SELECT * FROM app_history_snapshot WHERE packageName = :packageName ORDER BY capturedAt ASC, id ASC")
-    fun observeSnapshots(packageName: String): Flow<List<AppHistorySnapshotEntity>>
+    @Query("SELECT * FROM app_history_snapshot WHERE packageName = :packageName AND deviceId = :deviceId ORDER BY capturedAt ASC, id ASC")
+    fun observeSnapshots(packageName: String, deviceId: String): Flow<List<AppHistorySnapshotEntity>>
 
-    @Query("SELECT * FROM app_history_snapshot WHERE packageName = :packageName ORDER BY capturedAt ASC, id ASC")
-    suspend fun snapshots(packageName: String): List<AppHistorySnapshotEntity>
+    @Query("SELECT * FROM app_history_snapshot WHERE packageName = :packageName AND deviceId = :deviceId ORDER BY capturedAt ASC, id ASC")
+    suspend fun snapshots(packageName: String, deviceId: String): List<AppHistorySnapshotEntity>
 
-    @Query("SELECT * FROM app_history_snapshot ORDER BY packageName ASC, capturedAt ASC, id ASC")
-    fun observeAllSnapshots(): Flow<List<AppHistorySnapshotEntity>>
+    @Query("SELECT * FROM app_history_snapshot WHERE deviceId = :deviceId ORDER BY packageName ASC, capturedAt ASC, id ASC")
+    fun observeAllSnapshots(deviceId: String): Flow<List<AppHistorySnapshotEntity>>
 
     @Query("SELECT * FROM app_history_snapshot WHERE id = :id")
     suspend fun snapshot(id: Long): AppHistorySnapshotEntity?

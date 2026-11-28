@@ -7,6 +7,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
@@ -26,6 +28,7 @@ import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.AppHistorySnapsho
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.CapturedSection
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.StoredAppHistoryRecord
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
+import sk.styk.martin.apkanalyzer.core.common.device.DeviceInfoProvider
 import sk.styk.martin.apkanalyzer.core.common.logger.Logger
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.core.common.performance.PerformanceTracker
@@ -43,6 +46,7 @@ import kotlin.time.Duration.Companion.seconds
 internal class AppHistoryRepositoryImpl @Inject constructor(
     private val persistenceRepository: AppHistoryPersistenceRepository,
     private val timelineBuilder: AppHistoryTimelineBuilder,
+    private val deviceInfoProvider: DeviceInfoProvider,
     private val performanceTracker: PerformanceTracker,
     private val dispatcherProvider: DispatcherProvider,
     appScope: CoroutineScope,
@@ -50,7 +54,7 @@ internal class AppHistoryRepositoryImpl @Inject constructor(
 
     private val deviceCache = ConcurrentHashMap<PackageName, CachedAppTimeline>()
 
-    private val cachedDeviceTimeline = persistenceRepository.observeHeaders()
+    private val cachedDeviceTimeline = flow { emitAll(persistenceRepository.observeHeaders(deviceInfoProvider.deviceId)) }
         .conflate()
         .transform { result ->
             emit(result)
@@ -72,17 +76,18 @@ internal class AppHistoryRepositoryImpl @Inject constructor(
         .flowOn(dispatcherProvider.default())
         .shareIn(appScope, SharingStarted.WhileSubscribed(), replay = 1)
 
-    override fun timeline(packageName: PackageName): Flow<AppHistoryTimeline> = persistenceRepository.observe(packageName)
-        .map { result ->
-            result.fold(
-                onSuccess = { records -> AppHistoryTimeline.Available(timelineBuilder.entries(records)) },
-                onFailure = { throwable ->
-                    Logger.e(APP_HISTORY, throwable, "Timeline load failed for ${packageName.value}")
-                    AppHistoryTimeline.Unavailable
-                },
-            )
-        }
-        .flowOn(dispatcherProvider.default())
+    override fun timeline(packageName: PackageName): Flow<AppHistoryTimeline> =
+        flow { emitAll(persistenceRepository.observe(packageName, deviceInfoProvider.deviceId)) }
+            .map { result ->
+                result.fold(
+                    onSuccess = { records -> AppHistoryTimeline.Available(timelineBuilder.entries(records)) },
+                    onFailure = { throwable ->
+                        Logger.e(APP_HISTORY, throwable, "Timeline load failed for ${packageName.value}")
+                        AppHistoryTimeline.Unavailable
+                    },
+                )
+            }
+            .flowOn(dispatcherProvider.default())
 
     override fun deviceTimeline(): Flow<AppHistoryDeviceTimeline> = cachedDeviceTimeline
 
@@ -111,7 +116,7 @@ internal class AppHistoryRepositoryImpl @Inject constructor(
                         timelineBuilder.firstSeenOnly(packageHeaders.single())
                     } else {
                         decodedCount++
-                        timelineBuilder.appTimeline(persistenceRepository.records(packageName).getOrThrow())
+                        timelineBuilder.appTimeline(persistenceRepository.records(packageName, deviceInfoProvider.deviceId).getOrThrow())
                     }
                     deviceCache[packageName] = CachedAppTimeline(packageHeaders, timeline)
                     timeline

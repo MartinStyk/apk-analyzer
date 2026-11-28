@@ -64,13 +64,14 @@ class AppHistoryCaptureSchedulerImplTest {
     private val packageChanges = PackageChangesObserverFake()
     private val installedApp = anApp(name = "WhatsApp", packageName = WhatsApp.info.packageName.value)
     private val persistence = AppHistoryPersistenceRepositoryFake()
+    private val phone = DeviceInfoProviderFake()
     private val captureRepository = AppHistoryCaptureRepositoryImpl(
         installedAppsRepository = InstalledAppsRepositoryFake(installedApp),
         appDetailRepository = AppDetailRepositoryFake(WhatsApp),
         nativeLibrariesRepository = NativeLibrariesRepositoryFake(),
         signingSchemeRepository = SigningSchemeRepositoryFake(),
         persistenceRepository = persistence,
-        deviceInfoProvider = DeviceInfoProviderFake(),
+        deviceInfoProvider = phone,
         dispatcherProvider = dispatcherProvider,
         performanceTracker = PerformanceTrackerFake(),
         recordingRepository = recording,
@@ -129,7 +130,7 @@ class AppHistoryCaptureSchedulerImplTest {
         packageChanges.emit(PackageChangeEvent(installedApp.packageName, PackageChangeAction.Added))
         runCurrent()
 
-        persistence.observe(installedApp.packageName).first().getOrThrow() shouldBe emptyList()
+        persistence.observe(installedApp.packageName, phone.deviceId).first().getOrThrow() shouldBe emptyList()
         historyFile.readText() shouldBe "previous history"
         packageChanges.subscriberCount shouldBe 0
         verify(exactly = 1) { workManager.cancelUniqueWork(any()) }
@@ -146,7 +147,7 @@ class AppHistoryCaptureSchedulerImplTest {
         packageChanges.emit(PackageChangeEvent(installedApp.packageName, PackageChangeAction.Replaced))
         runCurrent()
 
-        persistence.observe(installedApp.packageName).first().getOrThrow() shouldBe emptyList()
+        persistence.observe(installedApp.packageName, phone.deviceId).first().getOrThrow() shouldBe emptyList()
         packageChanges.subscriberCount shouldBe 0
         verify(exactly = 1) { workManager.cancelUniqueWork(any()) }
     }
@@ -163,7 +164,7 @@ class AppHistoryCaptureSchedulerImplTest {
         packageChanges.emit(PackageChangeEvent(installedApp.packageName, PackageChangeAction.Replaced))
         runCurrent()
 
-        persistence.observe(installedApp.packageName).first().getOrThrow().map { it.record.packageName.value } shouldBe listOf("com.whatsapp")
+        persistence.observe(installedApp.packageName, phone.deviceId).first().getOrThrow().map { it.record.packageName.value } shouldBe listOf("com.whatsapp")
         verify(exactly = 1) { workManager.enqueueUniquePeriodicWork(any(), any(), any<PeriodicWorkRequest>()) }
     }
 
@@ -179,7 +180,7 @@ class AppHistoryCaptureSchedulerImplTest {
         packageChanges.emit(PackageChangeEvent(installedApp.packageName, PackageChangeAction.Replaced))
         runCurrent()
 
-        persistence.observe(installedApp.packageName).first().getOrThrow().map { it.record.packageName.value } shouldBe listOf("com.whatsapp")
+        persistence.observe(installedApp.packageName, phone.deviceId).first().getOrThrow().map { it.record.packageName.value } shouldBe listOf("com.whatsapp")
         packageChanges.subscriberCount shouldBe 1
         verify(exactly = 1) { workManager.enqueueUniquePeriodicWork(any(), any(), any<PeriodicWorkRequest>()) }
     }
@@ -214,7 +215,7 @@ class AppHistoryCaptureSchedulerImplTest {
         historyFile.readText() shouldBe "previous history"
         context.getDatabasePath("app_history.db").exists() shouldBe false
         context.getDatabasePath("app_history_restore_staging.db").exists() shouldBe false
-        persistence.observe(installedApp.packageName).first().getOrThrow() shouldBe emptyList()
+        persistence.observe(installedApp.packageName, phone.deviceId).first().getOrThrow() shouldBe emptyList()
         verify(exactly = 0) { workManager.enqueueUniquePeriodicWork(any(), any(), any<PeriodicWorkRequest>()) }
         verify(exactly = 1) { workManager.cancelUniqueWork(any()) }
     }

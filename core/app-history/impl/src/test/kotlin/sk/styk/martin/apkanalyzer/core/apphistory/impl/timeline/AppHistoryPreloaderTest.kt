@@ -31,15 +31,16 @@ class AppHistoryPreloaderTest {
 
     private val appScope = CoroutineScope(SupervisorJob() + dispatcherProvider.default())
     private val persistence = AppHistoryPersistenceRepositoryFake()
+    private val deviceInfo = DeviceInfoProviderFake()
     private val repository = AppHistoryRepositoryImpl(
         persistence,
         AppHistoryTimelineBuilder(AppHistoryDiffer()),
+        deviceInfo,
         PerformanceTrackerFake(),
         dispatcherProvider,
         appScope,
     )
     private val featureFlags = FeatureFlagRepositoryFake(FeatureFlag.WhatChangedTab)
-    private val deviceInfo = DeviceInfoProviderFake()
     private var repositoryRequests = 0
     private val preloader = AppHistoryPreloader(
         historyRepository = Lazy {

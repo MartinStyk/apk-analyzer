@@ -442,10 +442,8 @@
     <string name="app_history_uncomparable_only">تعذّرت مقارنة بعض التفاصيل</string>
     <string name="app_history_when_updated">تم التحديث في %1$s</string>
     <string name="app_history_when_reinstalled">أُعيد التثبيت في %1$s</string>
-    <string name="app_history_when_recorded">رُصد في %1$s</string>
     <string name="app_history_when_with_recorded">%1$s · رُصد في %2$s</string>
     <string name="app_history_changes_heading">التغييرات بين هذين الإصدارين</string>
-    <string name="app_history_device_note">قد تعود بعض الاختلافات إلى الجهاز لا إلى التطبيق.</string>
     <string name="app_history_empty_diff">لا اختلافات فيما يقارنه Apk Analyzer</string>
     <string name="app_history_uncomparable_label">تعذّرت المقارنة</string>
     <string name="app_history_uncomparable_explanation">لم تُرصد هذه المعلومات بالكامل لأحد هذين الإصدارين، لذا لا يمكن معرفة ما إذا كانت قد تغيّرت.</string>

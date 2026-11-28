@@ -22,7 +22,7 @@ internal class WhatChangedProSummarizer @Inject constructor(private val accessPo
         val changedApps = available.summarySince(since).changedApps
         val lockedApps = changedApps.filterIndexed { index, app -> !freeAccess.canReadSectionRow(index, app) }
         val diffs = available.apps.flatMap { app ->
-            app.entries.filterIsInstance<AppHistoryEntry.Change>().filter { it.kind != AppHistoryEntry.Change.Kind.NewDevice }.map { it.diff }
+            app.entries.filterIsInstance<AppHistoryEntry.Change>().map { it.diff }
         }
         return WhatChangedProSummary(
             recordingSinceEpochMilli = since.toEpochMilli(),
