@@ -83,6 +83,7 @@ internal fun ProScreen(
         viewModel.events.collect { event ->
             when (event) {
                 ProEvent.Close -> onClose()
+
                 is ProEvent.CloseWithResult -> {
                     resultStore.setResult(ProSheetResult::class, event.result)
                     onClose()
@@ -394,11 +395,9 @@ private fun ExportPreviewPicture(apps: List<ExportSampleApp>, modifier: Modifier
             )
             apps.forEach { app ->
                 PreviewTableRow(
-                    first = { PreviewValueCell(app.name) },
-                    second = {
-                        if (app.permissions.isEmpty()) PreviewPlaceholder(widthFraction = 0.4f) else PreviewValueCell(app.permissions.joinToString())
-                    },
-                    third = { app.certificateSha256?.let { PreviewValueCell(it) } ?: PreviewPlaceholder(widthFraction = 0.8f) },
+                    first = { PreviewValueCell(text = app.name, placeholderWidth = 0.6f) },
+                    second = { PreviewValueCell(text = app.permissions.joinToString().ifEmpty { null }, placeholderWidth = 0.4f) },
+                    third = { PreviewValueCell(text = app.certificateSha256, placeholderWidth = 0.8f) },
                 )
             }
         }
@@ -426,21 +425,20 @@ private fun PreviewHeaderCell(text: String) {
 }
 
 @Composable
-private fun PreviewValueCell(text: String) {
-    Text(
-        text = text,
-        style = AppTheme.typography.bodySmall,
-        color = AppTheme.colors.onSurface,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-}
-
-@Composable
-private fun PreviewPlaceholder(widthFraction: Float) {
+private fun PreviewValueCell(text: String?, placeholderWidth: Float) {
+    if (text != null) {
+        Text(
+            text = text,
+            style = AppTheme.typography.bodySmall,
+            color = AppTheme.colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        return
+    }
     Box(
         modifier = Modifier
-            .fillMaxWidth(widthFraction)
+            .fillMaxWidth(placeholderWidth)
             .height(8.dp)
             .clip(PlaceholderShape)
             .background(AppTheme.colors.onSurfaceVariant.copy(alpha = PLACEHOLDER_ALPHA)),
