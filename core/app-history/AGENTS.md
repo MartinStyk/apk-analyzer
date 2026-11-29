@@ -17,7 +17,7 @@ broadcast, on-launch reconciliation, periodic `WorkManager` reconciliation, and 
 read API — see [Timeline and Diff](#timeline-and-diff). `feature:app-detail:phone` reads it for the
 per-app timeline, change detail, and historical detail (`HI-08`, `HI-15`), behind the debug-only
 `FeatureFlag.AppDetailHistory`; capture is gated separately by
-[recording](#recording), the debug-only `FeatureFlag.AppHistoryRecording` plus the user's own
+[recording](#recording), `FeatureFlag.AppHistoryRecording` (on by default in every phone build) plus the user's own
 switch. The device-wide read (`deviceTimeline()`), the summary
 rules behind it, and the `HI-18` significance rules are implemented and read by
 [`feature:what-changed`](../../feature/what-changed/AGENTS.md) (`HI-14`, `HI-07`), which also owns
@@ -387,7 +387,7 @@ background capture would never start.
 Startup observes [recording](#recording) before starting any trigger or restore merge. Only `On`
 merges a pending restore and starts the triggers; `Off` and `Unavailable` cancel the periodic work. A
 backup restored while the user has recording off stays staged and merges once recording is back on.
-The phone variant records only in debug; TV never records. Disabled recording cancels the existing
+The phone variant records in debug and release; TV never records. Disabled recording cancels the existing
 periodic reconciliation. `AppHistoryStorageCleanup` runs independently to delete only legacy uncompressed databases.
 Disabling history never deletes or closes the current compressed database or its restore staging file.
 The scheduler observes recording configuration with `distinctUntilChanged` and
@@ -573,14 +573,15 @@ propagated days earlier — not from anything forced in the same session.
 
 `AppHistoryRecordingRepository.recording()` is the one answer to "is history being recorded", read by
 the capture repository, the scheduler, and every screen that shows the switch or its state. It is
-`Unavailable` when `FeatureFlag.AppHistoryRecording` is off (release and TV: the feature does not
-exist, so screens hide the switch), otherwise `On` or `Off` from the user's
+`Unavailable` when `FeatureFlag.AppHistoryRecording` is off (TV by default, or a phone debug override),
+otherwise `On` or `Off` from the user's
 `Key.AppHistoryRecordingEnabled` preference, which defaults to on. Turning it off stops capture and
 the restore merge exactly like the flag does, and never deletes what is already recorded; a backup
 restored while it is off stays staged until recording is turned back on. Turning it back on
 resumes from the current state: the sweep captures each app that changed once, so several updates
 made while it was off collapse into one change, and apps installed and removed in between are never
-seen. Never read the flag or the preference alone for recording decisions.
+seen. Never read the flag or the preference alone for recording decisions. Phone release collects
+history by default while the timeline UI stays hidden; history settings remain available.
 
 ## Export and Import
 
