@@ -20,6 +20,21 @@
     <string name="what_changed_no_changes_recorded">未記錄到任何變更</string>
     <string name="what_changed_empty_title">尚無記錄</string>
     <string name="what_changed_empty_body">Apk Analyzer 會在背景記錄您的應用程式。應用程式更新時，其中的變更會顯示在這裡。</string>
+    <string name="what_changed_history_started_title">應用程式歷史記錄已開始</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="other">Apk Analyzer 已從 %2$s 起記錄 %1$d 個應用程式。它會在背景定期檢查是否有變更。</item>
+    </plurals>
+    <string name="what_changed_example">範例</string>
+    <string name="what_changed_example_explanation">應用程式更新時，會像這樣顯示在這裡。</string>
+    <string name="what_changed_example_app">範例應用程式</string>
+    <string name="what_changed_attention_explanation">新增敏感權限、變更應用程式簽署者或安裝來源商店、開啟偵錯功能，或讓應用程式大小大幅增加的更新。</string>
+    <string name="what_changed_how_it_works">運作方式</string>
+    <string name="what_changed_how_it_works_title">應用程式歷史記錄的運作方式</string>
+    <string name="what_changed_how_recorded_title">記錄哪些內容</string>
+    <string name="what_changed_how_recorded_body">這支手機上每個應用程式的快照：版本、權限、簽署憑證、安裝它的商店、大小等。</string>
+    <string name="what_changed_how_checks_title">檢查時機</string>
+    <string name="what_changed_how_checks_body">每次開啟 Apk Analyzer 時，以及大約每週一次。變更可能需要幾天才會顯示在這裡。</string>
+    <string name="what_changed_how_changed_apps_body">所選期間內每個應用程式的變更。先新增後又移除的權限會顯示為「整體沒有變更」。</string>
     <string name="what_changed_error">無法載入變更歷史記錄</string>
     <string name="what_changed_retry">再試一次</string>
     <string name="what_changed_row_click_label">查看變更內容</string>

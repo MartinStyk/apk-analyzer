@@ -20,6 +20,22 @@
     <string name="what_changed_no_changes_recorded">Keine Änderungen erfasst</string>
     <string name="what_changed_empty_title">Noch nichts erfasst</string>
     <string name="what_changed_empty_body">Apk Analyzer erfasst deine Apps im Hintergrund. Wenn eine App aktualisiert wird, siehst du hier, was sich daran geändert hat.</string>
+    <string name="what_changed_history_started_title">Dein App-Verlauf hat begonnen</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="one">Apk Analyzer hat seit %2$s %1$d App erfasst. Änderungen werden regelmäßig im Hintergrund geprüft.</item>
+        <item quantity="other">Apk Analyzer hat seit %2$s %1$d Apps erfasst. Änderungen werden regelmäßig im Hintergrund geprüft.</item>
+    </plurals>
+    <string name="what_changed_example">Beispiel</string>
+    <string name="what_changed_example_explanation">Wenn eine App aktualisiert wird, erscheint sie hier so.</string>
+    <string name="what_changed_example_app">Beispiel-App</string>
+    <string name="what_changed_attention_explanation">Updates, die eine sensible Berechtigung hinzufügen, ändern, wer die App signiert oder welcher Store sie installiert hat, Debugging aktivieren oder sie deutlich vergrößern.</string>
+    <string name="what_changed_how_it_works">So funktioniert es</string>
+    <string name="what_changed_how_it_works_title">So funktioniert der App-Verlauf</string>
+    <string name="what_changed_how_recorded_title">Was erfasst wird</string>
+    <string name="what_changed_how_recorded_body">Eine Momentaufnahme jeder App auf diesem Smartphone: Version, Berechtigungen, Signaturzertifikat, der Store, der sie installiert hat, Größe und mehr.</string>
+    <string name="what_changed_how_checks_title">Wann geprüft wird</string>
+    <string name="what_changed_how_checks_body">Bei jedem Öffnen von Apk Analyzer und etwa einmal pro Woche. Es kann ein paar Tage dauern, bis eine Änderung hier erscheint.</string>
+    <string name="what_changed_how_changed_apps_body">Was sich in jeder App im gewählten Zeitraum geändert hat. Eine Berechtigung, die hinzugefügt und später wieder entfernt wurde, erscheint als „Unterm Strich unverändert“.</string>
     <string name="what_changed_error">Der Änderungsverlauf konnte nicht geladen werden</string>
     <string name="what_changed_retry">Erneut versuchen</string>
     <string name="what_changed_row_click_label">Änderungen ansehen</string>

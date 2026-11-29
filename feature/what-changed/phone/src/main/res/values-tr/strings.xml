@@ -20,6 +20,22 @@
     <string name="what_changed_no_changes_recorded">Kaydedilmiş değişiklik yok</string>
     <string name="what_changed_empty_title">Henüz kayıt yok</string>
     <string name="what_changed_empty_body">Apk Analyzer uygulamalarınızı arka planda kaydeder. Bir uygulama güncellendiğinde, içinde neyin değiştiği burada görünür.</string>
+    <string name="what_changed_history_started_title">Uygulama geçmişiniz başladı</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="one">Apk Analyzer, %2$s tarihinden beri %1$d uygulamayı kaydetti. Değişiklikleri arka planda düzenli olarak kontrol eder.</item>
+        <item quantity="other">Apk Analyzer, %2$s tarihinden beri %1$d uygulamayı kaydetti. Değişiklikleri arka planda düzenli olarak kontrol eder.</item>
+    </plurals>
+    <string name="what_changed_example">Örnek</string>
+    <string name="what_changed_example_explanation">Bir uygulama güncellendiğinde burada böyle görünür.</string>
+    <string name="what_changed_example_app">Örnek uygulama</string>
+    <string name="what_changed_attention_explanation">Hassas bir izin ekleyen, uygulamayı imzalayanı veya yükleyen mağazayı değiştiren, hata ayıklamayı açan ya da boyutu çok büyüten güncellemeler.</string>
+    <string name="what_changed_how_it_works">Nasıl çalışır?</string>
+    <string name="what_changed_how_it_works_title">Uygulama geçmişi nasıl çalışır?</string>
+    <string name="what_changed_how_recorded_title">Neler kaydedilir?</string>
+    <string name="what_changed_how_recorded_body">Bu telefondaki her uygulamanın anlık görüntüsü: sürümü, izinleri, imza sertifikası, onu yükleyen mağaza, boyutu ve daha fazlası.</string>
+    <string name="what_changed_how_checks_title">Ne zaman kontrol eder?</string>
+    <string name="what_changed_how_checks_body">Apk Analyzer\'ı her açtığınızda ve yaklaşık haftada bir. Bir değişikliğin burada görünmesi birkaç gün sürebilir.</string>
+    <string name="what_changed_how_changed_apps_body">Seçtiğiniz aralıkta her uygulamada nelerin değiştiği. Eklenip sonra yeniden kaldırılan bir izin “Sonuçta değişiklik yok” olarak gösterilir.</string>
     <string name="what_changed_error">Değişiklik geçmişi yüklenemedi</string>
     <string name="what_changed_retry">Tekrar dene</string>
     <string name="what_changed_row_click_label">Neyin değiştiğini gör</string>

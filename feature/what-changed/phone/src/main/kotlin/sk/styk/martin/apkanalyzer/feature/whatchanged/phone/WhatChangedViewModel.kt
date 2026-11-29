@@ -21,6 +21,7 @@ import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryD
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDeviceTimeline
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.changeCount
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.hasCertificateChange
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.isFirstRecordedOnly
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.latestChange
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.needsAttention
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.occurredAt
@@ -45,6 +46,8 @@ import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.AppChange
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.AppChangeKind
 import java.time.Instant
 import javax.inject.Inject
+
+private const val EXAMPLE_PERMISSION = "android.permission.CAMERA"
 
 @HiltViewModel
 internal class WhatChangedViewModel @Inject constructor(
@@ -134,7 +137,7 @@ internal class WhatChangedViewModel @Inject constructor(
                     previousVisit = previousVisit,
                     installed = installed,
                     hasPro = hasPro,
-                    isRecordingOff = recording == AppHistoryRecording.Off,
+                    recording = recording,
                     otherDevices = otherDevices,
                 )
             }.collect { state.value = it }
@@ -150,13 +153,13 @@ internal class WhatChangedViewModel @Inject constructor(
         previousVisit: Instant?,
         installed: Set<PackageName>,
         hasPro: Boolean,
-        isRecordingOff: Boolean,
+        recording: AppHistoryRecording,
         otherDevices: List<AppHistoryDevice>,
     ): WhatChangedState = when (this) {
         AppHistoryDeviceTimeline.Unavailable -> WhatChangedState.Error
 
-        is AppHistoryDeviceTimeline.Available -> toLoadedState(range, previousVisit, installed, hasPro, isRecordingOff, otherDevices)
-            ?: WhatChangedState.Empty(isRecordingOff = isRecordingOff, otherDevices = otherDevices)
+        is AppHistoryDeviceTimeline.Available -> toLoadedState(range, previousVisit, installed, hasPro, recording, otherDevices)
+            ?: WhatChangedState.Empty(isRecordingOff = recording == AppHistoryRecording.Off, otherDevices = otherDevices)
     }
 
     private fun AppHistoryDeviceTimeline.Available.toLoadedState(
@@ -164,11 +167,16 @@ internal class WhatChangedViewModel @Inject constructor(
         previousVisit: Instant?,
         installed: Set<PackageName>,
         hasPro: Boolean,
-        isRecordingOff: Boolean,
+        recording: AppHistoryRecording,
         otherDevices: List<AppHistoryDevice>,
     ): WhatChangedState.Loaded? {
         val recordingSince = recordingSince ?: return null
-        val since = range.since(now = Instant.now(), previousVisit = previousVisit, recordingSince = recordingSince)
+        val isHistoryStarted = recording == AppHistoryRecording.On && isFirstRecordedOnly
+        val since = if (isHistoryStarted) {
+            recordingSince
+        } else {
+            range.since(now = Instant.now(), previousVisit = previousVisit, recordingSince = recordingSince)
+        }
         val summary = summarySince(since)
         val access = accessPolicy.accessTo(hasPro)
         val lockedApps = mutableSetOf<PackageName>()
@@ -195,11 +203,21 @@ internal class WhatChangedViewModel @Inject constructor(
                 app.toUninstalledItem().gated(app.packageName, app.applicationName, app.packageName.value, access.canReadSectionRow(index))
             }
         return WhatChangedState.Loaded(
-            range = range,
-            since = since,
-            updateCount = summary.updateCount,
-            newAppCount = summary.newAppCount,
-            lastChangeAt = latestChange?.change?.timestamp?.takeIf { summary.changedApps.isEmpty() && it < since },
+            overview = if (isHistoryStarted) {
+                WhatChangedOverview.HistoryStarted(
+                    recordedAppCount = apps.size,
+                    recordingSince = recordingSince,
+                    examplePermissionLabel = itemMapper.permissionLabel(EXAMPLE_PERMISSION),
+                )
+            } else {
+                WhatChangedOverview.RangeSummary(
+                    range = range,
+                    since = since,
+                    updateCount = summary.updateCount,
+                    newAppCount = summary.newAppCount,
+                    lastChangeAt = latestChange?.change?.timestamp?.takeIf { summary.changedApps.isEmpty() && it < since },
+                )
+            },
             needsAttention = needsAttention,
             changedApps = changedApps,
             uninstalledApps = uninstalledApps,
@@ -210,7 +228,7 @@ internal class WhatChangedViewModel @Inject constructor(
                 uninstalledApps.any { it is LockableRow.Locked } -> WhatChangedSection.Uninstalled
                 else -> null
             },
-            isRecordingOff = isRecordingOff,
+            isRecordingOff = recording == AppHistoryRecording.Off,
             otherDevices = otherDevices,
         )
     }

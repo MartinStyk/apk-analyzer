@@ -20,6 +20,24 @@
     <string name="what_changed_no_changes_recorded">Изменения не зафиксированы</string>
     <string name="what_changed_empty_title">Пока ничего не зафиксировано</string>
     <string name="what_changed_empty_body">Apk Analyzer фиксирует ваши приложения в фоновом режиме. Когда приложение обновляется, здесь появляется то, что в нём изменилось.</string>
+    <string name="what_changed_history_started_title">Запись истории приложений началась</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="one">Apk Analyzer зафиксировал %1$d приложение с %2$s. Он регулярно проверяет изменения в фоновом режиме.</item>
+        <item quantity="few">Apk Analyzer зафиксировал %1$d приложения с %2$s. Он регулярно проверяет изменения в фоновом режиме.</item>
+        <item quantity="many">Apk Analyzer зафиксировал %1$d приложений с %2$s. Он регулярно проверяет изменения в фоновом режиме.</item>
+        <item quantity="other">Apk Analyzer зафиксировал %1$d приложения с %2$s. Он регулярно проверяет изменения в фоновом режиме.</item>
+    </plurals>
+    <string name="what_changed_example">Пример</string>
+    <string name="what_changed_example_explanation">Когда приложение обновится, оно появится здесь вот так.</string>
+    <string name="what_changed_example_app">Пример приложения</string>
+    <string name="what_changed_attention_explanation">Обновления, которые добавляют чувствительное разрешение, меняют того, кто подписал приложение, или магазин, из которого оно установлено, включают отладку или сильно увеличивают его размер.</string>
+    <string name="what_changed_how_it_works">Как это работает</string>
+    <string name="what_changed_how_it_works_title">Как работает история приложений</string>
+    <string name="what_changed_how_recorded_title">Что фиксируется</string>
+    <string name="what_changed_how_recorded_body">Снимок каждого приложения на этом телефоне: его версия, разрешения, сертификат подписи, магазин, из которого оно установлено, размер и другое.</string>
+    <string name="what_changed_how_checks_title">Когда идёт проверка</string>
+    <string name="what_changed_how_checks_body">Каждый раз, когда вы открываете Apk Analyzer, и примерно раз в неделю. Изменение может появиться здесь через несколько дней.</string>
+    <string name="what_changed_how_changed_apps_body">Что изменилось в каждом приложении за выбранный период. Разрешение, которое было добавлено, а затем снова удалено, показывается как «В итоге без изменений».</string>
     <string name="what_changed_error">Не удалось загрузить историю изменений</string>
     <string name="what_changed_retry">Попробуйте снова</string>
     <string name="what_changed_row_click_label">Посмотреть изменения</string>

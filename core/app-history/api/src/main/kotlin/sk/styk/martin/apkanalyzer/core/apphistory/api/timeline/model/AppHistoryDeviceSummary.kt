@@ -34,6 +34,12 @@ val AppHistoryDeviceTimeline.Available.recordingSince: Instant?
 val AppHistoryDeviceTimeline.Available.latestChange: AppHistoryDeviceChange?
     get() = apps.mapNotNull { app -> app.changes.firstOrNull()?.let { app.deviceChange(it) } }.maxByOrNull { it.change.timestamp }
 
+val AppHistoryDeviceTimeline.Available.isFirstRecordedOnly: Boolean
+    get() {
+        val since = recordingSince ?: return false
+        return apps.none { app -> app.changes.isNotEmpty() || app.changedSince(since) != null }
+    }
+
 val AppHistoryDeviceTimeline.Available.allEntries: List<AppHistoryDeviceEntry>
     get() = apps.flatMap { app -> app.entries.map { AppHistoryDeviceEntry(app.packageName, app.applicationName, it) } }
         .sortedByDescending { it.entry.occurredAt }

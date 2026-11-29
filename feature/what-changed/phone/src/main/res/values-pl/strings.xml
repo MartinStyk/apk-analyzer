@@ -20,6 +20,24 @@
     <string name="what_changed_no_changes_recorded">Nie odnotowano zmian</string>
     <string name="what_changed_empty_title">Na razie brak zapisów</string>
     <string name="what_changed_empty_body">Apk Analyzer śledzi Twoje aplikacje w tle. Gdy aplikacja się zaktualizuje, tutaj zobaczysz, co się w niej zmieniło.</string>
+    <string name="what_changed_history_started_title">Historia Twoich aplikacji już powstaje</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="one">Apk Analyzer zapisał %1$d aplikację od %2$s. Regularnie sprawdza zmiany w tle.</item>
+        <item quantity="few">Apk Analyzer zapisał %1$d aplikacje od %2$s. Regularnie sprawdza zmiany w tle.</item>
+        <item quantity="many">Apk Analyzer zapisał %1$d aplikacji od %2$s. Regularnie sprawdza zmiany w tle.</item>
+        <item quantity="other">Apk Analyzer zapisał %1$d aplikacji od %2$s. Regularnie sprawdza zmiany w tle.</item>
+    </plurals>
+    <string name="what_changed_example">Przykład</string>
+    <string name="what_changed_example_explanation">Gdy aplikacja się zaktualizuje, pojawi się tutaj w ten sposób.</string>
+    <string name="what_changed_example_app">Przykładowa aplikacja</string>
+    <string name="what_changed_attention_explanation">Aktualizacje, które dodają wrażliwe uprawnienie, zmieniają to, kto podpisał aplikację lub który sklep ją zainstalował, włączają debugowanie albo mocno ją powiększają.</string>
+    <string name="what_changed_how_it_works">Jak to działa</string>
+    <string name="what_changed_how_it_works_title">Jak działa historia aplikacji</string>
+    <string name="what_changed_how_recorded_title">Co jest zapisywane</string>
+    <string name="what_changed_how_recorded_body">Migawka każdej aplikacji na tym telefonie: jej wersja, uprawnienia, certyfikat podpisu, sklep, który ją zainstalował, rozmiar i inne dane.</string>
+    <string name="what_changed_how_checks_title">Kiedy sprawdza</string>
+    <string name="what_changed_how_checks_body">Za każdym razem, gdy otworzysz Apk Analyzer, i mniej więcej raz w tygodniu. Zanim zmiana się tu pojawi, może minąć kilka dni.</string>
+    <string name="what_changed_how_changed_apps_body">Co zmieniło się w każdej aplikacji w wybranym okresie. Uprawnienie, które zostało dodane, a później znów usunięte, jest pokazane jako Ostatecznie bez zmian.</string>
     <string name="what_changed_error">Nie udało się wczytać historii zmian</string>
     <string name="what_changed_retry">Spróbuj ponownie</string>
     <string name="what_changed_row_click_label">Zobacz, co się zmieniło</string>

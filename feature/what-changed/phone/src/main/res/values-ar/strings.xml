@@ -20,6 +20,26 @@
     <string name="what_changed_no_changes_recorded">لم تُرصد أي تغييرات</string>
     <string name="what_changed_empty_title">لم يُرصد شيء بعد</string>
     <string name="what_changed_empty_body">يرصد Apk Analyzer تطبيقاتك في الخلفية. عند تحديث أي تطبيق، يظهر هنا ما تغيّر فيه.</string>
+    <string name="what_changed_history_started_title">بدأ سجل تطبيقاتك</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="zero">رصد Apk Analyzer %1$d تطبيق منذ %2$s. يتحقق من التغييرات دوريًا في الخلفية.</item>
+        <item quantity="one">رصد Apk Analyzer %1$d تطبيق منذ %2$s. يتحقق من التغييرات دوريًا في الخلفية.</item>
+        <item quantity="two">رصد Apk Analyzer %1$d تطبيقين منذ %2$s. يتحقق من التغييرات دوريًا في الخلفية.</item>
+        <item quantity="few">رصد Apk Analyzer %1$d تطبيقات منذ %2$s. يتحقق من التغييرات دوريًا في الخلفية.</item>
+        <item quantity="many">رصد Apk Analyzer %1$d تطبيقًا منذ %2$s. يتحقق من التغييرات دوريًا في الخلفية.</item>
+        <item quantity="other">رصد Apk Analyzer %1$d تطبيق منذ %2$s. يتحقق من التغييرات دوريًا في الخلفية.</item>
+    </plurals>
+    <string name="what_changed_example">مثال</string>
+    <string name="what_changed_example_explanation">عند تحديث أي تطبيق، يظهر هنا بهذا الشكل.</string>
+    <string name="what_changed_example_app">تطبيق نموذجي</string>
+    <string name="what_changed_attention_explanation">تحديثات تضيف إذنًا حساسًا، أو تغيّر الجهة التي وقّعت التطبيق أو المتجر الذي ثبّته، أو تفعّل تصحيح الأخطاء، أو تزيد حجمه كثيرًا.</string>
+    <string name="what_changed_how_it_works">كيف يعمل</string>
+    <string name="what_changed_how_it_works_title">كيف يعمل سجل التطبيقات</string>
+    <string name="what_changed_how_recorded_title">ما الذي يُرصد</string>
+    <string name="what_changed_how_recorded_body">لقطة لكل تطبيق على هذا الهاتف: إصداره وأذوناته وشهادة التوقيع والمتجر الذي ثبّته وحجمه وغير ذلك.</string>
+    <string name="what_changed_how_checks_title">متى يتحقق</string>
+    <string name="what_changed_how_checks_body">في كل مرة تفتح فيها Apk Analyzer، ومرة أسبوعيًا تقريبًا. قد يستغرق ظهور التغيير هنا بضعة أيام.</string>
+    <string name="what_changed_how_changed_apps_body">ما تغيّر في كل تطبيق خلال الفترة التي تختارها. الإذن الذي أُضيف ثم أُزيل مجددًا يظهر على أنه «لا تغيير في المحصلة».</string>
     <string name="what_changed_error">تعذّر تحميل سجل التغييرات</string>
     <string name="what_changed_retry">حاول مرة أخرى</string>
     <string name="what_changed_row_click_label">عرض ما تغيّر</string>

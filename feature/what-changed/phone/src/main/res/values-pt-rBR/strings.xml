@@ -20,6 +20,23 @@
     <string name="what_changed_no_changes_recorded">Nenhuma alteração registrada</string>
     <string name="what_changed_empty_title">Nada registrado ainda</string>
     <string name="what_changed_empty_body">O Apk Analyzer registra seus apps em segundo plano. Quando um app é atualizado, o que mudou nele aparece aqui.</string>
+    <string name="what_changed_history_started_title">Seu histórico de apps começou</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="one">O Apk Analyzer registrou %1$d app desde %2$s. Ele verifica mudanças periodicamente em segundo plano.</item>
+        <item quantity="many">O Apk Analyzer registrou %1$d apps desde %2$s. Ele verifica mudanças periodicamente em segundo plano.</item>
+        <item quantity="other">O Apk Analyzer registrou %1$d apps desde %2$s. Ele verifica mudanças periodicamente em segundo plano.</item>
+    </plurals>
+    <string name="what_changed_example">Exemplo</string>
+    <string name="what_changed_example_explanation">Quando um app é atualizado, ele aparece aqui assim.</string>
+    <string name="what_changed_example_app">App de exemplo</string>
+    <string name="what_changed_attention_explanation">Atualizações que adicionam uma permissão sensível, mudam quem assinou o app ou qual loja o instalou, ativam a depuração ou aumentam muito o tamanho dele.</string>
+    <string name="what_changed_how_it_works">Como funciona</string>
+    <string name="what_changed_how_it_works_title">Como o histórico de apps funciona</string>
+    <string name="what_changed_how_recorded_title">O que é registrado</string>
+    <string name="what_changed_how_recorded_body">Um retrato de cada app deste celular: versão, permissões, certificado de assinatura, a loja que o instalou, tamanho e mais.</string>
+    <string name="what_changed_how_checks_title">Quando ele verifica</string>
+    <string name="what_changed_how_checks_body">Sempre que você abre o Apk Analyzer e mais ou menos uma vez por semana. Uma mudança pode levar alguns dias para aparecer aqui.</string>
+    <string name="what_changed_how_changed_apps_body">O que mudou em cada app no período escolhido. Uma permissão adicionada e depois removida aparece como “Sem diferença no final”.</string>
     <string name="what_changed_error">Não foi possível carregar o histórico de alterações</string>
     <string name="what_changed_retry">Tente novamente</string>
     <string name="what_changed_row_click_label">Ver o que mudou</string>

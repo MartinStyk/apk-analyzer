@@ -20,6 +20,24 @@
     <string name="what_changed_no_changes_recorded">Зміни не зафіксовано</string>
     <string name="what_changed_empty_title">Поки нічого не зафіксовано</string>
     <string name="what_changed_empty_body">Apk Analyzer фіксує ваші застосунки у фоновому режимі. Коли застосунок оновлюється, тут з’являється те, що в ньому змінилося.</string>
+    <string name="what_changed_history_started_title">Запис історії застосунків розпочався</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="one">Apk Analyzer зафіксував %1$d застосунок з %2$s. Він регулярно перевіряє зміни у фоновому режимі.</item>
+        <item quantity="few">Apk Analyzer зафіксував %1$d застосунки з %2$s. Він регулярно перевіряє зміни у фоновому режимі.</item>
+        <item quantity="many">Apk Analyzer зафіксував %1$d застосунків з %2$s. Він регулярно перевіряє зміни у фоновому режимі.</item>
+        <item quantity="other">Apk Analyzer зафіксував %1$d застосунку з %2$s. Він регулярно перевіряє зміни у фоновому режимі.</item>
+    </plurals>
+    <string name="what_changed_example">Приклад</string>
+    <string name="what_changed_example_explanation">Коли застосунок оновиться, він з’явиться тут ось так.</string>
+    <string name="what_changed_example_app">Приклад застосунку</string>
+    <string name="what_changed_attention_explanation">Оновлення, які додають чутливий дозвіл, змінюють того, хто підписав застосунок, або магазин, з якого його встановлено, вмикають налагодження чи значно збільшують його розмір.</string>
+    <string name="what_changed_how_it_works">Як це працює</string>
+    <string name="what_changed_how_it_works_title">Як працює історія застосунків</string>
+    <string name="what_changed_how_recorded_title">Що фіксується</string>
+    <string name="what_changed_how_recorded_body">Знімок кожного застосунку на цьому телефоні: його версія, дозволи, сертифікат підпису, магазин, з якого його встановлено, розмір та інше.</string>
+    <string name="what_changed_how_checks_title">Коли відбувається перевірка</string>
+    <string name="what_changed_how_checks_body">Щоразу, коли ви відкриваєте Apk Analyzer, і приблизно раз на тиждень. Зміна може з’явитися тут через кілька днів.</string>
+    <string name="what_changed_how_changed_apps_body">Що змінилося в кожному застосунку за вибраний період. Дозвіл, який додали, а потім знову видалили, показується як «Зрештою без змін».</string>
     <string name="what_changed_error">Не вдалося завантажити історію змін</string>
     <string name="what_changed_retry">Спробуйте ще раз</string>
     <string name="what_changed_row_click_label">Переглянути зміни</string>
