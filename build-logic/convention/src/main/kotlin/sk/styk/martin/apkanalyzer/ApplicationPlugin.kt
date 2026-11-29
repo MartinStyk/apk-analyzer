@@ -52,13 +52,10 @@ class ApplicationPlugin : Plugin<Project> {
 
             buildTypes {
                 getByName("release") {
-                    isMinifyEnabled = true
-                    isShrinkResources = true
+                    optimization {
+                        enable = true
+                    }
                     signingConfig = signingConfigs.getByName("release")
-                }
-                getByName("debug") {
-                    isMinifyEnabled = false
-                    isShrinkResources = false
                 }
             }
         }
