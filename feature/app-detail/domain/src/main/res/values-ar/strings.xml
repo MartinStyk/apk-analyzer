@@ -203,4 +203,25 @@
     <string name="app_info_unavailable">لا يمكن لهذا الجهاز فتح معلومات التطبيق</string>
     <string name="permissions_error">تعذر قراءة أذونات هذا التطبيق.</string>
     <string name="permissions_detail_grant_state">حالة المنح</string>
+    <string name="related_apps_certificate_title">موقّعة أيضًا بهذه الشهادة</string>
+    <string name="related_apps_shared_user_id_title">تطبيقات أخرى بهذه الهوية المشتركة</string>
+    <string name="related_apps_description">هذه التطبيقات مثبتة على هذا الجهاز. افتح تطبيقًا للاطلاع على تفاصيله.</string>
+    <string name="related_apps_error">تعذّر التحقق من التطبيقات المثبتة. حاول مرة أخرى.</string>
+    <plurals name="related_apps_count">
+        <item quantity="zero">%1$d تطبيقات مثبتة</item>
+        <item quantity="one">تطبيق واحد مثبت</item>
+        <item quantity="two">تطبيقان مثبتان</item>
+        <item quantity="few">%1$d تطبيقات مثبتة</item>
+        <item quantity="many">%1$d تطبيقًا مثبتًا</item>
+        <item quantity="other">%1$d تطبيق مثبت</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="zero">مشتركة مع %1$d تطبيقات مثبتة أخرى</item>
+        <item quantity="one">مشتركة مع تطبيق مثبت واحد آخر</item>
+        <item quantity="two">مشتركة مع تطبيقين مثبتين آخرين</item>
+        <item quantity="few">مشتركة مع %1$d تطبيقات مثبتة أخرى</item>
+        <item quantity="many">مشتركة مع %1$d تطبيقًا مثبتًا آخر</item>
+        <item quantity="other">مشتركة مع %1$d تطبيق مثبت آخر</item>
+    </plurals>
+    <string name="related_apps_empty">لا توجد تطبيقات مثبتة أخرى مطابقة.</string>
 </resources>

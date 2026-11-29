@@ -1,6 +1,5 @@
 package sk.styk.martin.apkanalyzer.feature.appdetail.phone.generalinfo
 
-import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -22,6 +21,10 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSection
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSectionRepository
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.isOnDevice
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.nativeLibrariesOrFallback
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.nativelibraries.DeviceAbiSupport
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.nativelibraries.isIncompatibleWith
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedApps
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsRepository
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.toSectionErrorReason
 
 @HiltViewModel(assistedFactory = GeneralInfoViewModel.Factory::class)
@@ -30,6 +33,8 @@ internal class GeneralInfoViewModel @AssistedInject constructor(
     private val sectionRepository: AppDetailSectionRepository,
     private val dispatcherProvider: DispatcherProvider,
     private val clipboardManager: ClipboardManager,
+    private val relatedAppsRepository: RelatedAppsRepository,
+    private val deviceAbiSupport: DeviceAbiSupport,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -62,13 +67,17 @@ internal class GeneralInfoViewModel @AssistedInject constructor(
     private fun loadDetail() {
         state.value = GeneralInfoState.Loading
         viewModelScope.launch(dispatcherProvider.default()) {
-            val deviceAbis = if (appDetailInput.isOnDevice) Build.SUPPORTED_ABIS.toList() else emptyList()
+            val deviceAbis = deviceAbiSupport.supportedAbis(appDetailInput)
             sectionRepository.detail(appDetailInput)
                 .onSuccess {
                     if (appDetailInput.isOnDevice) {
                         state.value = it.toGeneralInfoState(AppDetailSection.Available(NativeLibraries.Empty), deviceAbis)
                     }
-                    state.value = it.toGeneralInfoState(sectionRepository.nativeLibrariesOrFallback(appDetailInput), deviceAbis)
+                    val loaded = it.toGeneralInfoState(sectionRepository.nativeLibrariesOrFallback(appDetailInput), deviceAbis)
+                    state.value = loaded
+                    if (it.info.sharedUserId != null) {
+                        state.value = loaded.copy(relatedApps = relatedAppsRepository.relatedApps(appDetailInput, it).getOrDefault(RelatedApps()))
+                    }
                 }
                 .onFailure { failure ->
                     state.value = GeneralInfoState.Error(failure.toSectionErrorReason())
@@ -117,7 +126,7 @@ private fun AppDetail.toGeneralInfoState(
     nativeLibraryAbis = libraries.abis,
     nativeLibraryNames = libraries.libraryNames,
     deviceSupportedAbis = deviceAbis,
-    isNativeLibraryDeviceIncompatible = deviceAbis.isNotEmpty() && libraries.hasNativeCode && libraries.abis.none { it in deviceAbis },
+    isNativeLibraryDeviceIncompatible = libraries.isIncompatibleWith(deviceAbis),
     isNativeLibrariesRecorded = isNativeLibrariesRecorded,
     installedSplitsCount = info.installedSplits.size,
 )

@@ -2,7 +2,7 @@
 
 ## Purpose and Boundary
 
-Builds device-wide `attribute -> apps` indexes for `feature:browse`. It is split per
+Builds device-wide `attribute -> apps` indexes for `feature:browse` and app-detail identity peers. It is split per
 [core API/impl split](../../docs/app/technical/core-api-impl-split.md): `api`
 (`sk.styk.martin.apkanalyzer.core.appindex.api`) holds `AppIndexRepository`, the index models, and
 the `browse/` contract; `impl` (`sk.styk.martin.apkanalyzer.core.appindex.impl`) holds the internal

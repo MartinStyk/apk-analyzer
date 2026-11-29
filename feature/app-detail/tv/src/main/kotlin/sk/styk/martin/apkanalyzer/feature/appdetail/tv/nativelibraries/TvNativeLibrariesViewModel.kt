@@ -1,6 +1,5 @@
 package sk.styk.martin.apkanalyzer.feature.appdetail.tv.nativelibraries
 
-import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -15,12 +14,14 @@ import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSection
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSectionRepository
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.nativelibraries.DeviceAbiSupport
 
 @HiltViewModel(assistedFactory = TvNativeLibrariesViewModel.Factory::class)
 internal class TvNativeLibrariesViewModel @AssistedInject constructor(
     @Assisted private val appDetailInput: AppDetailInput,
     private val sectionRepository: AppDetailSectionRepository,
     private val dispatcherProvider: DispatcherProvider,
+    private val deviceAbiSupport: DeviceAbiSupport,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -44,7 +45,7 @@ internal class TvNativeLibrariesViewModel @AssistedInject constructor(
     private fun loadLibraries() {
         state.value = TvNativeLibrariesState.Loading
         viewModelScope.launch(dispatcherProvider.default()) {
-            val deviceAbis = Build.SUPPORTED_ABIS.toList()
+            val deviceAbis = deviceAbiSupport.supportedAbis(appDetailInput)
             state.value = sectionRepository.nativeLibraries(appDetailInput).fold(
                 onSuccess = { section ->
                     when (section) {

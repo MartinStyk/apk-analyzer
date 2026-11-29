@@ -1,6 +1,5 @@
 package sk.styk.martin.apkanalyzer.feature.appdetail.phone.nativelibraries
 
-import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -27,7 +26,7 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSection
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSectionRepository
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.isHistorical
-import sk.styk.martin.apkanalyzer.feature.appdetail.domain.isOnDevice
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.nativelibraries.DeviceAbiSupport
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.toSectionErrorReason
 
 @HiltViewModel(assistedFactory = NativeLibrariesViewModel.Factory::class)
@@ -36,6 +35,7 @@ internal class NativeLibrariesViewModel @AssistedInject constructor(
     private val sectionRepository: AppDetailSectionRepository,
     private val dispatcherProvider: DispatcherProvider,
     private val clipboardManager: ClipboardManager,
+    private val deviceAbiSupport: DeviceAbiSupport,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -86,7 +86,7 @@ internal class NativeLibrariesViewModel @AssistedInject constructor(
         source.value = NativeLibrariesSource.Loading
         viewModelScope.launch {
             source.value = withContext(dispatcherProvider.default()) {
-                val deviceAbis = if (appDetailInput.isOnDevice) Build.SUPPORTED_ABIS.toList() else emptyList()
+                val deviceAbis = deviceAbiSupport.supportedAbis(appDetailInput)
                 sectionRepository.nativeLibraries(appDetailInput).fold(
                     onSuccess = { section ->
                         when (section) {

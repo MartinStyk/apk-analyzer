@@ -187,4 +187,21 @@
     <string name="app_info_unavailable">Цей пристрій не може відкрити «Інформація про програму»</string>
     <string name="permissions_error">Не вдалося прочитати дозволи цього додатку.</string>
     <string name="permissions_detail_grant_state">Стан надання</string>
+    <string name="related_apps_certificate_title">Також підписані цим сертифікатом</string>
+    <string name="related_apps_shared_user_id_title">Інші програми з цією спільною ідентичністю</string>
+    <string name="related_apps_description">Ці програми встановлені на цьому пристрої. Відкрийте програму, щоб переглянути її відомості.</string>
+    <string name="related_apps_error">Не вдалося перевірити встановлені програми. Спробуйте ще раз.</string>
+    <plurals name="related_apps_count">
+        <item quantity="one">%1$d встановлена програма</item>
+        <item quantity="few">%1$d встановлені програми</item>
+        <item quantity="many">%1$d встановлених програм</item>
+        <item quantity="other">%1$d встановлених програм</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="one">Спільна з %1$d іншою встановленою програмою</item>
+        <item quantity="few">Спільна з %1$d іншими встановленими програмами</item>
+        <item quantity="many">Спільна з %1$d іншими встановленими програмами</item>
+        <item quantity="other">Спільна з %1$d іншими встановленими програмами</item>
+    </plurals>
+    <string name="related_apps_empty">Інших відповідних встановлених програм немає.</string>
 </resources>

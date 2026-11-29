@@ -171,4 +171,17 @@
     <string name="app_info_unavailable">Bu cihaz Uygulama Bilgisi ekranını açamıyor</string>
     <string name="permissions_error">Bu uygulamanın izinlerini okuyamadı.</string>
     <string name="permissions_detail_grant_state">Verme durumu</string>
+    <string name="related_apps_certificate_title">Bu sertifikayla imzalanan diğer uygulamalar</string>
+    <string name="related_apps_shared_user_id_title">Bu paylaşılan kimliğe sahip diğer uygulamalar</string>
+    <string name="related_apps_description">Bu uygulamalar bu cihazda yüklü. Ayrıntılarını görmek için bir uygulamayı açın.</string>
+    <string name="related_apps_error">Yüklü uygulamalar kontrol edilemedi. Tekrar deneyin.</string>
+    <plurals name="related_apps_count">
+        <item quantity="one">%1$d yüklü uygulama</item>
+        <item quantity="other">%1$d yüklü uygulama</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="one">%1$d başka yüklü uygulamayla paylaşılıyor</item>
+        <item quantity="other">%1$d başka yüklü uygulamayla paylaşılıyor</item>
+    </plurals>
+    <string name="related_apps_empty">Eşleşen başka yüklü uygulama yok.</string>
 </resources>

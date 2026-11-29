@@ -22,6 +22,8 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSectionRepository
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.isHistorical
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.recordedAt
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedApps
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsRepository
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.toSectionErrorReason
 import java.time.Instant
 
@@ -31,6 +33,7 @@ internal class CertificatesViewModel @AssistedInject constructor(
     private val sectionRepository: AppDetailSectionRepository,
     private val dispatcherProvider: DispatcherProvider,
     private val clipboardManager: ClipboardManager,
+    private val relatedAppsRepository: RelatedAppsRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -69,7 +72,11 @@ internal class CertificatesViewModel @AssistedInject constructor(
                 .onSuccess { detail ->
                     state.value = detail.toCertificatesState(signingSchemeVersions = null, asOf = asOf, isHistorical = isHistorical)
                     val signingSchemeVersions = sectionRepository.signingSchemes(appDetailInput).getOrNull()
-                    state.value = detail.toCertificatesState(signingSchemeVersions = signingSchemeVersions, asOf = asOf, isHistorical = isHistorical)
+                    val loaded = detail.toCertificatesState(signingSchemeVersions = signingSchemeVersions, asOf = asOf, isHistorical = isHistorical)
+                    state.value = loaded
+                    if (detail.signing.currentCertificates.isNotEmpty()) {
+                        state.value = loaded.copy(relatedApps = relatedAppsRepository.relatedApps(appDetailInput, detail).getOrDefault(RelatedApps()))
+                    }
                 }
                 .onFailure { failure ->
                     state.value = CertificatesState.Error(failure.toSectionErrorReason())

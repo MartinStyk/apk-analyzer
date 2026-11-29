@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.Certificate
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.CertificateValidity
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedApps
 
 @Immutable
 internal data class TvCertificate(val certificate: Certificate, val validity: CertificateValidity)
@@ -20,5 +21,6 @@ internal sealed interface TvCertificatesState {
         val pastCertificates: List<TvCertificate>,
         val hasMultipleSigners: Boolean,
         val signingSchemeVersions: List<SigningSchemeVersion>?,
+        val relatedApps: RelatedApps = RelatedApps(),
     ) : TvCertificatesState
 }

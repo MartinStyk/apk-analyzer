@@ -187,4 +187,21 @@
     <string name="app_info_unavailable">Toto zařízení nedokáže otevřít Informace o aplikaci</string>
     <string name="permissions_error">Nelze přečíst oprávnění této aplikace.</string>
     <string name="permissions_detail_grant_state">Stav udělení</string>
+    <string name="related_apps_certificate_title">Podepsané také tímto certifikátem</string>
+    <string name="related_apps_shared_user_id_title">Další aplikace s touto sdílenou identitou</string>
+    <string name="related_apps_description">Tyto aplikace jsou nainstalované na tomto zařízení. Otevřete aplikaci a zobrazte její podrobnosti.</string>
+    <string name="related_apps_error">Nainstalované aplikace se nepodařilo zkontrolovat. Zkuste to znovu.</string>
+    <plurals name="related_apps_count">
+        <item quantity="one">%1$d nainstalovaná aplikace</item>
+        <item quantity="few">%1$d nainstalované aplikace</item>
+        <item quantity="many">%1$d nainstalované aplikace</item>
+        <item quantity="other">%1$d nainstalovaných aplikací</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="one">Sdílí ji %1$d další nainstalovaná aplikace</item>
+        <item quantity="few">Sdílí ji %1$d další nainstalované aplikace</item>
+        <item quantity="many">Sdílí ji %1$d další nainstalované aplikace</item>
+        <item quantity="other">Sdílí ji %1$d dalších nainstalovaných aplikací</item>
+    </plurals>
+    <string name="related_apps_empty">Žádné další nainstalované aplikace neodpovídají.</string>
 </resources>

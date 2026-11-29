@@ -33,6 +33,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.recordedAt
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsGroup
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailSectionScaffold
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.InfoRow
@@ -42,6 +43,7 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.RationaleBo
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionCard
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionLoading
+import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.relatedAppsSummary
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.util.Date
@@ -56,6 +58,7 @@ internal fun GeneralInfoScreen(
     onBack: () -> Unit,
     onNavigateToSplitApks: () -> Unit,
     onNavigateToNativeLibraries: () -> Unit,
+    onNavigateToSharedUserIdApps: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: GeneralInfoViewModel = hiltViewModel { factory: GeneralInfoViewModel.Factory ->
         factory.create(appDetailInput)
@@ -81,6 +84,7 @@ internal fun GeneralInfoScreen(
         onNavigateToNativeLibraries = onNavigateToNativeLibraries,
         modifier = modifier,
         recordedAt = appDetailInput.recordedAt,
+        onNavigateToSharedUserIdApps = onNavigateToSharedUserIdApps,
     )
 }
 
@@ -94,6 +98,7 @@ private fun GeneralInfoContent(
     onNavigateToNativeLibraries: () -> Unit,
     modifier: Modifier = Modifier,
     recordedAt: Instant? = null,
+    onNavigateToSharedUserIdApps: () -> Unit = {},
 ) {
     AppDetailSectionScaffold(
         title = stringResource(DomainR.string.general_info_title),
@@ -116,6 +121,7 @@ private fun GeneralInfoContent(
                 onAction = onAction,
                 onNavigateToSplitApks = onNavigateToSplitApks,
                 onNavigateToNativeLibraries = onNavigateToNativeLibraries,
+                onNavigateToSharedUserIdApps = onNavigateToSharedUserIdApps,
             )
         }
     }
@@ -127,6 +133,7 @@ private fun LoadedContent(
     onAction: (GeneralInfoAction) -> Unit,
     onNavigateToSplitApks: () -> Unit,
     onNavigateToNativeLibraries: () -> Unit,
+    onNavigateToSharedUserIdApps: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var rationaleRow by remember { mutableStateOf<InfoRow?>(null) }
@@ -173,13 +180,25 @@ private fun LoadedContent(
                 )
             }
             state.sharedUserId?.let { value ->
-                InfoRowItem(
-                    label = stringResource(AppsR.string.general_info_shared_user_id),
-                    value = value,
-                    rationale = stringResource(DomainR.string.general_info_rationale_shared_user_id),
-                    onShowRationale = { rationaleRow = it },
-                    onCopy = onCopy,
-                )
+                val label = stringResource(AppsR.string.general_info_shared_user_id)
+                val peers = relatedAppsSummary(state.relatedApps, RelatedAppsGroup.SharedUserId, DomainR.plurals.related_apps_shared_with_count)
+                if (peers != null) {
+                    NavigableInfoRowItem(
+                        label = label,
+                        value = value,
+                        supportingText = peers,
+                        onClick = onNavigateToSharedUserIdApps,
+                        onCopy = onCopy,
+                    )
+                } else {
+                    InfoRowItem(
+                        label = label,
+                        value = value,
+                        rationale = stringResource(DomainR.string.general_info_rationale_shared_user_id),
+                        onShowRationale = { rationaleRow = it },
+                        onCopy = onCopy,
+                    )
+                }
             }
             state.description?.let { value ->
                 InfoRowItem(

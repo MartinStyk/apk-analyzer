@@ -187,4 +187,21 @@
     <string name="app_info_unavailable">Toto zariadenie nevie otvoriť Informácie o aplikácii</string>
     <string name="permissions_error">Nepodarilo sa prečítať povolenia tejto aplikácie.</string>
     <string name="permissions_detail_grant_state">Stav udelenia</string>
+    <string name="related_apps_certificate_title">Podpísané aj týmto certifikátom</string>
+    <string name="related_apps_shared_user_id_title">Ďalšie aplikácie s touto zdieľanou identitou</string>
+    <string name="related_apps_description">Tieto aplikácie sú nainštalované na tomto zariadení. Otvorte aplikáciu a pozrite si jej podrobnosti.</string>
+    <string name="related_apps_error">Nepodarilo sa skontrolovať nainštalované aplikácie. Skúste to znova.</string>
+    <plurals name="related_apps_count">
+        <item quantity="one">%1$d nainštalovaná aplikácia</item>
+        <item quantity="few">%1$d nainštalované aplikácie</item>
+        <item quantity="many">%1$d nainštalovaných aplikácií</item>
+        <item quantity="other">%1$d nainštalovaných aplikácií</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="one">Zdieľaná s %1$d ďalšou nainštalovanou aplikáciou</item>
+        <item quantity="few">Zdieľaná s %1$d ďalšími nainštalovanými aplikáciami</item>
+        <item quantity="many">Zdieľaná s %1$d ďalšími nainštalovanými aplikáciami</item>
+        <item quantity="other">Zdieľaná s %1$d ďalšími nainštalovanými aplikáciami</item>
+    </plurals>
+    <string name="related_apps_empty">Žiadne ďalšie nainštalované aplikácie nezodpovedajú.</string>
 </resources>

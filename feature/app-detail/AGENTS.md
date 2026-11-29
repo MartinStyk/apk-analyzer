@@ -48,6 +48,13 @@ only, is described under [TV Module](#tv-module).
 Each destination keeps its own State/Action/Event/ViewModel set. Runtime navigation inputs use
 assisted injection and seed ViewModel state exactly once.
 
+`domain/relatedapps/` resolves installed-app identity peers for both phone and TV from
+`core:app-index` plus the installed-app list, as a one-shot snapshot like the rest of app detail.
+Match current certificate SHA-256 hashes per signer
+or the declared shared user ID, exclude the viewed package, and discard peers no longer installed.
+Keep these device relationships outside `AppDetail` and never query them for a historical input.
+APK files may compare against today's installed apps, labeled explicitly as device comparisons.
+
 ## Historical Mode
 
 `AppDetailInput.Historical` renders a past state on the same hub and section screens. It is phone only

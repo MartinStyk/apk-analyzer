@@ -7,6 +7,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.signing.CertificateValidity
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SignatureAlgorithmAssessment
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedApps
 import java.time.Instant
 
 @Immutable
@@ -42,5 +43,6 @@ internal sealed interface CertificatesState {
         val hasMultipleSigners: Boolean,
         val signingSchemeVersions: List<SigningSchemeVersion>?,
         val isHistorical: Boolean = false,
+        val relatedApps: RelatedApps = RelatedApps(),
     ) : CertificatesState
 }

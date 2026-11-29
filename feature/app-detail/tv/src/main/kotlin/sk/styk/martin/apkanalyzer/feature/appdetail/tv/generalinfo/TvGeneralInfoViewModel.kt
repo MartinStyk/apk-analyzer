@@ -1,6 +1,5 @@
 package sk.styk.martin.apkanalyzer.feature.appdetail.tv.generalinfo
 
-import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -17,12 +16,18 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSection
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSectionRepository
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.nativeLibrariesOrFallback
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.nativelibraries.DeviceAbiSupport
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.nativelibraries.isIncompatibleWith
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedApps
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsRepository
 
 @HiltViewModel(assistedFactory = TvGeneralInfoViewModel.Factory::class)
 internal class TvGeneralInfoViewModel @AssistedInject constructor(
     @Assisted appDetailInput: AppDetailInput,
     sectionRepository: AppDetailSectionRepository,
     dispatcherProvider: DispatcherProvider,
+    relatedAppsRepository: RelatedAppsRepository,
+    deviceAbiSupport: DeviceAbiSupport,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -35,13 +40,17 @@ internal class TvGeneralInfoViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch(dispatcherProvider.default()) {
-            val deviceAbis = Build.SUPPORTED_ABIS.toList()
+            val deviceAbis = deviceAbiSupport.supportedAbis(appDetailInput)
             sectionRepository.detail(appDetailInput)
                 .onSuccess { detail ->
                     state.value = detail.toGeneralInfoState(NativeLibraries.Empty, deviceAbis)
                     val section = sectionRepository.nativeLibrariesOrFallback(appDetailInput)
                     val nativeLibraries = (section as? AppDetailSection.Available)?.value ?: NativeLibraries.Empty
-                    state.value = detail.toGeneralInfoState(nativeLibraries, deviceAbis)
+                    val loaded = detail.toGeneralInfoState(nativeLibraries, deviceAbis)
+                    state.value = loaded
+                    if (detail.info.sharedUserId != null) {
+                        state.value = loaded.copy(relatedApps = relatedAppsRepository.relatedApps(appDetailInput, detail).getOrDefault(RelatedApps()))
+                    }
                 }
                 .onFailure { state.value = TvGeneralInfoState.Error }
         }
@@ -78,6 +87,6 @@ private fun AppDetail.toGeneralInfoState(libraries: NativeLibraries, deviceAbis:
     nativeLibraryAbis = libraries.abis,
     nativeLibraryCount = libraries.libraryNames.size,
     deviceSupportedAbis = deviceAbis,
-    isNativeLibraryDeviceIncompatible = deviceAbis.isNotEmpty() && libraries.hasNativeCode && libraries.abis.none { it in deviceAbis },
+    isNativeLibraryDeviceIncompatible = libraries.isIncompatibleWith(deviceAbis),
     installedSplitsCount = info.installedSplits.size,
 )

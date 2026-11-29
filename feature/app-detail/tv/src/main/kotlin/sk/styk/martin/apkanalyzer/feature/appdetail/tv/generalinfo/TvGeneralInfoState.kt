@@ -5,6 +5,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.installsource.InstallSourceChain
 import sk.styk.martin.apkanalyzer.core.common.model.AppSize
 import sk.styk.martin.apkanalyzer.core.common.model.AppSource
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedApps
 import java.time.Instant
 
 @Immutable
@@ -44,6 +45,7 @@ internal sealed interface TvGeneralInfoState {
         val deviceSupportedAbis: List<String>,
         val isNativeLibraryDeviceIncompatible: Boolean,
         val installedSplitsCount: Int,
+        val relatedApps: RelatedApps = RelatedApps(),
     ) : TvGeneralInfoState
 
     data object Error : TvGeneralInfoState

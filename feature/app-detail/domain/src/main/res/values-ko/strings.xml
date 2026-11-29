@@ -163,4 +163,15 @@
     <string name="app_info_unavailable">이 기기에서는 앱 정보를 열 수 없습니다</string>
     <string name="permissions_error">이 앱의 권한을 읽을 수 없습니다.</string>
     <string name="permissions_detail_grant_state">부여 상태</string>
+    <string name="related_apps_certificate_title">이 인증서로 서명된 다른 앱</string>
+    <string name="related_apps_shared_user_id_title">이 공유된 아이덴티티를 사용하는 다른 앱</string>
+    <string name="related_apps_description">이 앱들은 이 기기에 설치되어 있습니다. 앱을 열어 세부정보를 확인하세요.</string>
+    <string name="related_apps_error">설치된 앱을 확인하지 못했습니다. 다시 시도하세요.</string>
+    <plurals name="related_apps_count">
+        <item quantity="other">설치된 앱 %1$d개</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="other">설치된 다른 앱 %1$d개와 공유됨</item>
+    </plurals>
+    <string name="related_apps_empty">일치하는 다른 설치된 앱이 없습니다.</string>
 </resources>

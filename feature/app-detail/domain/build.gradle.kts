@@ -11,9 +11,11 @@ android {
 dependencies {
     api(projects.feature.appDetail.api)
     api(projects.core.apps.api)
+    implementation(projects.core.appIndex.api)
     implementation(projects.core.appHistory.api)
     implementation(projects.core.common)
 
     testImplementation(testFixtures(projects.core.apps.api))
+    testImplementation(testFixtures(projects.core.appIndex.api))
     testImplementation(testFixtures(projects.core.common))
 }

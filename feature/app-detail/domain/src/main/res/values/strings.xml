@@ -171,4 +171,17 @@
     <string name="app_info_unavailable">This device can\'t open App Info</string>
     <string name="permissions_error">Could not read the permissions of this app.</string>
     <string name="permissions_detail_grant_state">Grant state</string>
+    <string name="related_apps_certificate_title">Also signed with this certificate</string>
+    <string name="related_apps_shared_user_id_title">Other apps with this shared identity</string>
+    <string name="related_apps_description">These apps are installed on this device. Open an app to see its details.</string>
+    <string name="related_apps_error">Could not check installed apps. Try again.</string>
+    <plurals name="related_apps_count">
+        <item quantity="one">%1$d installed app</item>
+        <item quantity="other">%1$d installed apps</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="one">Shared with %1$d other installed app</item>
+        <item quantity="other">Shared with %1$d other installed apps</item>
+    </plurals>
+    <string name="related_apps_empty">No other installed apps match.</string>
 </resources>

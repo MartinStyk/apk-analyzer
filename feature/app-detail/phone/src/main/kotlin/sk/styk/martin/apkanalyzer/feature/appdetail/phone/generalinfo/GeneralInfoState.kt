@@ -6,6 +6,7 @@ import sk.styk.martin.apkanalyzer.core.common.model.AppSize
 import sk.styk.martin.apkanalyzer.core.common.model.AppSource
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedApps
 import java.time.Instant
 
 @Immutable
@@ -46,6 +47,7 @@ internal sealed interface GeneralInfoState {
         val isNativeLibraryDeviceIncompatible: Boolean,
         val isNativeLibrariesRecorded: Boolean = true,
         val installedSplitsCount: Int,
+        val relatedApps: RelatedApps = RelatedApps(),
     ) : GeneralInfoState
 
     data class Error(val reason: SectionErrorReason) : GeneralInfoState
