@@ -22,12 +22,7 @@ class ApkAnalyzerActivity : ComponentActivity() {
             val state by viewModel.state.collectAsStateWithLifecycle()
             splashScreen.KeepOnScreenWhile(state is ApkAnalyzerState.Loading)
             ApkAnalyzerThemeHost(state = state) {
-                ApkAnalyzerApp(
-                    isWhatChangedEnabled = (state as? ApkAnalyzerState.Data)?.isWhatChangedEnabled == true,
-                    events = viewModel.events,
-                    onAction = viewModel::onAction,
-                    onBackAtRoot = ::finish,
-                )
+                ApkAnalyzerApp(onBackAtRoot = ::finish)
             }
         }
     }

@@ -9,14 +9,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import kotlinx.coroutines.flow.Flow
 import sk.styk.martin.apkanalyzer.core.common.logger.Logger
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.NavigationBar
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.modifier.LocalSharedTransitionScope
@@ -38,12 +40,9 @@ import sk.styk.martin.apkanalyzer.ui.navigation.TOP_LEVEL_KEYS
 import sk.styk.martin.apkanalyzer.ui.navigation.topLevelDestinations
 
 @Composable
-internal fun ApkAnalyzerApp(
-    isWhatChangedEnabled: Boolean,
-    events: Flow<ApkAnalyzerEvent>,
-    onAction: (ApkAnalyzerAction) -> Unit,
-    onBackAtRoot: () -> Unit,
-) {
+internal fun ApkAnalyzerApp(onBackAtRoot: () -> Unit, viewModel: ApkAnalyzerViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val isWhatChangedEnabled = (state as? ApkAnalyzerState.Data)?.isWhatChangedEnabled == true
     val navigationState = rememberNavigationState(
         startKey = AppsNavKey,
         topLevelKeys = TOP_LEVEL_KEYS,
@@ -58,10 +57,10 @@ internal fun ApkAnalyzerApp(
     }
 
     PromptEffect(
-        events = events,
+        events = viewModel.events,
         navigationState = navigationState,
         navigator = navigator,
-        onAction = onAction,
+        onAction = viewModel::onAction,
     )
 
     Scaffold { paddings ->
