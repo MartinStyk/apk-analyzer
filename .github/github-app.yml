@@ -1,3 +1,5 @@
 scripts:
-  - name: Run phone app
+  - name: Run phone app (Windows)
     command: 'powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\run-phone.ps1'
+  - name: Run phone app (macOS/Linux)
+    command: 'bash .github/scripts/run-phone.sh'
