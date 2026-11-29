@@ -50,7 +50,6 @@ include(
     ":core:feature-flags:debug",
     ":core:entitlements:api",
     ":core:entitlements:impl",
-    ":core:entitlements:noop",
     ":core:user-preferences:api",
     ":core:user-preferences:impl",
     ":core:design-system:foundation",

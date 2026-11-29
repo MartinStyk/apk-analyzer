@@ -3,20 +3,17 @@
 ## Purpose and Boundary
 
 Owns what the user has paid for and what can be bought. It is split per
-[core API/impl split](../../docs/app/technical/core-api-impl-split.md), and is the one core domain
-with two implementations:
+[core API/impl split](../../docs/app/technical/core-api-impl-split.md):
 
 | Module | Package | Holds |
 |---|---|---|
 | `api` | `core.entitlements.api` | `EntitlementsRepository`, `Entitlement`, `Offer`, `PurchaseResult`, `RefreshResult`, and `EntitlementsRepositoryFake` in `testFixtures` |
 | `impl` | `core.entitlements.impl` | The Google Play Billing implementation. The only module with the billing library |
-| `noop` | `core.entitlements.noop` | Grants every entitlement and offers nothing for sale |
 
-The app shells pick one per build type: `debugImplementation(projects.core.entitlements.impl)` and
-`releaseImplementation(projects.core.entitlements.noop)` in both `app` and `tv`. The baseline profile
-build types (`nonMinifiedRelease`, `benchmarkRelease`) inherit the release dependencies, so they
-resolve `noop` without their own declaration. Never depend on `impl` or `noop` from anything other
-than the app shells.
+Both `app` and `tv` use `implementation(projects.core.entitlements.impl)` in every build type,
+including baseline profile builds (`nonMinifiedRelease`, `benchmarkRelease`). Never depend on
+`impl` from anything other than the app shells. Production links real billing while feature flags
+keep monetization entry points hidden.
 
 Pricing and the purchase UI live in [`feature:pro`](../../feature/pro/AGENTS.md). `Entitlement.Pro`
 is a one-time in-app product whose Play product ID is the placeholder `todo` in `impl`; replace it
@@ -27,7 +24,7 @@ once the product exists in Play Console.
 * `entitlements()` is the single source of what the user has. A paid feature checks it rather than
   asking billing itself.
 * `offers()` lists only what can still be bought, so it excludes owned entitlements. Purchase UI
-  derives from it, which makes it disappear in `noop` without a separate "billing enabled" flag.
+  derives from it; feature flags separately control the entry points.
 * `purchase(activity, offer)` takes the `Activity` Play Billing needs to show its flow. The screen
   calls it with the `Activity` it already has, passed through a ViewModel action that never stores
   it.

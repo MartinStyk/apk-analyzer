@@ -8,7 +8,7 @@ in phone debug, falling back to the build reader if storage is not linked. TV ne
 and always selects the build reader.
 
 The build reader never depends on storage. Release never selects the persisted reader, even if
-accidentally supplied. The build-backed implementation returns false for every flag in release.
+accidentally supplied. Release enables only history recording on phones; every TV release flag is off.
 Its debug defaults are explicit per flag: inventory export is on for both variants; the three
 history flags are on for phones and off for TV. There is no separate support set or policy.
 The normal repository returns only Boolean values and never exposes editor status.

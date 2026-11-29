@@ -5,8 +5,8 @@
 Top-level "What changed" destination: a device-wide view of app history recorded by
 [`core:app-history`](../../core/app-history/AGENTS.md) (roadmap `HI-14`, with the `HI-07` full change
 log). Phone only and debug only: the tab is shown when `FeatureFlag.WhatChangedTab` is
-on. It stays debug only until the release that swaps the `noop` entitlements binding for real
-billing. Without Pro, most rows are locked behind the paywall in
+on. Production records history and links real billing, but keeps this tab hidden. Without Pro,
+most rows are locked behind the paywall in
 [`feature:pro`](../pro/AGENTS.md); see [Pro gate](#pro-gate).
 
 The API module exposes `WhatChangedNavKey` and the tab label. The phone implementation uses the
@@ -78,7 +78,7 @@ every app.
   grouping, so filters cannot reveal additional rows. Also free: any certificate change (and a
   Changed apps row whose net change includes one) and all first-recorded rows. These exceptions
   still occupy their normal positions in the preview. Summary counts and range chips stay free.
-  Everything else is a locked row. With Pro (and in release, where `noop` grants it) nothing is locked.
+  Everything else is a locked row. With Pro nothing is locked.
 * **A locked row carries the app's identity, never its change.** State holds
   `LockableRow.Locked(key, packageName, appName)`; `LockedRow` shows the app icon and name, a
   placeholder bar where the detail would be, and a `ProBadge`. Never render the real detail, even

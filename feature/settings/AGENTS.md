@@ -24,7 +24,8 @@ space it uses, and export and import. Every fact comes from `core:app-history`'s
 recording flag or preference on its own.
 
 * The global Settings row and the destination both follow `AppHistoryRecording`: the row is hidden
-  while recording is `Unavailable` (release and TV), and shows On or Off otherwise.
+  while recording is `Unavailable`, and shows On or Off otherwise. Phone release keeps history
+  settings available even while the history tab and app-detail timeline are hidden.
 * Turning recording off always asks first, explaining what the Changes tab and each app's History
   will miss. While off, the screen keeps an attention card. Turning it on needs no confirmation.
 * Export and import go through the system document picker (`CreateDocument`/`OpenDocument`), so the

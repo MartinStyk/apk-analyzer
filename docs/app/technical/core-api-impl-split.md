@@ -1,18 +1,14 @@
-# Core API/Impl Split and Entitlements
+# Core API/Impl Split
 
 **Status:** Implemented for the existing core domain modules (`apps`, `app-permissions`,
-`app-index`, `app-history`, `app-export`, `apk-files`, `ai-insights`, `user-preferences`), with the
-convention plugins and `validateArchitecture` checks, and for the new `core:entitlements` with its
-Google Play Billing `impl` and `noop` implementations.
+`app-index`, `app-history`, `app-export`, `apk-files`, `ai-insights`, `user-preferences`,
+`entitlements`), with the convention plugins and `validateArchitecture` checks.
 **Scope:** How a core domain module splits into an `api` and an implementation module, where models,
-resources, and top-level functions go, how the split is enforced, and how `core:entitlements` swaps
-its Google Play Billing implementation for a no-op one per build type. Does not cover the
-entitlement product design: what is paid, pricing, or the purchase UI.
+resources, and top-level functions go, and how the split is enforced. Domain-specific contracts
+and wiring belong in each module's `AGENTS.md`.
 
 ## Why
 
-* Google Play Billing has to be optional. Release builds ship without it for now, so every consumer
-  of entitlements must compile against a contract and never against the billing implementation.
 * Before the split the only boundary inside a core module was `internal`. The split makes it
   structural: a feature cannot reach an implementation class because the module isn't on its
   classpath.
@@ -25,22 +21,13 @@ entitlement product design: what is paid, pricing, or the purchase UI.
 | `core/<name>/api` | Public interfaces, models, constants, pure extensions on those models, model labels |
 | `core/<name>/impl` | The implementation: `Impl` classes, Hilt bindings, workers, Room, platform access |
 
-A domain with a second implementation keeps `impl` for the real one and names the other after what it\nis:
-
-| Module | Holds |
-|---|---|
-| `core/entitlements/api` | `EntitlementsRepository` and the entitlement models |
-| `core/entitlements/impl` | The Google Play Billing implementation; the only module with the billing library |
-| `core/entitlements/noop` | Grants every entitlement and offers nothing for sale |
-
-Packages and namespaces follow the existing directory rule: `core.entitlements.api`,
-`core.entitlements.noop`, `core.apps.api`, `core.apps.impl`. Each module therefore has its own `R`
-class.
+Packages and namespaces follow the existing directory rule: `core.apps.api`, `core.apps.impl`.
+Each module therefore has its own `R` class.
 
 ### Which modules split
 
 Domain modules with a contract that features consume split: `apps`, `app-permissions`, `app-index`,
-`app-history`, `app-export`, `apk-files`, `ai-insights`, `user-preferences`, and the new
+`app-history`, `app-export`, `apk-files`, `ai-insights`, `user-preferences`, and
 `entitlements`.
 
 These stay single modules:
@@ -113,7 +100,7 @@ graph TD
     app[":app / :tv"]
     feature["feature/*/phone, tv, domain"]
     api["core/*/api"]
-    impl["core/*/impl, noop"]
+    impl["core/*/impl"]
     common["core:common"]
 
     app --> impl
@@ -130,52 +117,6 @@ graph TD
   implementation.
 * Only `app`, `tv`, and `app:baselineprofile` depend on implementation modules.
 * Features and feature `domain` modules depend on `api` only.
-
-## Entitlements Wiring
-
-The app shells pick the implementation per build type. Debug ships Google Play Billing, release
-ships the no-op:
-
-```kotlin
-dependencies {
-    implementation(projects.core.entitlements.api)
-    debugImplementation(projects.core.entitlements.impl)
-    releaseImplementation(projects.core.entitlements.noop)
-}
-```
-
-`tv` uses the same three lines. Switching release to Play Billing later is a one-line change in each
-shell.
-
-* Hilt fails to compile a variant with no `EntitlementsRepository` binding, so a missing or duplicate
-  implementation cannot ship silently.
-* The baseline profile plugin adds its own `nonMinifiedRelease` and `benchmarkRelease` build types.
-  They inherit `releaseImplementation`, so both resolve the no-op without a declaration of their own.
-* `noop` grants every entitlement and exposes no offers. Purchase UI derives from the offers, so it
-  disappears on its own in release without a separate "billing enabled" flag.
-* `impl` maps every billing failure, including `BILLING_UNAVAILABLE` on a sideloaded debug build,
-  to an empty set, an empty list, or `PurchaseResult.Failed`. It never throws, following the
-  existing interface rule.
-
-### Contract
-
-The product design decides the actual entitlements. Until then there is one, `Entitlement.Pro`, a
-one-time in-app product whose Play product ID is a placeholder in `impl`.
-
-```kotlin
-interface EntitlementsRepository {
-    fun entitlements(): Flow<Set<Entitlement>>
-    fun offers(): Flow<List<Offer>>
-    suspend fun purchase(activity: Activity, offer: Offer): PurchaseResult
-}
-```
-
-* `entitlements()` is what the user currently has access to, so a paid feature checks access from a
-  single source rather than each screen asking billing on its own.
-* `offers()` is what can still be bought: owned entitlements are excluded, and it is empty in `noop`.
-* `purchase` takes the `Activity` Play Billing needs to launch its flow, and reports `Purchased`,
-  `Pending`, `Cancelled`, or `Failed`. `android.app.Activity` is allowed in `api` for it (see
-  Enforcement).
 
 ## Enforcement
 
@@ -195,7 +136,7 @@ interface EntitlementsRepository {
   Mapping a platform value such as a `PackageInfo` flag to an `api` model belongs in `impl`.
 * **A detekt rule in `build-logic/detekt-rules`.** Built: `ImplModuleVisibility` reports any public
   top-level declaration in a nested core module other than `api` and `design-system`, so every new
-  implementation module (`impl`, `noop`) is covered without a config change.
+  implementation module is covered without a config change.
 * **`core/<name>/AGENTS.md`** stays one file per domain, covering both submodules, the same way
   `feature/<name>/AGENTS.md` and `core/design-system/AGENTS.md` already cover theirs.
 
@@ -218,14 +159,3 @@ worker class name, so `core:app-history` enqueues its periodic worker with
 `ExistingPeriodicWorkPolicy.UPDATE`, which rewrites already-enqueued work to the new class. The
 backup agent is named in the app manifest. Polymorphic serialized blobs use explicit `@SerialName`
 values, so they are unaffected.
-
-## Open Questions
-
-* **Purchase handoff.** `purchase` takes the `Activity`, so no ViewModel needs to hold one. The
-  likely caller is a ViewModel event the screen handles, calling the repository with the `Activity`
-  it already has; confirm when the purchase UI is designed.
-* **Products.** Which features `Pro` unlocks, its price, and its real Play product ID replace the
-  placeholder once the product design is decided.
-* **A billing-free public build.** If a build without billing is ever distributed, for example on
-  F-Droid, build types stop being enough and the app shells move to product flavors. Nothing in the
-  module shape changes; only the wiring does.

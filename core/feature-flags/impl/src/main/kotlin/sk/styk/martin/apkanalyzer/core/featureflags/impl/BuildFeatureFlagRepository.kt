@@ -12,15 +12,11 @@ import javax.inject.Singleton
 internal class BuildFeatureFlagRepository @Inject constructor(private val applicationVariant: ApplicationVariant) : FeatureFlagRepository {
     override fun observe(flag: FeatureFlag): Flow<Boolean> = flowOf(defaultValue(flag))
 
-    private fun defaultValue(flag: FeatureFlag): Boolean {
-        if (!BuildConfig.DEBUG) return false
-
-        return when (flag) {
-            FeatureFlag.InventoryExport -> true
-            FeatureFlag.WhatChangedTab -> applicationVariant == ApplicationVariant.Phone
-            FeatureFlag.AppDetailHistory -> applicationVariant == ApplicationVariant.Phone
-            FeatureFlag.AppHistoryRecording -> applicationVariant == ApplicationVariant.Phone
-            FeatureFlag.Pro -> applicationVariant == ApplicationVariant.Phone
-        }
+    private fun defaultValue(flag: FeatureFlag): Boolean = when (flag) {
+        FeatureFlag.InventoryExport -> BuildConfig.DEBUG
+        FeatureFlag.WhatChangedTab -> BuildConfig.DEBUG && applicationVariant == ApplicationVariant.Phone
+        FeatureFlag.AppDetailHistory -> BuildConfig.DEBUG && applicationVariant == ApplicationVariant.Phone
+        FeatureFlag.AppHistoryRecording -> applicationVariant == ApplicationVariant.Phone
+        FeatureFlag.Pro -> BuildConfig.DEBUG && applicationVariant == ApplicationVariant.Phone
     }
 }

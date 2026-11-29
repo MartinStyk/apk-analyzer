@@ -44,6 +44,6 @@ The phone implementation uses the package `sk.styk.martin.apkanalyzer.feature.pr
   when it opens for someone who already owns it. It closes once, so it never pops the origin.
 * `purchase()` needs an `Activity`; the screen passes `LocalActivity` in `ProAction.Unlock`, and the
   ViewModel never stores it.
-* No offer means Play cannot sell here (no Play services, sideloaded build, or the release `noop`
-  binding): the sheet says purchases need Google Play and shows no buy or restore action.
+* No offer means Play cannot sell here (no Play services or a sideloaded build): the sheet says
+  purchases need Google Play and shows no buy or restore action.
 * Copy states counted facts only: no urgency, timers or superlatives. The price comes from Play.
