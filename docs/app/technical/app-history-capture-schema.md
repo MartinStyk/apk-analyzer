@@ -22,8 +22,8 @@ never made `@Serializable`, because doing so would let an ordinary `core:apps` r
 break deserialization of historical blobs. `core:app-history` instead defines its own mirror DTOs
 (`storage/database/snapshot/`) and maps to them inside the persistence repository — see
 [`core/app-history/AGENTS.md`](../../../core/app-history/AGENTS.md#dto-boundary--not-a-detail) for the
-full rationale. The content-addressing, per-package scoping, and "JSON absorbs a new field for free"
-arguments below are unaffected; only *which* type gets serialized changed.
+full rationale. The content-addressing and "JSON absorbs a new field for free" arguments below are
+unaffected; only *which* type gets serialized changed.
 
 ## Reconstruction Target
 
@@ -99,12 +99,14 @@ tiebreak; the two install timestamps stay the identity compared by the gate, not
 
 `deviceId` (read live from `Settings.Secure.ANDROID_ID`, never a self-generated persisted value —
 a persisted UUID would itself be swept up by app-data backup/restore and defeat the purpose) is
-stored per snapshot so the timeline can distinguish "this app was updated" from "this history
-continued on a new device" (`AppHistoryEntry.Change.Kind.NewDevice`). It is also part of the gate's identity:
-install timestamps are facts about one device and can be identical on another — a never-updated
-system app carries the same factory timestamps on every device of a model — so after a restore the
-latest row, captured on the old device, could otherwise match the new device's live app and the new
-device would never be captured.
+stored per snapshot because history is kept per phone: the gate compares the live app only with this
+phone's latest row, and every timeline read takes one phone's rows, so snapshots from two phones are
+never diffed against each other (see
+[`core/app-history/AGENTS.md`](../../../core/app-history/AGENTS.md#one-phone-per-history)). Install
+timestamps are facts about one device and can be identical on another — a never-updated system app
+carries the same factory timestamps on every device of a model — so without it, after a restore the
+latest row, captured on the old device, could match the new device's live app and the new device
+would never be captured.
 
 Not speculative on `HI-16`/`HI-17` (Drive backup, gated on unresolved `OQ-08`) specifically: Android's
 own Auto Backup can already restore this app's private data — including the Room DB itself — to a new
@@ -156,8 +158,7 @@ One row per captured install instance/version. Append-only — never updated in 
     tableName = "app_history_snapshot",
     foreignKeys = [ForeignKey(entity = AppHistoryDeviceEntity::class, parentColumns = ["deviceId"], childColumns = ["deviceId"])],
     indices = [
-        Index(value = ["packageName", "capturedAt", "lastUpdateTime", "firstInstallTime"], unique = true),
-        Index(value = ["deviceId"]),
+        Index(value = ["deviceId", "packageName", "capturedAt", "lastUpdateTime", "firstInstallTime"], unique = true),
     ],
 )
 internal data class AppHistorySnapshotEntity(
@@ -205,19 +206,25 @@ extraction failed (`Result.isFailure`) — see [Partial-Capture Marking](#partia
 why every successful result, including a legitimate "unknown," must still produce a real hash rather
 than a bare `null`.
 
-The index deliberately omits `id`: it's a Room `@PrimaryKey(autoGenerate = true) Long`, which maps
-to SQLite's `INTEGER PRIMARY KEY` — a direct alias for `rowid`. Every SQLite index on a rowid table
-implicitly carries the rowid in each entry, so `id`-ordering within a `packageName` group is
-already available for free; declaring it again would be redundant. The index serves the timeline's
-per-package `capturedAt` order and the gate's grouping by package. The gate queries also read
-`deviceId` and `versionCode`, which are not in the index, so they cost one row lookup per package —
-see [Capture Gate](#capture-gate).
+The index is the snapshot's identity per phone and the only index on the table. Leading with
+`deviceId` matches every read: each gate, timeline, and history query asks for one phone's rows, so
+it seeks straight to them, and `GROUP BY packageName` and per-package `capturedAt` order come from the
+index order without a sort. Uniqueness is per phone, so two phones recording the same install at the
+same millisecond are two rows; the restore merge's `IGNORE` still skips a row the live database
+already has, because a restored row keeps its `deviceId`. The index also covers the `deviceId`
+foreign key, which keeps Room's missing-index check clean and lets a future device cleanup seek
+instead of scanning. It omits `id`: that is a Room `@PrimaryKey(autoGenerate = true) Long`, an alias
+for SQLite's `rowid`, which every index entry already carries. The gate queries read `versionCode`,
+which is not in the index, so they cost one row lookup per matched row — see
+[Capture Gate](#capture-gate).
 
-`deviceId` references [`app_history_device`](#app_history_device). The second index exists only for
-that foreign key. Inserting a snapshot checks the key against `app_history_device`'s primary key, not
-this index; SQLite only uses it when a device row is deleted or its `deviceId` changes, which never
-happens today. It is kept so Room's missing-index warning stays clean without a suppression, and
-so a future device cleanup does not scan the whole snapshot table.
+It replaced two indexes: a unique `(packageName, capturedAt, lastUpdateTime, firstInstallTime)` and a
+separate `(deviceId)` for the foreign key. Once every read was scoped to one phone, the package index
+had to scan every phone's rows and the planner preferred the narrow `deviceId` index, which needed an
+`INDEXED BY` hint and a sort. Measured in SQLite 3.49 with 500 packages × 10 snapshots per phone and
+another phone's rows restored: the reconciliation sweep took 2.5 ms against 19.9 ms and one app's
+history 0.06 ms against 0.11 ms (medians of 15 runs), and inserting the other phone's 5,000 restored
+rows took 27 ms against 47 ms. The one index takes 75 bytes per row against 83 for the two.
 
 `uid` is included as a borderline call: OS-assigned rather than declared by the app, and can differ
 across reinstalls/devices the same way timestamps can, but it's already surfaced in the live
@@ -226,32 +233,30 @@ drawn tighter.
 
 ### `app_history_blob`
 
-Content-addressed, scoped **per package** — deliberately not globally shared across packages.
-Written once per distinct value observed *for that package*; a snapshot whose section content
-matches something already stored for the same package just references the existing hash.
+Content-addressed and shared by every package and phone. Written once per distinct value; a
+snapshot whose section content matches anything already stored, for any app, just references the
+existing hash.
 
 ```kotlin
-@Entity(
-    tableName = "app_history_blob",
-    primaryKeys = ["packageName", "hash"],
-)
+@Entity(tableName = "app_history_blob")
 internal class AppHistoryBlobEntity(
-    val packageName: String,
-    val hash: Long,
+    @PrimaryKey val hash: Long,
     val content: ByteArray, // Deflate-compressed JSON
 )
 ```
 
-Insert with `OnConflictStrategy.IGNORE` against the composite `(packageName, hash)` key — no
-existence check needed first, since the hash is a deterministic function of the content.
+Insert with `OnConflictStrategy.IGNORE` against the `hash` key — no existence check needed first,
+since the hash is a deterministic function of the content. A single `INTEGER` primary key is SQLite's
+`rowid`, so the table is one B-tree with no separate key index.
 
-**The hash is the first 64 bits of SHA-256, stored as a `Long`.** A hash only has to be unique among
-one package's blobs, and an accidental collision there is around 10⁻¹⁷ for a typical app's history.
-A deliberately crafted collision was considered and dismissed: its only payoff is hiding a change in
-this app's own timeline, not in Android. Storing an integer keeps the hash portable across databases
-and devices — unlike a database-assigned blob id, which the restore merge would have to remap — while
-taking about 90 bytes per snapshot row instead of the 700 that 64-character hex strings took. Equality
-is by value, unlike a `ByteArray` column.
+**The hash is the first 64 bits of SHA-256, stored as a `Long`.** An accidental collision among
+100,000 blobs is around 10⁻¹⁰. A deliberately crafted collision was considered and dismissed: an
+app controls only its own content, so a birthday collision can at most make two of its own sections
+look equal, hiding a change in its own timeline; landing on another app's blob needs a 64-bit second
+preimage. Storing an integer keeps the hash portable across databases and devices — unlike a
+database-assigned blob id, which the restore merge would have to remap — while taking about 90 bytes
+per snapshot row instead of the 700 that 64-character hex strings took. Equality is by value, unlike
+a `ByteArray` column.
 
 **Compressed, hashed uncompressed.** `content` is the section's JSON compressed with zlib Deflate
 (level 6, `java.util.zip`, `storage/database/util/BlobCompression.kt`); the hash is still computed over the
@@ -277,7 +282,7 @@ deletion removes it on the next launch.
 **Why no `sectionType` column.** An earlier version of this schema carried a `SectionType` enum
 column on every blob row, and hashed content alone. That's unsound: most apps have several
 genuinely empty sections (`"[]"` for `Receivers`, `Providers`, `Features`, ...), all identical
-bytes, so they'd hash identically and collide onto the same `(packageName, hash)` row — leaving that
+bytes, so they'd hash identically and collide onto the same `hash` row — leaving that
 row's own `sectionType` correct for only whichever section won the insert race. On real captured
 data, 68% of snapshot rows already had two or more section-hash columns pointing at one shared blob.
 Forcing the section type into the hash to keep the column truthful would have turned every one of
@@ -286,37 +291,39 @@ point of content addressing to keep a column that nothing reads. A blob is just 
 section(s) it represents is already fully answered by whichever snapshot column points at it
 (`permissionsHash`, `activitiesHash`, ...), so the row doesn't need its own opinion.
 
-**Why per-package, not global.** A globally-shared blob (keyed by `hash` alone) can be referenced by
-any package's snapshots, so deleting one app's history can't safely delete its blobs without first
-checking whether some other package's history still depends on them — that needs reference counting
-or a garbage-collection sweep to be safe. Scoping to `(packageName, hash)` removes the problem
-instead of solving it: deleting one app's entire history is two direct deletes, nothing else to
-reason about —
+**Why shared, not per package.** Blobs were first keyed by `(packageName, hash)`, so deleting one
+app's history could delete its blobs directly, with no check of other apps. Measured on a real phone
+with 502 apps and 951 snapshots, that key cost 17% of the database: a separate key index (192 KB),
+the package name repeated in every blob row (112 KB), and 31% of blob rows repeating another app's
+section — empty lists, a shared platform certificate, the same features — for 167 KB. Sharing took
+the file from 3.2 MB to 2.6 MB. Nothing deletes history yet; when something does, it removes the
+snapshots and then the blobs no snapshot references, in the same transaction:
 
 ```sql
-DELETE FROM app_history_snapshot WHERE packageName = :packageName;
-DELETE FROM app_history_blob WHERE packageName = :packageName;
+DELETE FROM app_history_blob WHERE hash NOT IN (
+    SELECT permissionsHash FROM app_history_snapshot WHERE permissionsHash IS NOT NULL
+    UNION ALL SELECT activitiesHash FROM app_history_snapshot WHERE activitiesHash IS NOT NULL
+    -- ... one line per hash column
+);
 ```
 
-— because a blob can never be referenced outside the package that produced it. The cost is losing
-*cross-package* dedup (two different apps with byte-identical permission sets no longer share a row)
-— always the minor benefit, not the reason for content-addressing. The dedup that actually matters —
-the same app not re-storing unchanged permission/component/signing data on every update — is entirely
-within one package's own timeline and is fully preserved.
+That is one scan of the snapshot table, which suits a background cleanup. It cannot race a capture:
+a capture writes its blobs and its snapshot in one transaction, and SQLite runs write transactions
+one at a time. Reads look blobs up by the hashes in the snapshot rows they decode, at most 500 per
+query, because Android 9 and 10 ship SQLite builds that accept only 999 bound parameters.
 
 `app-history.md`'s `HI-04` (retention/pruning, capping generations *per app*, already deferred to its
-own implementation step) will still need a cleanup sweep when it lands — dropping a package's oldest
-snapshots can orphan a blob within that *same* package's remaining rows — but it's a single-package
-scan (`DELETE FROM app_history_blob WHERE packageName = ? AND hash NOT IN (SELECT ... FROM
-app_history_snapshot WHERE packageName = ?)`), not a global one, and doesn't need full design until
-that milestone.
+own implementation step) uses the same cleanup after dropping a package's oldest snapshots, and
+doesn't need further design until that milestone.
 
 ### `app_history_device`
 
-Which hardware each `deviceId` was. Every capture inserts the current device with `IGNORE` in the
-same transaction as its snapshot (`AppHistoryWriteDao.insertSnapshotWithBlobs`), so the device's
-first capture writes the row, `firstSeenAt` is that capture's `capturedAt`, and every later insert
-is a no-op.
+Which hardware each `deviceId` was, and what its owner named it. Every capture inserts the current
+device with `IGNORE` in the same transaction as its snapshot
+(`AppHistoryWriteDao.insertSnapshotWithBlobs`), so the device's first capture writes the row and
+`firstSeenAt` is that capture's `capturedAt`. The same transaction then sets `name` to the phone's
+current device name (`Settings.Global.DEVICE_NAME`) when Android reports one, so a renamed phone
+shows its newest name and a capture without a name keeps the stored one.
 
 ```kotlin
 @Entity(tableName = "app_history_device")
@@ -325,10 +332,11 @@ internal data class AppHistoryDeviceEntity(
     val firstSeenAt: Long,
     val manufacturer: String,
     val model: String,
+    val name: String?,
 )
 ```
 
-Recorded before anything reads it because it cannot be backfilled: once history has moved to another
+Recorded from a phone's first capture because it cannot be backfilled: once history has moved to another
 device, nothing reveals what the old `deviceId` was. Manufacturer and model never change for a
 `deviceId`, so one row is enough. The Android version is deliberately not stored: a single row would
 freeze it at the first launch and go stale with the first system update, and tracking every update
@@ -336,6 +344,11 @@ is a separate table to add when a feature reads it. Snapshots reference this tab
 which holds because the device row is written in the same transaction as the snapshot, so readers
 can inner join it. The restore merge inserts staged devices before staged snapshots for the same
 reason, skipping devices the live database already has.
+
+The history screens name another phone by `name`, or by manufacturer and model when it has none
+(the model alone when it already starts with the manufacturer). `name` arrived with database
+version 2, which drops a version 1 database instead of migrating it: history was still behind
+debug-only flags, and the next reconciliation sweep recaptures every installed app.
 
 ## Field Audit
 
@@ -373,15 +386,16 @@ uses for list-shaped sections.
 
 ## Capture Gate
 
-Two query shapes, both served by the `(packageName, capturedAt, lastUpdateTime, firstInstallTime)`
-index — never a per-column filter, always a full-row projection compared in Kotlin:
+Two query shapes, both reading only this phone's rows through the per-phone
+`(deviceId, packageName, capturedAt, lastUpdateTime, firstInstallTime)` index — the key is never
+matched in SQL; the latest row is projected whole and compared in Kotlin:
 
 **Single package** (fast path):
 
 ```sql
 SELECT packageName, deviceId, lastUpdateTime, firstInstallTime, versionCode, capturedAt
 FROM app_history_snapshot
-WHERE packageName = :packageName
+WHERE packageName = :packageName AND deviceId = :deviceId
 ORDER BY capturedAt DESC, id DESC LIMIT 1
 ```
 
@@ -390,6 +404,7 @@ ORDER BY capturedAt DESC, id DESC LIMIT 1
 ```sql
 SELECT packageName, deviceId, lastUpdateTime, firstInstallTime, versionCode, MAX(capturedAt) AS capturedAt
 FROM app_history_snapshot
+WHERE deviceId = :deviceId
 GROUP BY packageName
 ```
 
@@ -397,9 +412,14 @@ SQLite guarantees that with a single `MAX()` aggregate, the other selected colum
 holding the maximum. Only the `id` tiebreak is lost, and two rows of one package can share a
 `capturedAt` only through a restore landing on the same millisecond. An earlier correlated
 `NOT EXISTS` form was replaced because its cost depended on SQLite's planner statistics, which Room
-never collects: without them the planner searches the index by `packageName` alone, so the sweep grew
-with the square of each package's snapshot count — 824 ms against 78 ms for this form, measured with
-500 packages × 200 snapshots on a desktop.
+never collects: without them the planner searched the index by its leading columns alone, so the
+sweep grew with the square of each package's snapshot count — 824 ms against 78 ms for this form,
+measured with 500 packages × 200 snapshots on a desktop.
+
+Because the index leads with `deviceId`, the sweep seeks straight to this phone's rows and reads them
+in package order: the `GROUP BY` needs no sort, and another phone's restored rows are never visited.
+The earlier package-first index needed an `INDEXED BY` hint to keep the planner off a separate
+`deviceId` index; see [`app_history_snapshot`](#app_history_snapshot) for that comparison.
 
 Ordering by `capturedAt` (with `id` only as a tiebreak) is the gate's "what did we see most
 recently." Not `id` alone: restore merge ([`core/app-history/AGENTS.md`](../../../core/app-history/AGENTS.md#restore-merge))
@@ -419,10 +439,10 @@ Load the batch result into an in-memory `Map<packageName, LatestGate>` once, the
 installed app against it purely in memory — zero further DB round trips during the sweep.
 
 Write a new snapshot only if the live `(deviceId, firstInstallTime, lastUpdateTime, versionCode)`
-differs from the latest captured row's (or no prior row exists). Comparing all four, rather than
-relying on `lastUpdateTime` alone, costs nothing extra and matches the stated identity explicitly;
-`deviceId` is the current device's, so a row restored from another device never counts as
-"unchanged", and `versionCode` catches a system update that replaces a system app without moving its
+differs from this phone's latest captured row's, or this phone has none yet — including a new phone
+whose store holds only restored rows. Comparing all four, rather than relying on `lastUpdateTime`
+alone, costs nothing extra and matches the stated identity explicitly; `versionCode` catches a system
+update that replaces a system app without moving its
 timestamps (see [Identity](#identity-packagename--firstinstalltime--lastupdatetime)). Content is never
 compared at write time: a key change whose content turns out identical still writes a row, and the
 timeline hides it on read (see [`core/app-history/AGENTS.md`](../../../core/app-history/AGENTS.md#timeline-and-diff)).
@@ -449,7 +469,7 @@ When recording is enabled, the pipeline runs once per package that the gate says
    content always hashes identically) and hash it — including a successful-but-legitimately-unknown
    result (`signingScheme`'s inner `null`), so a hash column is only ever absent when extraction
    truly failed. See [Partial-Capture Marking](#partial-capture-marking).
-5. `INSERT OR IGNORE` each section's `(packageName, hash, content)` into `app_history_blob`.
+5. `INSERT OR IGNORE` each section's `(hash, content)` into `app_history_blob`.
 6. Insert one new `AppHistorySnapshotEntity` row with the scalars and the section hashes. Always a
    new row, never an update.
 

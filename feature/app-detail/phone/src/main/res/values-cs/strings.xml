@@ -380,10 +380,8 @@
     <string name="app_history_uncomparable_only">Některé údaje nešlo porovnat</string>
     <string name="app_history_when_updated">Aktualizováno %1$s</string>
     <string name="app_history_when_reinstalled">Znovu nainstalováno %1$s</string>
-    <string name="app_history_when_recorded">Zaznamenáno %1$s</string>
     <string name="app_history_when_with_recorded">%1$s · zaznamenáno %2$s</string>
     <string name="app_history_changes_heading">Změny mezi těmito verzemi</string>
-    <string name="app_history_device_note">Některé rozdíly mohou pocházet ze zařízení, ne z aplikace.</string>
     <string name="app_history_empty_diff">Žádné rozdíly v tom, co Apk Analyzer porovnává</string>
     <string name="app_history_uncomparable_label">Nepodařilo se porovnat</string>
     <string name="app_history_uncomparable_explanation">Tyto informace se u jedné z těchto verzí nezaznamenaly úplně, takže nelze říct, zda se změnily.</string>

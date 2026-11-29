@@ -57,12 +57,12 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.modifier.rememberColla
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
-import sk.styk.martin.apkanalyzer.feature.appdetail.domain.recordedAt
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.historical
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailSectionScaffold
+import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.PreviewHistoricalInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionLoading
-import java.time.Instant
 import sk.styk.martin.apkanalyzer.core.apppermissions.api.R as PermissionsR
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
 
@@ -97,7 +97,7 @@ internal fun PermissionsScreen(
         onBack = onBack,
         focusedPermission = focusedPermission,
         modifier = modifier,
-        recordedAt = appDetailInput.recordedAt,
+        asSeenOn = appDetailInput.historical,
     )
 }
 
@@ -108,14 +108,14 @@ private fun PermissionsContent(
     onAction: (PermissionsAction) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    recordedAt: Instant? = null,
+    asSeenOn: AppDetailInput.Historical? = null,
     focusedPermission: String? = null,
 ) {
     AppDetailSectionScaffold(
         title = stringResource(PermissionsR.string.permissions_title),
         appName = appName,
         onBack = onBack,
-        recordedAt = recordedAt,
+        asSeenOn = asSeenOn,
         modifier = modifier,
     ) {
         when (state) {
@@ -384,7 +384,7 @@ private fun PermissionsHistoricalPreview() {
             appName = "Spotify",
             onAction = {},
             onBack = {},
-            recordedAt = Instant.ofEpochMilli(1_773_014_400_000),
+            asSeenOn = PreviewHistoricalInput,
         )
     }
 }

@@ -8,4 +8,5 @@ data class AppHistoryChangeNavKey(
     val packageName: String,
     val snapshotId: Long,
     val appName: String,
+    val recordedOn: RecordedOn = RecordedOn.ThisDevice,
 ) : NavKey

@@ -318,10 +318,8 @@
     <string name="app_history_uncomparable_only">Bazı ayrıntılar karşılaştırılamadı</string>
     <string name="app_history_when_updated">Güncellendi: %1$s</string>
     <string name="app_history_when_reinstalled">Yeniden yüklendi: %1$s</string>
-    <string name="app_history_when_recorded">Kaydedildi: %1$s</string>
     <string name="app_history_when_with_recorded">%1$s · kaydedildi: %2$s</string>
     <string name="app_history_changes_heading">Bu sürümler arasındaki değişiklikler</string>
-    <string name="app_history_device_note">Bazı farklar uygulamadan değil cihazdan kaynaklanabilir.</string>
     <string name="app_history_empty_diff">Apk Analyzer\'ın karşılaştırdıklarında fark yok</string>
     <string name="app_history_uncomparable_label">Karşılaştırılamadı</string>
     <string name="app_history_uncomparable_explanation">Bu bilgiler bu sürümlerden biri için tam kaydedilmedi, bu yüzden değişip değişmediğini söyleyemiyoruz.</string>

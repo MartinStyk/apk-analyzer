@@ -13,6 +13,7 @@
     <string name="what_changed_section_attention">Cần chú ý</string>
     <string name="what_changed_section_changed_apps">Ứng dụng đã thay đổi</string>
     <string name="what_changed_section_uninstalled">Không còn được cài đặt</string>
+    <string name="what_changed_section_other_devices">Thiết bị khác</string>
     <string name="what_changed_new_app">Ứng dụng mới</string>
     <string name="what_changed_no_net_change">Rốt cuộc không thay đổi</string>
     <string name="what_changed_reverted">Đã hoàn tác ngày %1$s</string>

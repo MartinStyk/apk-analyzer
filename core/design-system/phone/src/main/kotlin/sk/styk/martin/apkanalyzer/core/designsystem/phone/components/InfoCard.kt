@@ -1,6 +1,7 @@
 package sk.styk.martin.apkanalyzer.core.designsystem.phone.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,8 +13,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
@@ -28,12 +31,14 @@ fun InfoCard(
     body: String,
     modifier: Modifier = Modifier,
     tone: InfoCardTone = InfoCardTone.Info,
+    onClick: (() -> Unit)? = null,
     action: (@Composable () -> Unit)? = null,
     trailingAction: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .then(if (onClick == null) Modifier else Modifier.clip(Shapes.CardShape).clickable(role = Role.Button, onClick = onClick))
             .background(tone.containerColor, Shapes.CardShape)
             .padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = if (action == null) 12.dp else 4.dp),
     ) {
@@ -61,7 +66,15 @@ fun InfoCard(
                     color = tone.contentColor,
                 )
             }
-            trailingAction?.invoke()
+            when {
+                trailingAction != null -> trailingAction()
+
+                onClick != null -> Icon(
+                    imageVector = ApkAnalyzerIcons.ChevronRight,
+                    tint = tone.contentColor,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
         action?.let {
             Row(
@@ -149,6 +162,20 @@ private fun InfoCardWarningPreview() {
             title = null,
             body = "This device is missing 2 required features.",
             tone = InfoCardTone.Warning,
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun InfoCardClickablePreview() {
+    ApkAnalyzerTheme {
+        InfoCard(
+            icon = ApkAnalyzerIcons.Screen,
+            title = "History from Pixel 6",
+            body = "Mar 5, 2023 – Oct 27, 2024",
+            onClick = {},
             modifier = Modifier.padding(16.dp),
         )
     }

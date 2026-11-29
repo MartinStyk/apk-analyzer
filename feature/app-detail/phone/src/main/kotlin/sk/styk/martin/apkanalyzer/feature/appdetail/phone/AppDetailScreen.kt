@@ -75,12 +75,12 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.Shapes
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.historical
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.AppDetailInsight
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.SensitiveAccess
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.label
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.isHistorical
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.liveReference
-import sk.styk.martin.apkanalyzer.feature.appdetail.domain.recordedAt
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailModeFrame
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailToolbar
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppSummaryBottomSheet
@@ -255,7 +255,7 @@ private fun AppDetailContent(
     modifier: Modifier = Modifier,
     showToolbarWhileLoading: Boolean = false,
 ) {
-    AppDetailModeFrame(recordedAt = appDetailInput.recordedAt, modifier = modifier) {
+    AppDetailModeFrame(asSeenOn = appDetailInput.historical, modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()

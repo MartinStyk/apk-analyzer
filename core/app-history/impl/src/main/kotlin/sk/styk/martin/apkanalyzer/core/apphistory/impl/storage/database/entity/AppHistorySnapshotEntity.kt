@@ -9,8 +9,7 @@ import androidx.room.PrimaryKey
     tableName = "app_history_snapshot",
     foreignKeys = [ForeignKey(entity = AppHistoryDeviceEntity::class, parentColumns = ["deviceId"], childColumns = ["deviceId"])],
     indices = [
-        Index(value = ["packageName", "capturedAt", "lastUpdateTime", "firstInstallTime"], unique = true),
-        Index(value = ["deviceId"]),
+        Index(value = ["deviceId", "packageName", "capturedAt", "lastUpdateTime", "firstInstallTime"], unique = true),
     ],
 )
 internal data class AppHistorySnapshotEntity(

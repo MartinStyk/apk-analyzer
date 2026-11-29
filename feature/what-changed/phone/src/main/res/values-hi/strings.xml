@@ -13,6 +13,7 @@
     <string name="what_changed_section_attention">ध्यान देने लायक</string>
     <string name="what_changed_section_changed_apps">बदले गए ऐप</string>
     <string name="what_changed_section_uninstalled">अब इंस्टॉल नहीं हैं</string>
+    <string name="what_changed_section_other_devices">अन्य डिवाइस</string>
     <string name="what_changed_new_app">नया ऐप</string>
     <string name="what_changed_no_net_change">आख़िर में कोई बदलाव नहीं</string>
     <string name="what_changed_reverted">%1$s को वापस लिया गया</string>

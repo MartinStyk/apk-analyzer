@@ -42,12 +42,14 @@ import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.core.common.model.ChangeDirection
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.RecordedOn
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.analytics.AppDetailAnalytics
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.analytics.AppDetailAnalyticsEvent
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.appcomponents.ComponentItem
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.appcomponents.mergeDuplicatesByStableKey
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.appcomponents.sortedForDisplay
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.appcomponents.toItem
+import sk.styk.martin.apkanalyzer.feature.appdetail.phone.history.timeline
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.history.versionTag
 
 private const val REQUESTED_ADDED_GROUP_ID = "requested-added"
@@ -56,6 +58,7 @@ private const val REQUESTED_ADDED_GROUP_ID = "requested-added"
 internal class AppHistoryChangeViewModel @AssistedInject constructor(
     @Assisted private val packageName: String,
     @Assisted private val snapshotId: Long,
+    @Assisted private val recordedOn: RecordedOn,
     private val appHistoryRepository: AppHistoryRepository,
     private val permissionItemMapper: PermissionItemMapper,
     private val sdkVersionResolver: SdkVersionResolver,
@@ -67,7 +70,11 @@ internal class AppHistoryChangeViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(packageName: String, snapshotId: Long): AppHistoryChangeViewModel
+        fun create(
+            packageName: String,
+            snapshotId: Long,
+            recordedOn: RecordedOn,
+        ): AppHistoryChangeViewModel
     }
 
     private var isOpenTracked = false
@@ -107,6 +114,7 @@ internal class AppHistoryChangeViewModel @AssistedInject constructor(
                     packageName = packageName,
                     snapshotId = snapshotId,
                     capturedAt = loaded.capturedAt,
+                    recordedOn = recordedOn,
                 ),
             ),
         )
@@ -116,7 +124,7 @@ internal class AppHistoryChangeViewModel @AssistedInject constructor(
         loadJob?.cancel()
         state.value = AppHistoryChangeState.Loading
         loadJob = viewModelScope.launch(dispatcherProvider.default()) {
-            appHistoryRepository.timeline(PackageName(packageName)).collect { timeline ->
+            appHistoryRepository.timeline(packageName, recordedOn).collect { timeline ->
                 state.value = timeline.toState()
             }
         }
@@ -149,6 +157,7 @@ internal class AppHistoryChangeViewModel @AssistedInject constructor(
         kind = kind,
         timestamp = timestamp,
         capturedAt = snapshot.capturedAt,
+        recordedOn = recordedOn,
         version = snapshot.version,
         versionChange = diff.version,
         versionTag = versionTag,

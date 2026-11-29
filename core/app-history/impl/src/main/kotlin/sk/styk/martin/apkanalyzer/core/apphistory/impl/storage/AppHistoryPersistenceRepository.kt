@@ -1,19 +1,23 @@
 package sk.styk.martin.apkanalyzer.core.apphistory.impl.storage
 
 import kotlinx.coroutines.flow.Flow
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDevice
 import sk.styk.martin.apkanalyzer.core.apps.api.model.AppDetail
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibraries
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
+import sk.styk.martin.apkanalyzer.core.common.model.DeviceId
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import java.time.Instant
 
 internal interface AppHistoryPersistenceRepository {
-    suspend fun latestCaptureKey(packageName: PackageName): Result<AppHistoryCaptureKey?>
-    suspend fun latestCaptureKeys(): Result<Map<PackageName, AppHistoryCaptureKey>>
-    suspend fun save(record: AppHistoryRecord, device: AppHistoryDevice): Result<Unit>
-    fun observe(packageName: PackageName): Flow<Result<List<StoredAppHistoryRecord>>>
-    fun observeHeaders(): Flow<Result<List<AppHistorySnapshotHeader>>>
-    suspend fun records(packageName: PackageName): Result<List<StoredAppHistoryRecord>>
+    suspend fun latestCaptureKey(packageName: PackageName, deviceId: DeviceId): Result<AppHistoryCaptureKey?>
+    suspend fun latestCaptureKeys(deviceId: DeviceId): Result<Map<PackageName, AppHistoryCaptureKey>>
+    suspend fun save(record: AppHistoryRecord, device: AppHistoryDeviceInfo): Result<Unit>
+    fun observe(packageName: PackageName, deviceId: DeviceId): Flow<Result<List<StoredAppHistoryRecord>>>
+    fun observeHeaders(deviceId: DeviceId): Flow<Result<List<AppHistorySnapshotHeader>>>
+    fun observeOtherDevices(deviceId: DeviceId): Flow<Result<List<AppHistoryDevice>>>
+    fun observeOtherDevices(packageName: PackageName, deviceId: DeviceId): Flow<Result<List<AppHistoryDevice>>>
+    suspend fun records(packageName: PackageName, deviceId: DeviceId): Result<List<StoredAppHistoryRecord>>
     suspend fun read(id: Long): Result<StoredAppHistoryRecord?>
 }
 
@@ -28,13 +32,17 @@ internal data class AppHistorySnapshotHeader(
 )
 
 internal data class AppHistoryCaptureKey(
-    val deviceId: String,
+    val deviceId: DeviceId,
     val firstInstallTime: Instant,
     val lastUpdateTime: Instant,
     val versionCode: Long,
 )
 
-internal data class AppHistoryDevice(val manufacturer: String, val model: String)
+internal data class AppHistoryDeviceInfo(
+    val manufacturer: String,
+    val model: String,
+    val name: String?,
+)
 
 internal data class AppHistoryRecord(
     val packageName: PackageName,

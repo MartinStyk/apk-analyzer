@@ -160,9 +160,13 @@ fun EntryProviderScope<NavKey>.appDetailEntries(navigator: Navigator) {
         AppHistoryTimelineScreen(
             packageName = key.packageName,
             appName = key.appName,
+            recordedOn = key.recordedOn,
             onBack = { navigator.goBack() },
-            onNavigateToChange = { snapshotId, appName -> navigator.navigate(AppHistoryChangeNavKey(key.packageName, snapshotId, appName)) },
+            onNavigateToChange = { snapshotId, appName ->
+                navigator.navigate(AppHistoryChangeNavKey(key.packageName, snapshotId, appName, key.recordedOn))
+            },
             onNavigateToFullDetail = { input -> navigator.navigate(AppDetailNavKey(input)) },
+            onNavigateToOtherDevice = { recordedOn -> navigator.navigate(AppHistoryTimelineNavKey(key.packageName, key.appName, recordedOn)) },
         )
     }
 
@@ -173,6 +177,7 @@ fun EntryProviderScope<NavKey>.appDetailEntries(navigator: Navigator) {
             packageName = key.packageName,
             snapshotId = key.snapshotId,
             appName = key.appName,
+            recordedOn = key.recordedOn,
             onBack = { navigator.goBack() },
             onNavigateToFullDetail = { input -> navigator.navigate(AppDetailNavKey(input)) },
         )

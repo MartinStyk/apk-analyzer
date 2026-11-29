@@ -32,8 +32,6 @@ internal fun AppHistoryEntry.Change.Kind.icon(versionTag: HistoryVersionTag?): I
     }
 
     AppHistoryEntry.Change.Kind.Reinstalled -> ApkAnalyzerIcons.Export
-
-    AppHistoryEntry.Change.Kind.NewDevice -> ApkAnalyzerIcons.Screen
 }
 
 internal fun AppHistoryVersion.text(change: ValueChange<AppHistoryVersion>?, resources: Resources): String = change?.label(resources) ?: label(resources)

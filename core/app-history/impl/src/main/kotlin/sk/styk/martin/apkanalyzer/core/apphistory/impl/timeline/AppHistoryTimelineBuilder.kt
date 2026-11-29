@@ -53,13 +53,8 @@ internal class AppHistoryTimelineBuilder @Inject constructor(private val differ:
     }
 
     private fun changes(records: List<StoredAppHistoryRecord>): List<AppHistoryEntry.Change> = records.zipWithNext { previous, current ->
-        val kind = when {
-            current isOnNewDeviceAfter previous -> AppHistoryEntry.Change.Kind.NewDevice
-            current isReinstallOf previous -> AppHistoryEntry.Change.Kind.Reinstalled
-            else -> AppHistoryEntry.Change.Kind.Updated
-        }
         AppHistoryEntry.Change(
-            kind = kind,
+            kind = if (current isReinstallOf previous) AppHistoryEntry.Change.Kind.Reinstalled else AppHistoryEntry.Change.Kind.Updated,
             snapshot = current.toSummary(),
             previous = previous.toSummary(),
             diff = differ(before = previous.record, after = current.record),
@@ -72,9 +67,6 @@ private val AppHistoryEntry.Change.isUpdateWithoutVisibleChange: Boolean
 
 private val AppHistoryDiff.isVisible: Boolean
     get() = changedCategories.isNotEmpty() || uncomparableCategories.isNotEmpty()
-
-private infix fun StoredAppHistoryRecord.isOnNewDeviceAfter(previous: StoredAppHistoryRecord): Boolean =
-    record.captureKey.deviceId != previous.record.captureKey.deviceId
 
 private infix fun StoredAppHistoryRecord.isReinstallOf(previous: StoredAppHistoryRecord): Boolean =
     record.captureKey.firstInstallTime != previous.record.captureKey.firstInstallTime

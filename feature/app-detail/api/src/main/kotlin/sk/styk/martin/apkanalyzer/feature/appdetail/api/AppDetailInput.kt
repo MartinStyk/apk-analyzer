@@ -21,6 +21,7 @@ sealed interface AppDetailInput {
         val snapshotId: Long,
         @Serializable(with = EpochMillisInstantSerializer::class)
         val capturedAt: Instant,
+        val recordedOn: RecordedOn = RecordedOn.ThisDevice,
     ) : AppDetailInput
 }
 

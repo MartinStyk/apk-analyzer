@@ -1,13 +1,7 @@
 package sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.entity
 
 import androidx.room.Entity
+import androidx.room.PrimaryKey
 
-@Entity(
-    tableName = "app_history_blob",
-    primaryKeys = ["packageName", "hash"],
-)
-internal class AppHistoryBlobEntity(
-    val packageName: String,
-    val hash: Long,
-    val content: ByteArray,
-)
+@Entity(tableName = "app_history_blob")
+internal class AppHistoryBlobEntity(@PrimaryKey val hash: Long, val content: ByteArray)

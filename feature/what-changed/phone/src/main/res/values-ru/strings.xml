@@ -13,6 +13,7 @@
     <string name="what_changed_section_attention">Требует внимания</string>
     <string name="what_changed_section_changed_apps">Изменённые приложения</string>
     <string name="what_changed_section_uninstalled">Больше не установлены</string>
+    <string name="what_changed_section_other_devices">Другие устройства</string>
     <string name="what_changed_new_app">Новое приложение</string>
     <string name="what_changed_no_net_change">В итоге без изменений</string>
     <string name="what_changed_reverted">Отменено %1$s</string>

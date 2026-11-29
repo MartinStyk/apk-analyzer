@@ -28,7 +28,9 @@ only exception, for shell-level `Scaffold` and theme plumbing.
   theme host (including external APKs) and TV Activity provide the persisted value; previews default
   to colon-separated. Components never observe persistence or create their own ViewModels.
 * `icons/` - `ApkAnalyzerIcons`; `icons/app/` registers the Coil `ImageLoader` that renders an
-  `AppReference` as its package icon. `rememberAppAccentColor` samples that icon with AndroidX
+  `AppReference` as its package icon. When no Material icon says what an action does, draw a
+  custom vector beside it (`PhoneHistoryIcon`) on the 24 dp grid with round-capped strokes, and
+  expose it through `ApkAnalyzerIcons` like any other icon. `rememberAppAccentColor` samples that icon with AndroidX
   Palette for screens tinted by the app. `permissionIcon` and `requirementIcon` map Android
   permission and feature names to icons for both apps; they key on names, so they need no domain
   types.
@@ -56,8 +58,9 @@ exception is `InactiveSearchBar`, which lives in `SearchBarInactive.kt`.
   `InfoCardTone` picks the meaning: `Info` introduces a screen or says what it shows, `Attention`
   flags something worth a look, `Warning` flags a problem, and `Pro` identifies a paid-tier prompt
   with the shared gold colors.
-  Use it rather than a feature-local tinted card or banner; pass a clickable modifier when the card
-  leads somewhere.
+  Use it rather than a feature-local tinted card or banner; pass `onClick` when the card leads
+  somewhere, which makes the whole card the touch target and adds a chevron unless a
+  `trailingAction` is given.
 * `SwipeDismiss` wraps content that can be dismissed by swiping in either direction. The caller
   removes it on `onDismiss` and provides a visible dismiss action as an alternative to swiping.
 * `AppRow` (and `AppRowSkeleton`) is the shared installed-app row: icon, name, package, and a
@@ -65,6 +68,10 @@ exception is `InactiveSearchBar`, which lives in `SearchBarInactive.kt`.
   in `lazylist/`. Build app lists on it instead of a feature-local row.
 * `ConfirmDialog` wraps the phone Material alert dialog with a title, message, and explicit confirm
   and dismiss actions. Outside taps and system Back dismiss without confirming.
+* `IconPickerButton` is a toolbar icon that leads to one of several destinations. Long-pressing it
+  shows its content description as a tooltip, since a bare icon rarely explains itself. With exactly
+  one option it acts on it directly; with more it opens a `BottomSheet` listing them, each with an
+  optional supporting line.
 * `HashBox` and `LabeledHashBox` accept raw fingerprints and read `LocalFingerprintFormat`.
   Their `onCopy` callbacks receive the formatted value without display-only wrapping characters.
 * `ChangeToken` (a marker dot plus a one-line label) and `ChangeMarkerDot` render one change by its
