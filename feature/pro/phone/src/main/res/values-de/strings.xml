@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pro_continue_free">Kostenlos weiter</string>
     <string name="pro_restore">Kauf wiederherstellen</string>
     <string name="pro_unavailable">Für Käufe wird Google Play auf diesem Gerät benötigt.</string>
     <string name="pro_failed">Google Play ist nicht erreichbar. Versuch es noch einmal.</string>

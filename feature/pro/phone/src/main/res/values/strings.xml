@@ -67,6 +67,7 @@
     <string name="pro_feature_history_empty">Records every update</string>
     <string name="pro_feature_export_title">Inventory export</string>
     <string name="pro_feature_export_detail">Every detail</string>
+    <string name="pro_continue_free">Continue for free</string>
     <string name="pro_restore">Restore purchase</string>
     <string name="pro_unavailable">Purchases need Google Play on this device.</string>
     <string name="pro_failed">Couldn\'t reach Google Play. Try again.</string>

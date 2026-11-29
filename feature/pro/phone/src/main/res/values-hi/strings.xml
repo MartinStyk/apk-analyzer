@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pro_continue_free">मुफ़्त में जारी रखें</string>
     <string name="pro_restore">खरीदारी बहाल करें</string>
     <string name="pro_unavailable">खरीदारी के लिए इस डिवाइस पर Google Play ज़रूरी है।</string>
     <string name="pro_failed">Google Play से कनेक्ट नहीं हो सका। फिर से प्रयास करें।</string>

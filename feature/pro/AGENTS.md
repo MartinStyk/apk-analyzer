@@ -8,8 +8,9 @@ out of Pro v1).
 
 The API module exposes `ProNavKey(reason)`. `PaywallReason` says what opened the sheet:
 `Export` (with the app count, sample app names and the free and Pro detail counts its picture and
-copy quote), `WhatChanged(placement)` (row, card, bar or log, for analytics), or `Settings` (the Settings Pro
-row, gated by the debug-only `FeatureFlag.Pro`). The design is
+copy quote), `WhatChanged(placement)` (row, card, bar or log, for analytics), `Settings` (the Settings Pro
+row, gated by the debug-only `FeatureFlag.Pro`), or `SupportPrompt` (the after-update support
+prompt). The design is
 [`docs/app/product/features/pro.md`](../../docs/app/product/features/pro.md).
 The phone implementation uses the package `sk.styk.martin.apkanalyzer.feature.pro.phone`.
 
@@ -19,6 +20,11 @@ The phone implementation uses the package `sk.styk.martin.apkanalyzer.feature.pr
   What Changed's counts from the `WhatChangedProSummary` in its `PaywallReason` (What Changed owns
   the free/locked rule); Export and Settings quote only the total recorded change count, which the
   ViewModel counts from `deviceTimeline()`.
+* `support/` - the after-update support prompt, off unless `FeatureFlag.Pro` is on (debug only for
+  now). `SupportPromptCheck` is a `PromptCheck` from `core:common`'s `prompt/`; it stays idle until
+  the session has an accomplishment, then asks `SupportPromptPolicy` with the install details, Pro
+  ownership, the Play price, the times shown and the session's paywall flag. The app shell opens it
+  as `PaywallReason.SupportPrompt`.
 * `analytics/` - the paywall funnel: opened, purchase started and finished, restore finished, each
   with the paywall source.
 * `navigation/` - the entry provider. The entry carries `BottomSheetSceneStrategy.bottomSheet()`, so
@@ -26,9 +32,10 @@ The phone implementation uses the package `sk.styk.martin.apkanalyzer.feature.pr
 
 ## Rules
 
-* **Open the sheet only from an explicit tap on something locked or on the Settings Pro row.** Never
-  on launch, on a timer or after a number of uses. The after-update support prompt in the design is
-  deferred.
+* **Open the sheet from an explicit tap on something locked or on the Settings Pro row.** The one
+  exception is the after-update support prompt, which `SupportPromptPolicy` allows at most twice ever,
+  only after an accomplishment in the current run and never on cold start. Never on a timer or after a
+  number of uses.
 * **The sheet returns nothing to its origin, with one exception.** Origins read
   `EntitlementsRepository.entitlements()` and unlock when it holds `Entitlement.Pro`. The exception is
   `ProSheetResult.ExportBasicsOnly`, set in `LocalResultStore` before the sheet

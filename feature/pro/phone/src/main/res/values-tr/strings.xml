@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pro_continue_free">Ücretsiz devam et</string>
     <string name="pro_restore">Satın alımı geri yükle</string>
     <string name="pro_unavailable">Satın alma için bu cihazda Google Play gerekir.</string>
     <string name="pro_failed">Google Play\'e ulaşılamadı. Tekrar deneyin.</string>

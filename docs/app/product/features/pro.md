@@ -1,7 +1,7 @@
 # Apk Analyzer Pro — paywall, Pro marks and support prompt
 
 **Roadmap:** [EN-04 … EN-08](../roadmap.md#en--entitlement--billing), [HI-19](../roadmap.md#hi--snapshot--history-pillar-1--what-changed) · R1
-**Status:** Implemented, except the after-update prompt (A3), which is deferred
+**Status:** Implemented
 **Scope:** the Pro sheet opened from What Changed, Export and Settings; the gold Pro mark and colour;
 locked rows and the unlock card in What Changed; the Pro cues in the export flow; the Settings Pro
 row; and a support prompt shown once after an update. Deliberately out: TV (out of Pro v1), price
@@ -48,10 +48,10 @@ the rest. The paywall uses the **All time** range. The cross-app log counts **ch
 predicate that locks the rows, so they can never disagree.
 
 **Entry points.** The sheet opens from: a locked row, the What Changed card or bar, a Pro badge or
-Save/Share in Export, and the Settings Pro row (behind the debug-only `Pro` feature flag for now).
-Nothing else opens it.
+Save/Share in Export, the Settings Pro row, and the after-update prompt (both behind the debug-only
+`Pro` feature flag for now). Nothing else opens it.
 
-**The after-update prompt (deferred) is the only screen the user did not ask for.** It shows at most twice
+**The after-update prompt is the only screen the user did not ask for.** It shows at most twice
 ever, under the conditions in [After-update prompt](#a3--after-update-prompt). This supersedes
 decision 3B in [business-model.md](../business-model.md) and the "never on launch" rule in
 [`feature/pro/AGENTS.md`](../../../../feature/pro/AGENTS.md), which step 7 rewrites.
@@ -108,9 +108,6 @@ on this phone". Under the caption, two text buttons: **Export basics only** and 
 purchase**. After a purchase the user taps Save or Share again, as today.
 
 ### A3 — After-update prompt
-
-**Deferred.** Only its content ships, opened from the Settings Pro row (A6). The rules below are
-the approved design for when the prompt is built.
 
 A bottom sheet over the main tab. "Still free." (44sp bold) is the first line. Then "Everything
 that was free stays free. Two new features are part of Pro:", two soft-gold rows (**App history** ·
@@ -199,15 +196,17 @@ Everything free keeps working.", no buy button.
 5. **Export** (`feature:app-export`). Coin on presets and rows, the rule line, the reworded notice,
    the coin on Save and Share. Verify: previews of both steps.
 6. **Settings** (`feature:settings`). The Pro row in both states.
-7. **After-update prompt.** Deferred to a later PR; see [Deferred](#deferred).
+7. **After-update prompt.** `SupportPromptCheck` and `SupportPromptPolicy` in `feature:pro`'s
+   `support/`, with persisted keys for the last shown version and times shown, and the conditions in
+   [A3](#a3--after-update-prompt). It is a `PromptCheck` from `core:common`'s `prompt/`, ranked
+   ahead of the review prompt; the app shell asks for one prompt per main-tab visit and opens
+   `ProNavKey(PaywallReason.SupportPrompt)`. The policy lives in a phone module, so it has no unit
+   tests under the repo's test rules.
 8. **Strings.** All copy above into `strings.xml` of the owning modules, then the 19 locales with
    the `translate-strings` skill.
 
 ## Deferred
 
-- **After-update support prompt (A3, EN-07):** taken out of the first Pro PR to keep the app shell
-  unchanged. When it comes back it needs a way to queue unasked prompts so it can never overlap the
-  review prompt.
 - **"Supporter since {date}"** in Settings: needs Play's `purchaseTime` in `EntitlementsRepository`.
 - **A thank-you snackbar after purchase**: needs a shared snackbar host; the sheet closing and the
   content unlocking is the confirmation for now.

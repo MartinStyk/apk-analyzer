@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pro_continue_free">무료로 계속하기</string>
     <string name="pro_restore">구매 복원</string>
     <string name="pro_unavailable">구매하려면 이 기기에 Google Play가 있어야 합니다.</string>
     <string name="pro_failed">Google Play에 연결할 수 없습니다. 다시 시도하세요.</string>

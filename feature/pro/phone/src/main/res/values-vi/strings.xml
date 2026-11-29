@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pro_continue_free">Tiếp tục miễn phí</string>
     <string name="pro_restore">Khôi phục giao dịch mua</string>
     <string name="pro_unavailable">Cần có Google Play trên thiết bị này để mua hàng.</string>
     <string name="pro_failed">Không thể kết nối với Google Play. Hãy thử lại.</string>

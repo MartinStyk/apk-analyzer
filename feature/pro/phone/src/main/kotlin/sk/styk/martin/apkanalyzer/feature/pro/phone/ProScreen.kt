@@ -123,7 +123,7 @@ private fun ProContent(
             when (val reason = state.reason) {
                 is PaywallReason.WhatChanged -> HistoryPitch(summary = reason.summary)
                 is PaywallReason.Export -> ExportPitch(reason = reason, changeCount = state.recordedChangeCount)
-                PaywallReason.Settings -> SupportPitch(changeCount = state.recordedChangeCount)
+                PaywallReason.Settings, PaywallReason.SupportPrompt -> SupportPitch(changeCount = state.recordedChangeCount)
             }
         }
         PurchaseArea(
@@ -480,7 +480,7 @@ private fun PurchaseArea(
     onAction: (ProAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isSupportPitch = state.reason == PaywallReason.Settings
+    val isSupportPitch = state.reason == PaywallReason.Settings || state.reason == PaywallReason.SupportPrompt
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -537,9 +537,14 @@ private fun SecondaryActions(state: ProState, onAction: (ProAction) -> Unit) {
                 enabled = enabled,
             )
 
+            PaywallReason.SupportPrompt -> TextButton(
+                text = stringResource(R.string.pro_continue_free),
+                onClick = { onAction(ProAction.Dismiss) },
+            )
+
             is PaywallReason.WhatChanged, PaywallReason.Settings -> Unit
         }
-        if (state.offer is ProOffer.Available) {
+        if (state.offer is ProOffer.Available && state.reason != PaywallReason.SupportPrompt) {
             TextButton(
                 text = stringResource(R.string.pro_restore),
                 onClick = { onAction(ProAction.Restore) },
@@ -611,6 +616,18 @@ private fun ProContentExportPreview() {
     ApkAnalyzerTheme {
         ProContent(
             state = ProState(reason = PreviewExport, offer = PreviewOffer, recordedChangeCount = 214),
+            onUnlock = {},
+            onAction = {},
+        )
+    }
+}
+
+@Preview(heightDp = 900)
+@Composable
+private fun ProContentSupportPromptPreview() {
+    ApkAnalyzerTheme {
+        ProContent(
+            state = ProState(reason = PaywallReason.SupportPrompt, offer = PreviewOffer, recordedChangeCount = 214),
             onUnlock = {},
             onAction = {},
         )

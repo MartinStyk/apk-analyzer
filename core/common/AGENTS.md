@@ -19,6 +19,14 @@ logic do not belong here.
   and mappings stay in their feature's domain module. Both applications set the `form_factor`
   user property (`phone` or `tv`) at startup so their events can be separated in Firebase reports.
 * `review/` - in-app review eligibility tracking and the internal Play Core adapter.
+* `prompt/` - the popups the app shows without being asked. Each one is a `PromptCheck` bound
+  `@IntoSet`: it names its `Prompt`, pushes `isDue`, and records itself in `onShown`. The
+  `PromptCoordinator` hands out the first due check in `Prompt` declaration order, which is the
+  priority, and counts a check as not due until it reports. The phone app shell asks for one prompt
+  per main-tab visit and maps each `Prompt` to how it is shown. To add a popup, bind a check; a new
+  kind of popup also adds a `Prompt` value and its branch in the shell. Each check owns its policy in
+  the module that owns the feature. `SessionAccomplishments` is the in-memory signal that the user
+  finished something worthwhile this run (a qualified app-detail session or a finished export).
 * `settings/` - generic typed DataStore persistence and preference keys.
 * Feature flags live in [`core:feature-flags`](../feature-flags/AGENTS.md), not in this foundation
   module. Each application supplies its `ApplicationVariant` through Hilt; these identity bindings
@@ -82,9 +90,7 @@ logic do not belong here.
 * Read a preference with `persistenceRepository[key]` in a suspend context; use `observe(key)` for
   reactive reads and `save(key, value)` for writes.
 * Play Core review APIs stay inside `review/`'s internal adapter, same rule as Firebase Performance.
-  `ReviewEligibilityTracker.reviewPromptRequests` is a one-shot event stream (`Flow<Unit>`), not
-  observable state — showing the review dialog is a side effect, and this codebase's rule that
-  one-shot signals go through an event channel rather than state applies here too, even though this
-  tracker sits below the ViewModel layer. It deliberately has no cooldown or lifetime cap beyond
-  "ask once" — Play's own quota governs repeat frequency, and reimplementing that policy locally is
-  unnecessary.
+  The review popup is a `PromptCheck`: it is due after two qualified app-detail sessions and records
+  `ReviewFlowRequested` when the coordinator hands it out. It deliberately has no cooldown or
+  lifetime cap beyond "ask once" — Play's own quota governs repeat frequency, and reimplementing that
+  policy locally is unnecessary.

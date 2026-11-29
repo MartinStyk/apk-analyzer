@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pro_continue_free">Lanjutkan gratis</string>
     <string name="pro_restore">Pulihkan pembelian</string>
     <string name="pro_unavailable">Pembelian memerlukan Google Play di perangkat ini.</string>
     <string name="pro_failed">Tidak dapat terhubung ke Google Play. Coba lagi.</string>
