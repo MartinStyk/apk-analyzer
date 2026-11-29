@@ -74,7 +74,8 @@ a past state means nothing to them.
 * **One phone per timeline.** The timeline, change detail, and a recorded version carry their
   `RecordedOn` and read only that phone's history (`history/HistoryTimelines.kt`). This phone's
   timeline links each other phone with history of the app ("History from Pixel 6") below its oldest
-  row; another phone's timeline is titled with that phone's name and links nothing further.
+  row and from a top-bar icon, since a long timeline buries the links; another phone's timeline is
+  titled with that phone's name and links nothing further.
 * **Judge as of the recorded date, against no device.** Dates are judged at `recordedAt ?: now`: the
   capture date for a historical input, now otherwise. That covers certificate validity, "not yet valid", unused
   time, and recency badges. Device facts (features, ABIs, SDK) need a live app, so a screen reads them

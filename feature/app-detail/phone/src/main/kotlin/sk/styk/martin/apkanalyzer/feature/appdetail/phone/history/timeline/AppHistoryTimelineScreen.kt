@@ -37,6 +37,7 @@ import sk.styk.martin.apkanalyzer.core.common.model.megabytes
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Icon
+import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.IconPickerButton
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.InfoCard
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.ListSectionHeader
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Text
@@ -110,6 +111,16 @@ private fun AppHistoryTimelineContent(
         appName = (state as? AppHistoryTimelineState.Loaded)?.appName ?: fallbackAppName,
         onBack = { onAction(AppHistoryTimelineAction.Back) },
         modifier = modifier,
+        actions = {
+            OtherDevicesButton(
+                devices = when (state) {
+                    is AppHistoryTimelineState.Loaded -> state.otherDevices
+                    is AppHistoryTimelineState.Empty -> state.otherDevices
+                    AppHistoryTimelineState.Loading, AppHistoryTimelineState.Error -> emptyList()
+                },
+                onSelectDevice = { onAction(AppHistoryTimelineAction.OpenOtherDevice(it)) },
+            )
+        },
     ) {
         when (state) {
             AppHistoryTimelineState.Loading -> SectionLoading()
@@ -245,13 +256,33 @@ private fun EmptyContent(
 }
 
 @Composable
+private fun OtherDevicesButton(
+    devices: List<AppHistoryDevice>,
+    onSelectDevice: (AppHistoryDevice) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (devices.isEmpty()) return
+    val context = LocalContext.current
+    IconPickerButton(
+        imageVector = ApkAnalyzerIcons.OtherDevices,
+        contentDescription = stringResource(HistoryR.string.app_history_other_devices),
+        sheetTitle = stringResource(HistoryR.string.app_history_other_devices),
+        options = devices,
+        label = { it.name },
+        supportingText = { historyDateRange(context, it.firstRecordedAt, it.lastRecordedAt) },
+        onSelectOption = onSelectDevice,
+        modifier = modifier,
+    )
+}
+
+@Composable
 private fun OtherDeviceHistoryCard(
     device: AppHistoryDevice,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     InfoCard(
-        icon = ApkAnalyzerIcons.Screen,
+        icon = ApkAnalyzerIcons.OtherDevices,
         title = stringResource(HistoryR.string.app_history_from_device, device.name),
         body = historyDateRange(LocalContext.current, device.firstRecordedAt, device.lastRecordedAt),
         onClick = onClick,

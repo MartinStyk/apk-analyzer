@@ -39,6 +39,7 @@ fun EntryProviderScope<NavKey>.whatChangedEntries(navigator: Navigator) {
             },
             onNavigateToFullDetail = { input -> navigator.navigate(AppDetailNavKey(input)) },
             onNavigateToPaywall = { summary -> navigator.navigate(ProNavKey(PaywallReason.WhatChanged(WhatChangedPlacement.LogRow, summary))) },
+            onNavigateToOtherDevice = { recordedOn -> navigator.navigate(WhatChangedLogNavKey(recordedOn)) },
         )
     }
 }

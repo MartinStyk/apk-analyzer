@@ -17,8 +17,8 @@ package `sk.styk.martin.apkanalyzer.feature.whatchanged.phone`. There is no TV m
 * The root package owns the tab: State/Action/Event/ViewModel/Screen, the selectable
   `WhatChangedRange`, and `WhatChangedVisitTracker`.
 * `log/` owns the full change log ("Full history"), opened from the tab's top bar, and the same log
-  for another phone ("History from Pixel 6"), opened from the tab's Other devices section. Its
-  internal key carries `RecordedOn` from `feature:app-detail:api`.
+  for another phone ("History from Pixel 6"), opened from the tab's Other devices section or the
+  full log's top bar. Its internal key carries `RecordedOn` from `feature:app-detail:api`.
 * `access/` owns the Pro gate: `WhatChangedAccessPolicy`, the `WhatChangedAccess` it produces,
   `LockableRow`, the readable-or-locked wrapper every row in both screens' state goes through, and
   `WhatChangedProSummarizer`, which counts what the paywall quotes.
@@ -53,7 +53,8 @@ package `sk.styk.martin.apkanalyzer.feature.whatchanged.phone`. There is no TV m
   an undone event with its revert date.
 * **Other phones are listed, never merged.** The tab, its summary, and the full log cover this phone
   only. Other phones with history appear in an Other devices section, also under the empty state,
-  each opening that phone's own log; its rows open change detail and recorded versions for that
+  and behind a top-bar icon on this phone's full log, because the section sits below a long list.
+  Each opens that phone's own log; its rows open change detail and recorded versions for that
   phone. That log follows the same Pro gate as this phone's.
 * Section rows can repeat an app across sections, so LazyColumn keys carry the section prefix. Locked
   rows keep the same key as their readable form; the key is never rendered. Rows and section headers

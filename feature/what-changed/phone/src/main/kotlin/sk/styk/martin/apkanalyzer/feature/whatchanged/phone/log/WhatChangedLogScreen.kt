@@ -24,15 +24,20 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryChangeCategory
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDevice
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryEntry
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistorySummaryPart
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryVersion
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.ValueChange
+import sk.styk.martin.apkanalyzer.core.common.model.DeviceId
+import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Chip
+import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.IconPickerButton
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.ListSectionHeader
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Text
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Toolbar
+import sk.styk.martin.apkanalyzer.core.designsystem.phone.format.historyDateRange
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.format.historyMonth
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.lazylist.itemsPositioned
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
@@ -59,6 +64,7 @@ internal fun WhatChangedLogScreen(
     onNavigateToChange: (packageName: String, snapshotId: Long, appName: String) -> Unit,
     onNavigateToFullDetail: (AppDetailInput.Historical) -> Unit,
     onNavigateToPaywall: (WhatChangedProSummary?) -> Unit,
+    onNavigateToOtherDevice: (RecordedOn.OtherDevice) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: WhatChangedLogViewModel = hiltViewModel { factory: WhatChangedLogViewModel.Factory -> factory.create(recordedOn) },
 ) {
@@ -72,6 +78,7 @@ internal fun WhatChangedLogScreen(
                 is WhatChangedLogEvent.NavigateToChange -> onNavigateToChange(event.packageName, event.snapshotId, event.appName)
                 is WhatChangedLogEvent.NavigateToFullDetail -> onNavigateToFullDetail(event.input)
                 is WhatChangedLogEvent.NavigateToPaywall -> onNavigateToPaywall(event.summary)
+                is WhatChangedLogEvent.NavigateToOtherDevice -> onNavigateToOtherDevice(event.recordedOn)
                 WhatChangedLogEvent.ShowCopiedFeedback -> Toast.makeText(context, R.string.what_changed_copied, Toast.LENGTH_SHORT).show()
             }
         }
@@ -98,14 +105,44 @@ private fun WhatChangedLogContent(
                 is RecordedOn.OtherDevice -> stringResource(HistoryR.string.app_history_from_device, recordedOn.deviceName)
             },
             onBack = { onAction(WhatChangedLogAction.Back) },
+            actions = {
+                OtherDevicesButton(
+                    devices = when (state) {
+                        is WhatChangedLogState.Loaded -> state.otherDevices
+                        is WhatChangedLogState.Empty -> state.otherDevices
+                        WhatChangedLogState.Loading, WhatChangedLogState.Error -> emptyList()
+                    },
+                    onSelectDevice = { onAction(WhatChangedLogAction.OpenOtherDevice(it)) },
+                )
+            },
         )
         when (state) {
             WhatChangedLogState.Loading -> HistoryLoading()
             WhatChangedLogState.Error -> HistoryError(onRetry = { onAction(WhatChangedLogAction.Retry) })
-            WhatChangedLogState.Empty -> HistoryEmpty()
+            is WhatChangedLogState.Empty -> HistoryEmpty()
             is WhatChangedLogState.Loaded -> LoadedContent(state = state, onAction = onAction)
         }
     }
+}
+
+@Composable
+private fun OtherDevicesButton(
+    devices: List<AppHistoryDevice>,
+    onSelectDevice: (AppHistoryDevice) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (devices.isEmpty()) return
+    val context = LocalContext.current
+    IconPickerButton(
+        imageVector = ApkAnalyzerIcons.OtherDevices,
+        contentDescription = stringResource(HistoryR.string.app_history_other_devices),
+        sheetTitle = stringResource(HistoryR.string.app_history_other_devices),
+        options = devices,
+        label = { it.name },
+        supportingText = { historyDateRange(context, it.firstRecordedAt, it.lastRecordedAt) },
+        onSelectOption = onSelectDevice,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -245,6 +282,14 @@ private val PreviewLoaded = WhatChangedLogState.Loaded(
         LogFilter.Category(AppHistoryChangeCategory.Components),
     ),
     selectedFilters = emptySet(),
+    otherDevices = listOf(
+        AppHistoryDevice(
+            id = DeviceId("pixel-6"),
+            name = "Pixel 6",
+            firstRecordedAt = Instant.parse("2025-03-05T10:00:00Z"),
+            lastRecordedAt = Instant.parse("2026-01-12T10:00:00Z"),
+        ),
+    ),
 )
 
 @Preview
@@ -260,7 +305,7 @@ private fun WhatChangedLogPreview() {
 private fun WhatChangedLogOtherDevicePreview() {
     ApkAnalyzerTheme {
         WhatChangedLogContent(
-            state = PreviewLoaded,
+            state = PreviewLoaded.copy(otherDevices = emptyList()),
             onAction = {},
             recordedOn = RecordedOn.OtherDevice(deviceId = "pixel-6", deviceName = "Pixel 6"),
         )

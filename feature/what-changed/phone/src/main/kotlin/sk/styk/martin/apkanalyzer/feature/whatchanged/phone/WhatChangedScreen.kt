@@ -461,7 +461,7 @@ private fun OtherDeviceCard(
     modifier: Modifier = Modifier,
 ) {
     InfoCard(
-        icon = ApkAnalyzerIcons.Screen,
+        icon = ApkAnalyzerIcons.OtherDevices,
         title = stringResource(HistoryR.string.app_history_from_device, device.name),
         body = historyDateRange(LocalContext.current, device.firstRecordedAt, device.lastRecordedAt),
         onClick = onClick,

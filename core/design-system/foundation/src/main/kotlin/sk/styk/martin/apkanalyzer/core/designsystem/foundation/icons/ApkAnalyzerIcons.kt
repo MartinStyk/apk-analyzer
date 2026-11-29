@@ -126,6 +126,7 @@ data object ApkAnalyzerIcons {
     val Phone = Icons.Rounded.Phone
     val Print = Icons.Rounded.Print
     val Screen = Icons.Rounded.Smartphone
+    val OtherDevices = PhoneHistoryIcon
     val Sensors = Icons.Rounded.Sensors
     val Speaker = Icons.AutoMirrored.Rounded.VolumeUp
     val Television = Icons.Rounded.Tv

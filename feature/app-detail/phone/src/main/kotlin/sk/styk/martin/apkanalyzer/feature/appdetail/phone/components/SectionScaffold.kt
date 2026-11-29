@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -34,6 +35,7 @@ internal fun AppDetailSectionScaffold(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     asSeenOn: AppDetailInput.Historical? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     overlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -48,6 +50,7 @@ internal fun AppDetailSectionScaffold(
                     title = title,
                     subtitle = appName.takeIf { it.isNotBlank() },
                     onBack = onBack,
+                    actions = actions,
                 )
                 content()
             }

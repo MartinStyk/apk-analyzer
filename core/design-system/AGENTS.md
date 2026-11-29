@@ -28,7 +28,9 @@ only exception, for shell-level `Scaffold` and theme plumbing.
   theme host (including external APKs) and TV Activity provide the persisted value; previews default
   to colon-separated. Components never observe persistence or create their own ViewModels.
 * `icons/` - `ApkAnalyzerIcons`; `icons/app/` registers the Coil `ImageLoader` that renders an
-  `AppReference` as its package icon. `rememberAppAccentColor` samples that icon with AndroidX
+  `AppReference` as its package icon. When no Material icon says what an action does, draw a
+  custom vector beside it (`PhoneHistoryIcon`) on the 24 dp grid with round-capped strokes, and
+  expose it through `ApkAnalyzerIcons` like any other icon. `rememberAppAccentColor` samples that icon with AndroidX
   Palette for screens tinted by the app. `permissionIcon` and `requirementIcon` map Android
   permission and feature names to icons for both apps; they key on names, so they need no domain
   types.
@@ -66,6 +68,10 @@ exception is `InactiveSearchBar`, which lives in `SearchBarInactive.kt`.
   in `lazylist/`. Build app lists on it instead of a feature-local row.
 * `ConfirmDialog` wraps the phone Material alert dialog with a title, message, and explicit confirm
   and dismiss actions. Outside taps and system Back dismiss without confirming.
+* `IconPickerButton` is a toolbar icon that leads to one of several destinations. Long-pressing it
+  shows its content description as a tooltip, since a bare icon rarely explains itself. With exactly
+  one option it acts on it directly; with more it opens a `BottomSheet` listing them, each with an
+  optional supporting line.
 * `HashBox` and `LabeledHashBox` accept raw fingerprints and read `LocalFingerprintFormat`.
   Their `onCopy` callbacks receive the formatted value without display-only wrapping characters.
 * `ChangeToken` (a marker dot plus a one-line label) and `ChangeMarkerDot` render one change by its

@@ -13,10 +13,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.AppHistoryRepository
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryChangeCategory
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDevice
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDeviceTimeline
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.allEntries
 import sk.styk.martin.apkanalyzer.core.common.clipboard.ClipboardManager
@@ -89,6 +91,10 @@ internal class WhatChangedLogViewModel @AssistedInject constructor(
                     sendEvent(WhatChangedLogEvent.ShowCopiedFeedback)
                 }
             }
+
+            is WhatChangedLogAction.OpenOtherDevice -> sendEvent(
+                WhatChangedLogEvent.NavigateToOtherDevice(RecordedOn.OtherDevice(deviceId = action.device.id.value, deviceName = action.device.name)),
+            )
         }
     }
 
@@ -96,14 +102,19 @@ internal class WhatChangedLogViewModel @AssistedInject constructor(
         loadJob?.cancel()
         state.value = WhatChangedLogState.Loading
         loadJob = viewModelScope.launch(dispatcherProvider.default()) {
+            val otherDevices = when (recordedOn) {
+                RecordedOn.ThisDevice -> appHistoryRepository.otherDevices()
+                is RecordedOn.OtherDevice -> flowOf(emptyList())
+            }
             combine(
                 viewedTimeline(),
                 accessPolicy.hasPro(),
                 selectedFilters,
-            ) { timeline, hasPro, filters ->
+                otherDevices,
+            ) { timeline, hasPro, filters, devices ->
                 when (timeline) {
                     AppHistoryDeviceTimeline.Unavailable -> WhatChangedLogState.Error
-                    is AppHistoryDeviceTimeline.Available -> timeline.toEntries(hasPro).toState(filters)
+                    is AppHistoryDeviceTimeline.Available -> timeline.toEntries(hasPro).toState(filters, devices)
                 }
             }.collect { state.value = it }
         }
@@ -131,8 +142,8 @@ internal class WhatChangedLogViewModel @AssistedInject constructor(
 
 private data class LogEntry(val item: AppChangeItem, val isReadable: Boolean)
 
-private fun List<LogEntry>.toState(selectedFilters: Set<LogFilter>): WhatChangedLogState {
-    if (isEmpty()) return WhatChangedLogState.Empty
+private fun List<LogEntry>.toState(selectedFilters: Set<LogFilter>, otherDevices: List<AppHistoryDevice>): WhatChangedLogState {
+    if (isEmpty()) return WhatChangedLogState.Empty(otherDevices)
     val available = availableFilters()
     val activeFilters = selectedFilters.intersect(available.toSet())
     val zone = ZoneId.systemDefault()
@@ -144,6 +155,7 @@ private fun List<LogEntry>.toState(selectedFilters: Set<LogFilter>): WhatChanged
             },
         filters = available,
         selectedFilters = activeFilters,
+        otherDevices = otherDevices,
     )
 }
 

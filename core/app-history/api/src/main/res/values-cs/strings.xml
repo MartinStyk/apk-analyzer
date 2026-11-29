@@ -3,6 +3,7 @@
     <string name="app_history_signing_method_changed">Způsob podepisování se změnil</string>
     <string name="app_history_reinstalled">Odstraněno a znovu nainstalováno</string>
     <string name="app_history_from_device">Historie ze zařízení %1$s</string>
+    <string name="app_history_other_devices">Historie z jiných zařízení</string>
     <string name="app_history_version">Verze %1$s</string>
     <string name="app_history_version_with_code">%1$s (%2$d)</string>
     <string name="app_history_value_change">%1$s → %2$s</string>
