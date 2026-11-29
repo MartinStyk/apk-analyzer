@@ -120,5 +120,5 @@ internal class ProViewModel @AssistedInject constructor(
 
 private val AppHistoryDeviceTimeline.recordedChangeCount: Int
     get() = (this as? AppHistoryDeviceTimeline.Available)?.apps?.sumOf { app ->
-        app.entries.count { it is AppHistoryEntry.Change && it.kind != AppHistoryEntry.Change.Kind.NewDevice }
+        app.entries.count { it is AppHistoryEntry.Change }
     } ?: 0

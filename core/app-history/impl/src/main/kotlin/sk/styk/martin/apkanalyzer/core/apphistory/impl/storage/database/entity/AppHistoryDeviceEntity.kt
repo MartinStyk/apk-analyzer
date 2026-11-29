@@ -9,4 +9,5 @@ internal data class AppHistoryDeviceEntity(
     val firstSeenAt: Long,
     val manufacturer: String,
     val model: String,
+    val name: String?,
 )

@@ -57,12 +57,11 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.Shapes
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
-import sk.styk.martin.apkanalyzer.feature.appdetail.domain.recordedAt
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.historical
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailSectionScaffold
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionLoading
-import java.time.Instant
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
 
 @Composable
@@ -92,7 +91,7 @@ internal fun SplitApksScreen(
         appName = appName,
         onAction = viewModel::onAction,
         modifier = modifier,
-        recordedAt = appDetailInput.recordedAt,
+        asSeenOn = appDetailInput.historical,
     )
 }
 
@@ -102,13 +101,13 @@ private fun SplitApksContent(
     appName: String,
     onAction: (SplitApksAction) -> Unit,
     modifier: Modifier = Modifier,
-    recordedAt: Instant? = null,
+    asSeenOn: AppDetailInput.Historical? = null,
 ) {
     AppDetailSectionScaffold(
         title = stringResource(DomainR.string.splitapks_title),
         appName = appName,
         onBack = { onAction(SplitApksAction.Back) },
-        recordedAt = recordedAt,
+        asSeenOn = asSeenOn,
         modifier = modifier,
     ) {
         when (state) {

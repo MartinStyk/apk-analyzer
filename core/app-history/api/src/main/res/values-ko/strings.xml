@@ -2,7 +2,8 @@
 <resources>
     <string name="app_history_signing_method_changed">서명 방식이 변경됨</string>
     <string name="app_history_reinstalled">삭제 후 다시 설치됨</string>
-    <string name="app_history_new_device">새 기기에서 이어짐</string>
+    <string name="app_history_from_device">%1$s의 기록</string>
+    <string name="app_history_other_devices">다른 장치의 기록</string>
     <string name="app_history_version">버전 %1$s</string>
     <string name="app_history_version_with_code">%1$s (%2$d)</string>
     <string name="app_history_value_change">%1$s → %2$s</string>

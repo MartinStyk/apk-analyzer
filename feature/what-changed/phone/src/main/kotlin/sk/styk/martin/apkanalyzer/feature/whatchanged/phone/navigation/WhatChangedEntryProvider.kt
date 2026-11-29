@@ -18,23 +18,28 @@ import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.log.WhatChangedLogSc
 fun EntryProviderScope<NavKey>.whatChangedEntries(navigator: Navigator) {
     entry<WhatChangedNavKey> {
         WhatChangedScreen(
-            onNavigateToFullHistory = { navigator.navigate(WhatChangedLogNavKey) },
+            onNavigateToFullHistory = { navigator.navigate(WhatChangedLogNavKey()) },
             onNavigateToSettings = { navigator.navigate(AppHistorySettingsNavKey) },
             onNavigateToChange = { packageName, snapshotId, appName -> navigator.navigate(AppHistoryChangeNavKey(packageName, snapshotId, appName)) },
             onNavigateToFullDetail = { input -> navigator.navigate(AppDetailNavKey(input)) },
             onNavigateToAppHistory = { packageName, appName -> navigator.navigate(AppHistoryTimelineNavKey(packageName, appName)) },
+            onNavigateToOtherDevice = { recordedOn -> navigator.navigate(WhatChangedLogNavKey(recordedOn)) },
             onNavigateToPaywall = { placement, summary -> navigator.navigate(ProNavKey(PaywallReason.WhatChanged(placement, summary))) },
         )
     }
 
     entry<WhatChangedLogNavKey>(
         metadata = slideFromEndEntryMetadata(),
-    ) {
+    ) { key ->
         WhatChangedLogScreen(
+            recordedOn = key.recordedOn,
             onBack = { navigator.goBack() },
-            onNavigateToChange = { packageName, snapshotId, appName -> navigator.navigate(AppHistoryChangeNavKey(packageName, snapshotId, appName)) },
+            onNavigateToChange = { packageName, snapshotId, appName ->
+                navigator.navigate(AppHistoryChangeNavKey(packageName, snapshotId, appName, key.recordedOn))
+            },
             onNavigateToFullDetail = { input -> navigator.navigate(AppDetailNavKey(input)) },
             onNavigateToPaywall = { summary -> navigator.navigate(ProNavKey(PaywallReason.WhatChanged(WhatChangedPlacement.LogRow, summary))) },
+            onNavigateToOtherDevice = { recordedOn -> navigator.navigate(WhatChangedLogNavKey(recordedOn)) },
         )
     }
 }

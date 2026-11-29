@@ -28,6 +28,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibraries
 import sk.styk.martin.apkanalyzer.core.apps.api.sdkversion.SdkVersionResolver
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
 import sk.styk.martin.apkanalyzer.core.common.logger.Logger
+import sk.styk.martin.apkanalyzer.core.common.model.DeviceId
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.core.common.model.bytes
 import java.io.IOException
@@ -115,7 +116,7 @@ internal class AppHistoryRecordDecoder @Inject constructor(private val sdkVersio
             packageName = info.packageName,
             capturedAt = Instant.ofEpochMilli(capturedAt),
             captureKey = AppHistoryCaptureKey(
-                deviceId = deviceId,
+                deviceId = DeviceId(deviceId),
                 firstInstallTime = Instant.ofEpochMilli(firstInstallTime),
                 lastUpdateTime = Instant.ofEpochMilli(lastUpdateTime),
                 versionCode = versionCode,

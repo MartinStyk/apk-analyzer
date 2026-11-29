@@ -287,10 +287,8 @@
     <string name="app_history_uncomparable_only">Không thể so sánh một số chi tiết</string>
     <string name="app_history_when_updated">Cập nhật ngày %1$s</string>
     <string name="app_history_when_reinstalled">Cài đặt lại ngày %1$s</string>
-    <string name="app_history_when_recorded">Ghi nhận ngày %1$s</string>
     <string name="app_history_when_with_recorded">%1$s · ghi nhận ngày %2$s</string>
     <string name="app_history_changes_heading">Thay đổi giữa các phiên bản này</string>
-    <string name="app_history_device_note">Một số khác biệt có thể đến từ thiết bị, không phải ứng dụng.</string>
     <string name="app_history_empty_diff">Không có khác biệt trong những gì Apk Analyzer so sánh</string>
     <string name="app_history_uncomparable_label">Không thể so sánh</string>
     <string name="app_history_uncomparable_explanation">Thông tin này không được ghi nhận đầy đủ ở một trong các phiên bản, nên không thể biết nó có thay đổi hay không.</string>

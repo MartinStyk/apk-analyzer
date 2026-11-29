@@ -32,13 +32,14 @@ import sk.styk.martin.apkanalyzer.core.common.model.megabytes
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
-import sk.styk.martin.apkanalyzer.feature.appdetail.domain.recordedAt
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.historical
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsGroup
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailSectionScaffold
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.InfoRow
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.InfoRowItem
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.NavigableInfoRowItem
+import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.PreviewHistoricalInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.RationaleBottomSheet
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionCard
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionError
@@ -83,7 +84,7 @@ internal fun GeneralInfoScreen(
         onNavigateToSplitApks = onNavigateToSplitApks,
         onNavigateToNativeLibraries = onNavigateToNativeLibraries,
         modifier = modifier,
-        recordedAt = appDetailInput.recordedAt,
+        asSeenOn = appDetailInput.historical,
         onNavigateToSharedUserIdApps = onNavigateToSharedUserIdApps,
     )
 }
@@ -97,14 +98,14 @@ private fun GeneralInfoContent(
     onNavigateToSplitApks: () -> Unit,
     onNavigateToNativeLibraries: () -> Unit,
     modifier: Modifier = Modifier,
-    recordedAt: Instant? = null,
+    asSeenOn: AppDetailInput.Historical? = null,
     onNavigateToSharedUserIdApps: () -> Unit = {},
 ) {
     AppDetailSectionScaffold(
         title = stringResource(DomainR.string.general_info_title),
         appName = appName,
         onBack = onBack,
-        recordedAt = recordedAt,
+        asSeenOn = asSeenOn,
         modifier = modifier,
     ) {
         when (state) {
@@ -608,7 +609,7 @@ private fun GeneralInfoNotRecordedPreview() {
             onBack = {},
             onNavigateToSplitApks = {},
             onNavigateToNativeLibraries = {},
-            recordedAt = Instant.ofEpochMilli(1_773_014_400_000),
+            asSeenOn = PreviewHistoricalInput,
         )
     }
 }

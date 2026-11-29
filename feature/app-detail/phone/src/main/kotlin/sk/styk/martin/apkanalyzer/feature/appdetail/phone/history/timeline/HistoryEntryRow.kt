@@ -236,7 +236,7 @@ private val AppHistoryRow.iconTint: Color
     @Composable
     get() = when {
         hasCertificateChange -> AppTheme.colors.warning
-        isCompact || changeKind == AppHistoryEntry.Change.Kind.NewDevice -> AppTheme.colors.onSurfaceVariant
+        isCompact -> AppTheme.colors.onSurfaceVariant
         else -> AppTheme.colors.primary
     }
 

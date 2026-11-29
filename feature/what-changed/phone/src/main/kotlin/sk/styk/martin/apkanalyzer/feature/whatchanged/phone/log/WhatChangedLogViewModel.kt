@@ -2,22 +2,30 @@ package sk.styk.martin.apkanalyzer.feature.whatchanged.phone.log
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.AppHistoryRepository
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryChangeCategory
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDevice
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDeviceTimeline
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.allEntries
 import sk.styk.martin.apkanalyzer.core.common.clipboard.ClipboardManager
 import sk.styk.martin.apkanalyzer.core.common.clipboard.CopyResult
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
+import sk.styk.martin.apkanalyzer.core.common.model.DeviceId
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.RecordedOn
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.WhatChangedAccessPolicy
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.WhatChangedProSummarizer
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.toLockableRow
@@ -26,10 +34,10 @@ import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.AppChange
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.AppChangeKind
 import java.time.YearMonth
 import java.time.ZoneId
-import javax.inject.Inject
 
-@HiltViewModel
-internal class WhatChangedLogViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = WhatChangedLogViewModel.Factory::class)
+internal class WhatChangedLogViewModel @AssistedInject constructor(
+    @Assisted private val recordedOn: RecordedOn,
     private val appHistoryRepository: AppHistoryRepository,
     private val accessPolicy: WhatChangedAccessPolicy,
     private val proSummarizer: WhatChangedProSummarizer,
@@ -37,6 +45,11 @@ internal class WhatChangedLogViewModel @Inject constructor(
     private val clipboardManager: ClipboardManager,
     private val dispatcherProvider: DispatcherProvider,
 ) : ViewModel() {
+
+    @AssistedFactory
+    interface Factory {
+        fun create(recordedOn: RecordedOn): WhatChangedLogViewModel
+    }
 
     val state: StateFlow<WhatChangedLogState>
         field = MutableStateFlow<WhatChangedLogState>(WhatChangedLogState.Loading)
@@ -63,13 +76,13 @@ internal class WhatChangedLogViewModel @Inject constructor(
 
             is WhatChangedLogAction.OpenItem -> sendEvent(
                 when (action.item.kind) {
-                    AppChangeKind.FirstRecorded -> WhatChangedLogEvent.NavigateToFullDetail(action.item.historicalInput)
+                    AppChangeKind.FirstRecorded -> WhatChangedLogEvent.NavigateToFullDetail(action.item.historicalInput.copy(recordedOn = recordedOn))
                     is AppChangeKind.Change -> WhatChangedLogEvent.NavigateToChange(action.item.packageName, action.item.snapshotId, action.item.appName)
                 },
             )
 
             WhatChangedLogAction.OpenLocked -> viewModelScope.launch(dispatcherProvider.default()) {
-                val summary = proSummarizer.summarize(appHistoryRepository.deviceTimeline().first())
+                val summary = proSummarizer.summarize(viewedTimeline().first())
                 eventChannel.send(WhatChangedLogEvent.NavigateToPaywall(summary))
             }
 
@@ -78,6 +91,10 @@ internal class WhatChangedLogViewModel @Inject constructor(
                     sendEvent(WhatChangedLogEvent.ShowCopiedFeedback)
                 }
             }
+
+            is WhatChangedLogAction.OpenOtherDevice -> sendEvent(
+                WhatChangedLogEvent.NavigateToOtherDevice(RecordedOn.OtherDevice(deviceId = action.device.id.value, deviceName = action.device.name)),
+            )
         }
     }
 
@@ -85,17 +102,27 @@ internal class WhatChangedLogViewModel @Inject constructor(
         loadJob?.cancel()
         state.value = WhatChangedLogState.Loading
         loadJob = viewModelScope.launch(dispatcherProvider.default()) {
+            val otherDevices = when (recordedOn) {
+                RecordedOn.ThisDevice -> appHistoryRepository.otherDevices()
+                is RecordedOn.OtherDevice -> flowOf(emptyList())
+            }
             combine(
-                appHistoryRepository.deviceTimeline(),
+                viewedTimeline(),
                 accessPolicy.hasPro(),
                 selectedFilters,
-            ) { timeline, hasPro, filters ->
+                otherDevices,
+            ) { timeline, hasPro, filters, devices ->
                 when (timeline) {
                     AppHistoryDeviceTimeline.Unavailable -> WhatChangedLogState.Error
-                    is AppHistoryDeviceTimeline.Available -> timeline.toEntries(hasPro).toState(filters)
+                    is AppHistoryDeviceTimeline.Available -> timeline.toEntries(hasPro).toState(filters, devices)
                 }
             }.collect { state.value = it }
         }
+    }
+
+    private fun viewedTimeline(): Flow<AppHistoryDeviceTimeline> = when (recordedOn) {
+        RecordedOn.ThisDevice -> appHistoryRepository.deviceTimeline()
+        is RecordedOn.OtherDevice -> appHistoryRepository.deviceTimeline(DeviceId(recordedOn.deviceId))
     }
 
     private fun sendEvent(event: WhatChangedLogEvent) {
@@ -115,8 +142,8 @@ internal class WhatChangedLogViewModel @Inject constructor(
 
 private data class LogEntry(val item: AppChangeItem, val isReadable: Boolean)
 
-private fun List<LogEntry>.toState(selectedFilters: Set<LogFilter>): WhatChangedLogState {
-    if (isEmpty()) return WhatChangedLogState.Empty
+private fun List<LogEntry>.toState(selectedFilters: Set<LogFilter>, otherDevices: List<AppHistoryDevice>): WhatChangedLogState {
+    if (isEmpty()) return WhatChangedLogState.Empty(otherDevices)
     val available = availableFilters()
     val activeFilters = selectedFilters.intersect(available.toSet())
     val zone = ZoneId.systemDefault()
@@ -128,6 +155,7 @@ private fun List<LogEntry>.toState(selectedFilters: Set<LogFilter>): WhatChanged
             },
         filters = available,
         selectedFilters = activeFilters,
+        otherDevices = otherDevices,
     )
 }
 

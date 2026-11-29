@@ -43,12 +43,11 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Text
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
-import sk.styk.martin.apkanalyzer.feature.appdetail.domain.recordedAt
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.historical
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailSectionScaffold
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionLoading
-import java.time.Instant
 import sk.styk.martin.apkanalyzer.core.apps.api.R as AppsR
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
 
@@ -79,7 +78,7 @@ internal fun RequirementsScreen(
         onAction = viewModel::onAction,
         onBack = onBack,
         modifier = modifier,
-        recordedAt = appDetailInput.recordedAt,
+        asSeenOn = appDetailInput.historical,
     )
 }
 
@@ -90,13 +89,13 @@ private fun RequirementsContent(
     onAction: (RequirementsAction) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    recordedAt: Instant? = null,
+    asSeenOn: AppDetailInput.Historical? = null,
 ) {
     AppDetailSectionScaffold(
         title = stringResource(AppsR.string.requirements_title),
         appName = appName,
         onBack = onBack,
-        recordedAt = recordedAt,
+        asSeenOn = asSeenOn,
         modifier = modifier,
     ) {
         when (state) {

@@ -287,10 +287,8 @@
     <string name="app_history_uncomparable_only">一部の情報を比較できませんでした</string>
     <string name="app_history_when_updated">%1$s に更新</string>
     <string name="app_history_when_reinstalled">%1$s に再インストール</string>
-    <string name="app_history_when_recorded">%1$s に記録</string>
     <string name="app_history_when_with_recorded">%1$s · %2$s に記録</string>
     <string name="app_history_changes_heading">これらのバージョン間の変更</string>
-    <string name="app_history_device_note">一部の違いはアプリではなくデバイスによるものかもしれません。</string>
     <string name="app_history_empty_diff">Apk Analyzer が比較する項目に違いはありません</string>
     <string name="app_history_uncomparable_label">比較できませんでした</string>
     <string name="app_history_uncomparable_explanation">いずれかのバージョンでこの情報が完全には記録されていないため、変更の有無は判断できません。</string>

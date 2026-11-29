@@ -32,7 +32,7 @@ val AppHistoryDeviceTimeline.Available.recordingSince: Instant?
     get() = apps.mapNotNull { app -> app.firstSeen?.snapshot?.capturedAt }.minOrNull()
 
 val AppHistoryDeviceTimeline.Available.latestChange: AppHistoryDeviceChange?
-    get() = apps.mapNotNull { app -> app.appChanges.firstOrNull()?.let { app.deviceChange(it) } }.maxByOrNull { it.change.timestamp }
+    get() = apps.mapNotNull { app -> app.changes.firstOrNull()?.let { app.deviceChange(it) } }.maxByOrNull { it.change.timestamp }
 
 val AppHistoryDeviceTimeline.Available.allEntries: List<AppHistoryDeviceEntry>
     get() = apps.flatMap { app -> app.entries.map { AppHistoryDeviceEntry(app.packageName, app.applicationName, it) } }
@@ -61,13 +61,10 @@ private val AppHistoryAppTimeline.firstSeen: AppHistoryEntry.FirstSeen?
 private val AppHistoryAppTimeline.changes: List<AppHistoryEntry.Change>
     get() = entries.filterIsInstance<AppHistoryEntry.Change>()
 
-private val AppHistoryAppTimeline.appChanges: List<AppHistoryEntry.Change>
-    get() = changes.filter { it.kind != AppHistoryEntry.Change.Kind.NewDevice }
-
 private fun AppHistoryAppTimeline.deviceChange(change: AppHistoryEntry.Change) = AppHistoryDeviceChange(packageName, applicationName, change)
 
 private fun AppHistoryAppTimeline.changedSince(since: Instant): AppHistoryChangedApp? {
-    val changesInRange = appChanges.filter { it.timestamp >= since }
+    val changesInRange = changes.filter { it.timestamp >= since }
     val unchangedInRange = unchangedUpdates.filter { it >= since }
     val installedAt = firstSeen?.snapshot?.firstInstallTime?.takeIf { it >= since }
     val reinstall = changesInRange.firstOrNull { it.kind == AppHistoryEntry.Change.Kind.Reinstalled }

@@ -8,13 +8,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -25,7 +21,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -37,7 +32,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryEntry
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryFieldChange
-import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryInstallSource
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryItemField
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryVersion
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.SetChange
@@ -62,14 +56,12 @@ import sk.styk.martin.apkanalyzer.core.apps.api.signing.CertificatePrincipal
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.CertificateTrustLevel
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.labelRes
-import sk.styk.martin.apkanalyzer.core.common.model.AppSource
 import sk.styk.martin.apkanalyzer.core.common.model.ChangeDirection
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.core.common.model.bytes
 import sk.styk.martin.apkanalyzer.core.common.model.megabytes
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
-import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Icon
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.InfoCard
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.InfoCardTone
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.LabeledHashBox
@@ -84,6 +76,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.modifier.card
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.Shapes
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.RecordedOn
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.AppDetailInsight
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.label
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
@@ -123,11 +116,12 @@ internal fun AppHistoryChangeScreen(
     packageName: String,
     snapshotId: Long,
     appName: String,
+    recordedOn: RecordedOn,
     onBack: () -> Unit,
     onNavigateToFullDetail: (AppDetailInput.Historical) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AppHistoryChangeViewModel = hiltViewModel { factory: AppHistoryChangeViewModel.Factory ->
-        factory.create(packageName, snapshotId)
+        factory.create(packageName, snapshotId, recordedOn)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -200,7 +194,6 @@ private fun AppHistoryChangeContent(
 private val AppHistoryChangeState.Loaded.eventTitleRes: Int
     get() = when (kind) {
         AppHistoryEntry.Change.Kind.Reinstalled -> HistoryR.string.app_history_reinstalled
-        AppHistoryEntry.Change.Kind.NewDevice -> HistoryR.string.app_history_new_device
         AppHistoryEntry.Change.Kind.Updated -> versionTag?.labelRes ?: R.string.app_history_changes_heading
     }
 
@@ -211,16 +204,14 @@ private fun AppHistoryChangeState.Loaded.whenLine(): String {
     }
     val recordedDate = remember(capturedAt) { capturedAt.historyDate() }
     val isSameDay = timestamp.isSameDayAs(capturedAt)
-    return when (kind) {
-        AppHistoryEntry.Change.Kind.NewDevice -> stringResource(R.string.app_history_when_recorded, recordedDate)
-
-        AppHistoryEntry.Change.Kind.Updated, AppHistoryEntry.Change.Kind.Reinstalled -> {
-            val primary = stringResource(
-                if (kind == AppHistoryEntry.Change.Kind.Updated) R.string.app_history_when_updated else R.string.app_history_when_reinstalled,
-                date,
-            )
-            if (isSameDay) primary else stringResource(R.string.app_history_when_with_recorded, primary, recordedDate)
-        }
+    val primary = stringResource(
+        if (kind == AppHistoryEntry.Change.Kind.Updated) R.string.app_history_when_updated else R.string.app_history_when_reinstalled,
+        date,
+    )
+    val line = if (isSameDay) primary else stringResource(R.string.app_history_when_with_recorded, primary, recordedDate)
+    return when (val device = recordedOn) {
+        RecordedOn.ThisDevice -> line
+        is RecordedOn.OtherDevice -> stringResource(HistoryR.string.app_history_summary_join, line, device.deviceName)
     }
 }
 
@@ -247,9 +238,9 @@ private fun LoadedContent(
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
-        if (state.hasNoChanges || state.showsDeviceNote) {
-            item(key = "header") {
-                ChangeHeader(state = state)
+        if (state.hasNoChanges) {
+            item(key = "no-changes") {
+                NoChangesText()
             }
         }
         state.sections.forEach { section ->
@@ -282,36 +273,13 @@ private fun LoadedContent(
 }
 
 @Composable
-private fun ChangeHeader(state: AppHistoryChangeState.Loaded, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        if (state.hasNoChanges) {
-            Text(
-                text = stringResource(R.string.app_history_empty_diff),
-                style = AppTheme.typography.bodyMedium,
-                color = AppTheme.colors.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 16.dp),
-            )
-        }
-        if (state.showsDeviceNote) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 4.dp, top = 12.dp),
-            ) {
-                Icon(
-                    imageVector = ApkAnalyzerIcons.Info,
-                    contentDescription = null,
-                    tint = AppTheme.colors.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.app_history_device_note),
-                    style = AppTheme.typography.bodySmall,
-                    color = AppTheme.colors.onSurfaceVariant,
-                )
-            }
-        }
-    }
+private fun NoChangesText(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.app_history_empty_diff),
+        style = AppTheme.typography.bodyMedium,
+        color = AppTheme.colors.onSurfaceVariant,
+        modifier = modifier.padding(start = 4.dp, end = 4.dp, top = 16.dp),
+    )
 }
 
 @Suppress("LongParameterList")
@@ -933,11 +901,13 @@ private fun loadedState(
     sections: List<HistoryChangeSection> = emptyList(),
     versionChange: ValueChange<AppHistoryVersion>? = ValueChange(AppHistoryVersion(31200, "312.0"), AppHistoryVersion(31500, "315.0")),
     isSigningMethodUncomparable: Boolean = false,
+    recordedOn: RecordedOn = RecordedOn.ThisDevice,
 ) = AppHistoryChangeState.Loaded(
     appName = "Spotify",
     kind = kind,
     timestamp = sampleTimestamp,
     capturedAt = sampleCapturedAt,
+    recordedOn = recordedOn,
     version = AppHistoryVersion(31500, "315.0"),
     versionChange = versionChange,
     versionTag = null,
@@ -1113,7 +1083,7 @@ private fun AppHistoryChangeCertificatePreview() {
 private fun AppHistoryChangeEmptyDiffPreview() {
     ApkAnalyzerTheme {
         AppHistoryChangeContent(
-            state = loadedState(kind = AppHistoryEntry.Change.Kind.NewDevice, versionChange = null),
+            state = loadedState(kind = AppHistoryEntry.Change.Kind.Reinstalled, versionChange = null),
             fallbackAppName = "Spotify",
             onAction = {},
         )
@@ -1122,21 +1092,10 @@ private fun AppHistoryChangeEmptyDiffPreview() {
 
 @Preview
 @Composable
-private fun AppHistoryChangeNewDevicePreview() {
+private fun AppHistoryChangeOtherDevicePreview() {
     ApkAnalyzerTheme {
         AppHistoryChangeContent(
-            state = loadedState(
-                kind = AppHistoryEntry.Change.Kind.NewDevice,
-                versionChange = null,
-                sections = listOf(
-                    HistoryChangeSection.InstallSource(
-                        ValueChange(
-                            AppHistoryInstallSource(AppSource.GooglePlay, PackageName("com.android.vending")),
-                            AppHistoryInstallSource(AppSource.Sideloaded, PackageName("com.android.packageinstaller")),
-                        ),
-                    ),
-                ),
-            ),
+            state = loadedState(sections = normalSections, recordedOn = RecordedOn.OtherDevice(deviceId = "pixel-6", deviceName = "Pixel 6")),
             fallbackAppName = "Spotify",
             onAction = {},
         )

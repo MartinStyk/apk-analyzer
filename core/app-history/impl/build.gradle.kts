@@ -23,6 +23,7 @@ dependencies {
     implementation(projects.core.featureFlags.api)
     implementation(libs.kotlinx.serialization.json)
 
+    testFixturesImplementation(projects.core.appHistory.api)
     testFixturesImplementation(projects.core.apps.api)
     testFixturesImplementation(projects.core.common)
 

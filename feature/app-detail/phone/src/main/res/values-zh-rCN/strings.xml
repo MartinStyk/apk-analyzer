@@ -287,10 +287,8 @@
     <string name="app_history_uncomparable_only">部分信息无法比较</string>
     <string name="app_history_when_updated">更新于 %1$s</string>
     <string name="app_history_when_reinstalled">重新安装于 %1$s</string>
-    <string name="app_history_when_recorded">记录于 %1$s</string>
     <string name="app_history_when_with_recorded">%1$s · 记录于 %2$s</string>
     <string name="app_history_changes_heading">这些版本之间的变化</string>
-    <string name="app_history_device_note">部分差异可能来自设备，而非应用。</string>
     <string name="app_history_empty_diff">Apk Analyzer 比较的内容没有差异</string>
     <string name="app_history_uncomparable_label">无法比较</string>
     <string name="app_history_uncomparable_explanation">其中一个版本未完整记录此信息，因此无法判断是否有变化。</string>

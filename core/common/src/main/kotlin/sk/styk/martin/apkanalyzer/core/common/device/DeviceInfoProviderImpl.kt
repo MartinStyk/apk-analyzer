@@ -7,6 +7,7 @@ import android.os.Build
 import android.provider.Settings
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
+import sk.styk.martin.apkanalyzer.core.common.model.DeviceId
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -17,9 +18,12 @@ internal class DeviceInfoProviderImpl @Inject constructor(
 ) : DeviceInfoProvider {
 
     @delegate:SuppressLint("HardwareIds")
-    override val deviceId: String by lazy {
-        Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID).orEmpty()
+    override val deviceId: DeviceId by lazy {
+        DeviceId(Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID).orEmpty())
     }
+
+    override val deviceName: String?
+        get() = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)?.trim()?.takeIf { it.isNotEmpty() }
 
     override val manufacturer: String = Build.MANUFACTURER
 

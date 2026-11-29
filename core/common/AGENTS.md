@@ -23,14 +23,15 @@ logic do not belong here.
 * Feature flags live in [`core:feature-flags`](../feature-flags/AGENTS.md), not in this foundation
   module. Each application supplies its `ApplicationVariant` through Hilt; these identity bindings
   remain an exception to the platform-only `@Provides` rule.
-* `model/` - genuinely cross-module value types such as app references, source classification, and
-  file sizes.
+* `model/` - genuinely cross-module value types such as app references, source classification, file
+  sizes, and the phone identity `DeviceId`.
 * `resources/`, `clipboard/`, `digest/`, `device/`, `file/`, and `io/` - shared platform adapters and
   focused utilities. `file/`'s `ShareFileManager` creates an empty file in a cache subdirectory and
   returns its `content://` URI for sharing; it recreates the subdirectory on every call so only the
   latest shared file stays on disk. The URI comes from the app's `FileProvider` (authority =
-  application ID), whose `cache-path` in `app` must keep covering the cache directory. `device/`'s `DeviceInfoProvider` wraps `Settings.Secure.ANDROID_ID` and the `android.os.Build`
-    manufacturer, model, and supported ABIs behind an interface so callers never touch `@SuppressLint("HardwareIds")`,
+  application ID), whose `cache-path` in `app` must keep covering the cache directory.   `device/`'s `DeviceInfoProvider` wraps `Settings.Secure.ANDROID_ID` (as a `DeviceId`), the name
+    the owner gave the phone (`Settings.Global.DEVICE_NAME`, `null` when unset), and the `android.os.Build`
+  manufacturer, model, and supported ABIs behind an interface so callers never touch `@SuppressLint("HardwareIds")`,
   `ContentResolver`, or `Build` directly. It also exposes Android's `ActivityManager.isLowRamDevice`
   classification for callers deciding whether to do speculative work; this is not current memory
   pressure or an app-defined RAM threshold. `io/`'s
@@ -72,6 +73,8 @@ logic do not belong here.
   `PerformanceTrace.timedSection` (same, plus a paired DEBUG started/finished log) instead of calling
   `measureTimedValue` and setting the trace metric by hand at each call site.
 * `AppReference` is the shared type-safe distinction between an installed package and an APK file.
+* Pass a phone's identity as `DeviceId`, never a raw `String`. Only Room columns and feature
+  navigation keys, whose `api` modules depend on nothing, keep the raw value.
 * `AppSource.isSideloaded` intentionally groups sideloaded, local-install, and unknown sources while
   excluding recognized stores and system-preinstalled apps.
 * Add preference keys to the typed persistence contract rather than creating feature-local

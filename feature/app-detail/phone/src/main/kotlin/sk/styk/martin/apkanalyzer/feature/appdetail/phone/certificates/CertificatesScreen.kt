@@ -59,11 +59,12 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.Shapes
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
-import sk.styk.martin.apkanalyzer.feature.appdetail.domain.recordedAt
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.historical
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsGroup
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailSectionScaffold
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.InfoRow
+import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.PreviewHistoricalInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.RationaleBottomSheet
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.RelatedAppsRow
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionCard
@@ -105,7 +106,7 @@ internal fun CertificatesScreen(
         onAction = viewModel::onAction,
         onBack = onBack,
         modifier = modifier,
-        recordedAt = appDetailInput.recordedAt,
+        asSeenOn = appDetailInput.historical,
         onNavigateToCertificateApps = onNavigateToCertificateApps,
     )
 }
@@ -117,14 +118,14 @@ private fun CertificatesContent(
     onAction: (CertificatesAction) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    recordedAt: Instant? = null,
+    asSeenOn: AppDetailInput.Historical? = null,
     onNavigateToCertificateApps: (certificateSha256: String) -> Unit = {},
 ) {
     AppDetailSectionScaffold(
         title = stringResource(AppsR.string.certificates_title),
         appName = appName,
         onBack = onBack,
-        recordedAt = recordedAt,
+        asSeenOn = asSeenOn,
         modifier = modifier,
     ) {
         when (state) {
@@ -831,7 +832,7 @@ private fun CertificatesHistoricalPreview() {
             appName = "Spotify",
             onAction = {},
             onBack = {},
-            recordedAt = Instant.ofEpochMilli(1_773_014_400_000),
+            asSeenOn = PreviewHistoricalInput,
         )
     }
 }

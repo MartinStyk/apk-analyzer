@@ -68,13 +68,17 @@ two separately fetched sections as `CapturedSection<T>` (`Captured(value)` / `Un
 holds exactly what the *live* app can be compared on: `deviceId` belongs in it, because install
 timestamps can be identical across devices and a restored row from another device must not match the
 live app; `capturedAt` deliberately does not, because the live app has no capture time and including
-it would make every app look changed on every sweep.
+it would make every app look changed on every sweep. Every read except `read(id)` and
+`observeOtherDevices`, and both gate lookups, take a `deviceId` and see only that phone's rows —
+see [One Phone per History](#one-phone-per-history). `observeOtherDevices` lists every other phone
+with rows.
 
 * **Write** (`save`, via `AppHistoryRecordEncoder`): maps to the `storage/database/snapshot/` DTOs, serializes canonical JSON, hashes,
-  compresses, and inserts the device row (`IGNORE`), blobs, and snapshot row in one transaction, so
+  compresses, and inserts the device row (`IGNORE`, then refreshing its `name` when the capture has
+  one), blobs, and snapshot row in one transaction, so
   the snapshot's `deviceId` foreign key always resolves. An `Unavailable` section is stored as
   a `null` hash.
-* **Read** (`observe`, via `AppHistoryRecordDecoder`): decodes every snapshot row, with its package's blobs, back into an `AppDetail` with
+* **Read** (`observe`, via `AppHistoryRecordDecoder`): decodes every snapshot row, with the blobs its hashes name, back into an `AppDetail` with
   `AnalysisMode.Historical`, recomputing what the schema doc says is derived rather than stored
   (`source` via `resolveAppInstallSource`, SDK labels via `SdkVersionResolver`, certificate trust via
   `resolveCertificateTrustLevel`, `hasMultipleSigners`). Grant state is not stored, so every
@@ -142,8 +146,10 @@ module's needs.
 rows, oldest first: no blob bytes and no joins. Room invalidates per table, so every capture of any
 package re-runs it, which is why it must stay cheap; `distinctUntilChanged` on the entities then
 stops anything that did not change this package. Only a real change reaches `mapLatest`, which loads
-the package's blobs once each with `AppHistoryReadDao.blobs(packageName)` and hands rows and blobs
-to the decoder; a newer change cancels a decode still in progress. The two reads need no
+the blobs those rows' hashes name, once each, with `AppHistoryReadDao.blobs(hashes)` in chunks of
+500 — SQLite on Android 9 and 10 accepts only 999 bound parameters — and hands rows and blobs
+to the decoder; a newer change cancels a decode still in progress. Blobs are shared across apps and
+phones, so never look them up by package. The two reads need no
 transaction: blobs are inserted before their snapshot in one transaction and never deleted, so
 every row the first read sees already has its blobs. An earlier version joined all eleven blobs in
 one `@DatabaseView`, which repeated a shared blob's bytes in every row and re-ran the whole join on
@@ -166,23 +172,43 @@ hashing, and decoding all go through the one `snapshotJson` in `storage/database
 which sets `explicitNulls = false`: a `null` field is left out of the JSON and decodes back as `null`.
 Hashing with any other `Json` configuration would give identical content a different hash.
 
+## One Phone per History
+
+History is kept per phone and never compared across phones; the product reasoning is in
+[`app-history.md`](../../docs/app/product/features/app-history.md#history-belongs-to-one-phone).
+`deviceId` is `DeviceInfoProvider.deviceId` (`ANDROID_ID`), which a backup does not carry, so the
+[restore merge](#restore-merge) brings another phone's rows in still marked as that phone's. Capture
+compares the live app only with this phone's latest row, so a new phone starts its own baseline
+instead of diffing against a restored one. `timeline()` and `deviceTimeline()` read only this phone's
+rows, reading `deviceId` inside the flow so the `ANDROID_ID` lookup runs on the background dispatcher
+rather than on the caller's thread. `snapshot(id)` reads any row, because an id already names one
+snapshot. A phone is a `DeviceId` everywhere above the Room columns, which keep the raw string.
+
+Rows from other phones are kept and read only as that phone's own history. `otherDevices()` and
+`otherDevices(packageName)` list them as `AppHistoryDevice` (id, display name, first and last
+capture), newest first, and report a failed read as an empty list. `timeline(packageName, device)`
+and `deviceTimeline(device)` read one of them with the same builder as this phone's, so its entries
+are diffed only with each other; they are not shared between collectors and do not retry, so a
+failure emits `Unavailable`. Keep this phone's reads as overloads without a device. A nullable
+device would be a variant in disguise, and a this-phone-or-that-phone type would restate the feature
+navigation's `RecordedOn`, which core cannot see. Callers never need this phone's id either: these
+reads resolve `ANDROID_ID` lazily inside the flow. The display name is the phone's own name
+(`app_history_device.name`); without one it is the manufacturer and model, or the model alone when
+it already starts with the manufacturer.
+
 ## Timeline and Diff
 
 `AppHistoryRepository` has two public reads. `snapshot(packageName, id)` returns one past state as
 `AppHistorySnapshotRead`: `Found`, `NotFound` (no such row, nothing a retry would change), or
 `Unavailable` (the read failed, including a row whose required sections no longer decode). Its two
 separately fetched sections are `AppHistorySection` — `Recorded` or `NotRecorded` — so a failed capture
-can never read as "no native code". `timeline(packageName)` returns newest first, one
+can never read as "no native code". `timeline(packageName)` returns this phone's snapshots newest first, one
 `AppHistoryEntry` per snapshot — `FirstSeen` for the oldest, then one `Change` per later snapshot,
-carrying the previous snapshot, an `AppHistoryDiff` against it, and a `Change.Kind`: `NewDevice`
-(adjacent snapshots with different `deviceId`, i.e. history continued after a restore onto another
-device; checked first, since a device move usually also changes `firstInstallTime`), `Reinstalled`
-(different `firstInstallTime`, the schema doc's chain break), or `Updated`. The kind is the only thing
-the three differ in besides their date, so they are one class rather than three; `Change.timestamp`
-switches on it. `NewDevice` is dated by `capturedAt`, since the new device's install timestamps say
-nothing about when history moved. Two devices restored from one backup and both still capturing would
-interleave and alternate `NewDevice` changes; grouping a timeline per device is an open product
-question, not handled here. Diffs are computed on read and never stored, per the schema doc. Snapshots
+carrying the previous snapshot, an `AppHistoryDiff` against it, and a `Change.Kind`: `Reinstalled`
+(different `firstInstallTime`, the schema doc's chain break) or `Updated`. The kind is the only thing
+the two differ in besides their date, so they are one class rather than two; `Change.timestamp`
+switches on it. No kind marks a move to another phone, because a timeline never holds two phones.
+Diffs are computed on read and never stored, per the schema doc. Snapshots
 are ordered by `capturedAt`, never by `lastUpdateTime`, which moves backwards on a system-app rollback;
 for the same reason an `Updated` change whose `lastUpdateTime` went backwards is dated by its
 `capturedAt` instead of the factory timestamp it rolled back to.
@@ -192,8 +218,8 @@ gate writes a row whenever the key moves — a same-APK reinstall or a Play re-d
 without changing content — and skipping those at write time would need somewhere to record the
 observed key, or the gate would re-capture the app on every trigger. Hiding on read costs about 1 KB
 per such row, since its blobs dedupe. The next change still diffs against the hidden row, whose
-visible content equals the one before it. `Reinstalled` and `NewDevice` are never dropped: the event
-itself is the information.
+visible content equals the one before it. `Reinstalled` is never dropped: the event itself is the
+information.
 
 It emits `AppHistoryTimeline`, not a bare list: `Available(entries)` — where an empty list honestly
 means "no history" — or `Unavailable` when the database read fails, so a screen can show an error
@@ -236,7 +262,7 @@ can be a factory date (`occurredAt` does this).
 
 ### Device-wide read
 
-`deviceTimeline()` emits one `AppHistoryAppTimeline` per recorded package, built by the same
+`deviceTimeline()` emits one `AppHistoryAppTimeline` per package recorded on this phone, built by the same
 `AppHistoryTimelineBuilder` as `timeline()`, so per-app entries and counts are identical in both. It
 watches snapshot rows only (`observeHeaders`, no blobs). A package with one snapshot becomes a
 `FirstSeen` straight from its row and is never decoded; a package with more is decoded and diffed.
@@ -274,7 +300,8 @@ declared component (see the schema doc's excluded data). `AppHistoryDeviceSummar
 would call every app new when recording starts), lists changed apps with their net change, and lists
 the newest attention-worthy change per app with the date a later update undid it, if all its reasons
 were undone. A certificate change or a size jump is never "undone". `latestChange` and `allEntries`
-ignore the range. Moves to a new device are never counted as app changes.
+ignore the range. Other phones' rows are never read, so moving to a new phone never counts as an app
+change.
 
 Install source is compared as `AppHistoryInstallSource`: the resolved `AppSource` plus the installing
 package. A move between two unrecognized stores resolves to Unknown on both sides, and must still read as
@@ -481,13 +508,14 @@ ones the live database already has, because staged snapshots reference them thro
 foreign key.
 
 **Every migration must also apply to the staging database.** The staging file is a backup from
-whatever app version wrote it, so once `AppHistoryDatabase` moves past version 1, an older backup is
-an older schema. The staging builder here has no migrations today; opening an older file would fail,
-and the read-failure path below deletes it as unusable — silently losing that restore. The first
-version bump must give the live and staging builders one shared set of migrations. The schema is
-exported to `core/app-history/schemas/` for writing them. Blobs insert IGNORE-on-conflict, safe because they're
-content-addressed by `(packageName, hash)`. Snapshots also insert IGNORE-on-conflict, relying on the
-table's `UNIQUE(packageName, capturedAt, lastUpdateTime, firstInstallTime)` index to skip ones the live database
+whatever app version wrote it, so it can hold an older schema. `withAppHistoryMigrations()` in
+`AppHistoryDatabase.kt` is the one migration setup the live, staging, and export/import builders all
+apply; add every future migration there. Version 2 added `app_history_device.name`, made one per-phone unique
+snapshot index the table's only index, and keyed blobs by hash alone, shared across apps; it drops a
+version 1 database instead of migrating it, so a version 1 live database opens empty and a version 1
+backup merges nothing. The schema is exported to `core/app-history/schemas/` for writing migrations. Blobs insert IGNORE-on-conflict, safe because they're
+content-addressed by `hash`. Snapshots also insert IGNORE-on-conflict, relying on the
+table's `UNIQUE(deviceId, packageName, capturedAt, lastUpdateTime, firstInstallTime)` index to skip ones the live database
 already has — but only after resetting each row's `id` to `0` first, never carrying a foreign
 autoincrement id into the live table (Room would insert at that literal id, potentially colliding
 with an unrelated live row that happens to share the number).
@@ -504,8 +532,8 @@ backwards when a system app's updates are uninstalled — see the schema doc's
 The merge is split into two `runCatchingCancellable`-wrapped phases, each owning its own outcome
 because a failure means something different depending on which side it happens on. Reading the
 staging file (`readStagedData()`) is the untrusted half — a corrupt file, a truncated transfer, or
-(once this module's `@Database` version ever moves past 1) a staging file from an incompatible
-schema will fail here, and there is no version of "retry" that fixes an unusable file, so any
+a staging file written by a newer app version's schema will fail here, and there is no version of
+"retry" that fixes an unusable file, so any
 non-cancelled failure deletes the staging files immediately and gives up on that restore. Writing
 the already-validated rows into the live database (`liveWriteDao.mergeRestoredData`) is the
 trusted half — the staged data is known-good by this point, so a failure here (disk full, an I/O
@@ -568,7 +596,8 @@ builds a fresh `AppHistoryDatabase` in `noBackupFilesDir`
 into it, then streams that file to the document. Building inside the write means a failed or
 cancelled copy also discards the document the picker already created, instead of leaving an empty
 file the user could later try to import. The copy
-reads all snapshot rows first, then devices, then blobs one package at a time: devices and blobs are
+reads all snapshot rows first, then devices, then one package at a time the blobs its snapshots
+reference, looked up by hash with `blobsOf`: devices and blobs are
 written before their snapshot in one transaction and never deleted, so every snapshot read has its
 references, and memory holds one package's blobs at a time. Ids are reset to `0` as in the
 [restore merge](#restore-merge).
@@ -583,8 +612,9 @@ least one inserted snapshot is the user-facing result, so importing the same fil
 Unlike the Auto Backup restore, nothing is retried later: every failure deletes the copy, and
 packages merged before a failure stay, which is harmless because the merge is idempotent. Transfer
 files live outside the databases directory so Auto Backup never carries them. A `Mutex` serializes
-export and import. The same migration rule as the restore staging file applies: once the schema
-version moves past 1, import must open older files with the shared migrations.
+export and import. Like the restore staging file, the transfer database opens with
+`withAppHistoryMigrations()`, so an older export goes through the same migrations; a version 1
+export is dropped and imports nothing.
 
 ## Module Wiring
 

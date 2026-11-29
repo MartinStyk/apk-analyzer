@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -23,9 +24,9 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Text
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.TextButton
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Toolbar
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
+import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
-import java.time.Instant
 
 @Composable
 internal fun AppDetailSectionScaffold(
@@ -33,11 +34,12 @@ internal fun AppDetailSectionScaffold(
     appName: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    recordedAt: Instant? = null,
+    asSeenOn: AppDetailInput.Historical? = null,
+    actions: @Composable RowScope.() -> Unit = {},
     overlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    AppDetailModeFrame(recordedAt = recordedAt, modifier = modifier) {
+    AppDetailModeFrame(asSeenOn = asSeenOn, modifier = modifier) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -48,6 +50,7 @@ internal fun AppDetailSectionScaffold(
                     title = title,
                     subtitle = appName.takeIf { it.isNotBlank() },
                     onBack = onBack,
+                    actions = actions,
                 )
                 content()
             }
@@ -151,7 +154,7 @@ private fun AppDetailSectionScaffoldHistoricalPreview() {
             title = "Certificates",
             appName = "Spotify",
             onBack = {},
-            recordedAt = Instant.ofEpochMilli(1_773_014_400_000),
+            asSeenOn = PreviewHistoricalInput,
         ) {
             SectionLoading()
         }

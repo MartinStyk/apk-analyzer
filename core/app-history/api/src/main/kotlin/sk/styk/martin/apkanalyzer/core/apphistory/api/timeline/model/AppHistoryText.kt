@@ -19,14 +19,13 @@ val AppHistoryEntry.Change.Kind.breakHeadlineRes: Int?
     get() = when (this) {
         AppHistoryEntry.Change.Kind.Updated -> null
         AppHistoryEntry.Change.Kind.Reinstalled -> R.string.app_history_reinstalled
-        AppHistoryEntry.Change.Kind.NewDevice -> R.string.app_history_new_device
     }
 
 @get:StringRes
 val AppHistoryEntry.Change.Kind.certificateExplanationRes: Int
     get() = when (this) {
         AppHistoryEntry.Change.Kind.Updated -> R.string.app_history_certificate_updated_explanation
-        AppHistoryEntry.Change.Kind.Reinstalled, AppHistoryEntry.Change.Kind.NewDevice -> R.string.app_history_certificate_new_copy_explanation
+        AppHistoryEntry.Change.Kind.Reinstalled -> R.string.app_history_certificate_new_copy_explanation
     }
 
 fun AppHistoryVersion.label(resources: Resources): String = resources.getString(R.string.app_history_version, displayName)

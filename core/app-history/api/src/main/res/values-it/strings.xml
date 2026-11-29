@@ -2,7 +2,8 @@
 <resources>
     <string name="app_history_signing_method_changed">Metodo di firma cambiato</string>
     <string name="app_history_reinstalled">Rimossa e reinstallata</string>
-    <string name="app_history_new_device">Continua su un nuovo dispositivo</string>
+    <string name="app_history_from_device">Cronologia di %1$s</string>
+    <string name="app_history_other_devices">Cronologia di altri dispositivi</string>
     <string name="app_history_version">Versione %1$s</string>
     <string name="app_history_version_with_code">%1$s (%2$d)</string>
     <string name="app_history_value_change">%1$s → %2$s</string>

@@ -2,7 +2,8 @@
 <resources>
     <string name="app_history_signing_method_changed">簽署方式已變更</string>
     <string name="app_history_reinstalled">移除後重新安裝</string>
-    <string name="app_history_new_device">在新裝置上接續記錄</string>
+    <string name="app_history_from_device">%1$s 上的歷史記錄</string>
+    <string name="app_history_other_devices">其他裝置上的歷史記錄</string>
     <string name="app_history_version">版本 %1$s</string>
     <string name="app_history_version_with_code">%1$s (%2$d)</string>
     <string name="app_history_value_change">%1$s → %2$s</string>

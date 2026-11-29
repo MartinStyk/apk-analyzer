@@ -13,6 +13,7 @@
     <string name="what_changed_section_attention">Richiede attenzione</string>
     <string name="what_changed_section_changed_apps">App modificate</string>
     <string name="what_changed_section_uninstalled">Non più installate</string>
+    <string name="what_changed_section_other_devices">Altri dispositivi</string>
     <string name="what_changed_new_app">Nuova app</string>
     <string name="what_changed_no_net_change">Nessuna differenza finale</string>
     <string name="what_changed_reverted">Annullato il %1$s</string>

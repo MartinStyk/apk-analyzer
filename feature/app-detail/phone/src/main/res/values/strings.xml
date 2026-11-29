@@ -335,10 +335,8 @@
     <string name="app_history_delta_down" translatable="false">−%1$s</string>
     <string name="app_history_when_updated">Updated %1$s</string>
     <string name="app_history_when_reinstalled">Installed again %1$s</string>
-    <string name="app_history_when_recorded">Recorded %1$s</string>
     <string name="app_history_when_with_recorded">%1$s · recorded %2$s</string>
     <string name="app_history_changes_heading">Changes between these versions</string>
-    <string name="app_history_device_note">Some differences can come from the device, not the app.</string>
     <string name="app_history_empty_diff">No differences in what Apk Analyzer compares</string>
     <string name="app_history_uncomparable_label">Couldn\'t compare</string>
     <string name="app_history_uncomparable_explanation">This information wasn\'t fully recorded for one of these versions, so we can\'t say whether it changed.</string>

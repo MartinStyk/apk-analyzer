@@ -13,6 +13,7 @@
     <string name="what_changed_section_attention">Dikkat gerektiriyor</string>
     <string name="what_changed_section_changed_apps">Değişen uygulamalar</string>
     <string name="what_changed_section_uninstalled">Artık yüklü değil</string>
+    <string name="what_changed_section_other_devices">Diğer cihazlar</string>
     <string name="what_changed_new_app">Yeni uygulama</string>
     <string name="what_changed_no_net_change">Sonuçta değişiklik yok</string>
     <string name="what_changed_reverted">%1$s tarihinde geri alındı</string>

@@ -1,6 +1,7 @@
 package sk.styk.martin.apkanalyzer.feature.whatchanged.phone
 
 import androidx.compose.runtime.Immutable
+import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistoryDevice
 import sk.styk.martin.apkanalyzer.core.apphistory.api.timeline.model.AppHistorySummaryPart
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.access.LockableRow
 import sk.styk.martin.apkanalyzer.feature.whatchanged.phone.components.AppChangeItem
@@ -12,7 +13,8 @@ internal sealed interface WhatChangedState {
 
     data object Error : WhatChangedState
 
-    data class Empty(val isRecordingOff: Boolean) : WhatChangedState
+    @Immutable
+    data class Empty(val isRecordingOff: Boolean, val otherDevices: List<AppHistoryDevice>) : WhatChangedState
 
     @Immutable
     data class Loaded(
@@ -27,6 +29,7 @@ internal sealed interface WhatChangedState {
         val lockedAppCount: Int,
         val proCardSection: WhatChangedSection?,
         val isRecordingOff: Boolean,
+        val otherDevices: List<AppHistoryDevice>,
     ) : WhatChangedState
 }
 

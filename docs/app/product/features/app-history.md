@@ -45,6 +45,38 @@ That key is also what makes capture cheap. `InstalledApp` already carries `lastU
 installed-app list is already loaded on every open, so deciding what needs re-analysis is a
 set-difference against the store rather than a scan.
 
+### History belongs to one phone
+
+Android's Auto Backup can bring this app's data to a new phone, so one store can hold history from
+several phones. It is all kept, but **two phones are never compared**. The same version is a different
+install on another phone: Play delivers split APKs and native libraries for that phone's screen,
+processor, and language, the installer can differ, and Android itself adds or drops requested
+permissions by version and, for an app that rotated its signing key, can report a different current
+certificate. Comparing across a phone move would present those differences as app changes, and some
+of them as alerts.
+
+- **Capture** compares the installed app only with this phone's latest snapshot. A new phone starts
+  its own baseline; restored history never stands in for it.
+- **The per-app timeline and What Changed** show only this phone. Moving to a new phone is not a
+  change, so it has no row, no count, and no alert.
+- **History from another phone** stays reachable as that phone's own history: a "History from
+  Pixel 6" link below an app's oldest row, and an Other devices section in What Changed that opens
+  each phone's change log. A phone goes by the name its owner gave it, or by its manufacturer and
+  model. Its entries are compared only with each other.
+- **Old-version detail** adds the phone to its label when it is not this one ("As seen on 12 March
+  2025 · Pixel 6") and offers a comparison with this phone's latest snapshot of the app: a summary
+  card opening the full comparison. Both sides are named, rows that can differ by phone alone — APK
+  size, native libraries, install source, requested permissions, components — are marked as such,
+  certificates count as the same developer when their signing histories share a key, and nothing
+  in it reaches What Changed or an alert. Without a snapshot on this phone there is nothing to
+  compare, so the card is absent.
+
+The phone is `ANDROID_ID`. A backup does not carry it and reinstalling Apk Analyzer keeps it, so a
+restore onto the same phone continues its history while a restore onto a new phone starts another. A
+factory reset makes the same hardware a new phone. Built so far: per-phone capture, timeline, and What
+Changed, other phones' history, and the phone name in old-version labels; the old-version comparison
+is not.
+
 ### State moves on two tiers
 
 `lastUpdateTime` describes the APK. It does not move when the *system* changes something about the
@@ -86,12 +118,13 @@ captured at all (they were nearly a quarter of history storage and R1 never diff
 decision to start diffing them would cover only history recorded after capture begins.
 
 Storage is handled by **content addressing** rather than by delta chains. Permission sets, component
-sets, certificates and library lists are hashed into per-package tables; a snapshot row is scalars
-plus foreign keys into them. An update that changes nothing but `versionCode` and size reuses every
-set and costs about a hundred bytes. Scoping the hash tables per package, rather than sharing them
-globally, means deleting one app's entire history is a direct delete, not a garbage-collection sweep
-over what other apps might still reference. That gives delta-like efficiency without a chain's
-fragility — no keyframes, no reconstruct-by-replay, no corruption blast radius.
+sets, certificates and library lists are hashed into one table shared by every app and phone; a
+snapshot row is scalars plus the hashes of its sections. An update that changes nothing but
+`versionCode` and size reuses every set and costs about a hundred bytes, and two apps with the same
+section — an empty list, a shared platform certificate — store it once. Deleting history removes the
+snapshots and then whatever no snapshot still references, in one transaction. That gives delta-like
+efficiency without a chain's fragility — no keyframes, no reconstruct-by-replay, no corruption blast
+radius.
 
 It also makes the read path naturally tiered, which is exactly what the screens need:
 
@@ -402,7 +435,9 @@ sheets. There is no Pro gate and no lock UI yet, and no "Since you installed it"
 API, and the first snapshot is the first *recording*, often long after install. Rows name values, such as
 "Camera and 1 other permission added", rather than category labels. The first row reads "First recorded"
 and is dated when it was recorded, since an install date can be a factory date. A change can be
-`Updated`, `Reinstalled`, or `NewDevice`. The break is drawn below the row that caused it: the list runs
+`Updated` or `Reinstalled`; a timeline holds one phone, so a move to a new phone is never a change
+(see [History belongs to one phone](#history-belongs-to-one-phone)). The break is drawn below the
+row that caused it: the list runs
 newest first, so the row belongs with the install it began. Certificate changes carry a kind-specific
 explanation, because on an update Android required the old key's approval. Full detail is labelled "As
 seen on <date>", using the recording date, and reads only the store; see
@@ -491,7 +526,6 @@ Specific to this design:
 | Question                                                                                     | Options |
 |----------------------------------------------------------------------------------------------|---------|
 | What is a "large" size jump?                                                                 | Absolute threshold, ratio, or both. A ratio flags every small app; an absolute value flags every large one |
-| Does a restore merge or replace?                                                             | `HI-17` says merge by install instance, but two devices on the same account produce genuinely conflicting timelines for one package |
 | Should the digest count app *updates* that changed nothing observable?                       | An update with an identical snapshot is real to the user ("it updated") but empty to the diff. Counting it keeps the digest honest; hiding it keeps it useful |
 | Does a free tab full of locked stubs go stale?                                               | The sample card and certificate alerts are the only things that refresh for a free user. If `EN-06`'s funnel shows the tab dying after the first week, the answer is a second derived free slot (oldest change? first change per app?), not a longer trial |
 | Is "Since you installed it" Pro?                                                             | Marked Pro above because it is the most useful single comparison in the feature. But it is also the clearest demonstration of what history *is*, which argues for it being the sample instead of `HI-06`'s latest change |

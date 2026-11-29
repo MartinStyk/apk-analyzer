@@ -11,7 +11,7 @@ import sk.styk.martin.apkanalyzer.core.apphistory.api.capture.AppHistoryCaptureR
 import sk.styk.martin.apkanalyzer.core.apphistory.api.capture.AppHistoryRecording
 import sk.styk.martin.apkanalyzer.core.apphistory.api.capture.AppHistoryRecordingRepository
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.AppHistoryCaptureKey
-import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.AppHistoryDevice
+import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.AppHistoryDeviceInfo
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.AppHistoryPersistenceRepository
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.AppHistoryRecord
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.CapturedSection
@@ -54,8 +54,8 @@ internal class AppHistoryCaptureRepositoryImpl @Inject constructor(
 
     private val perPackageMutexes = ConcurrentHashMap<PackageName, Mutex>()
 
-    private val device: AppHistoryDevice
-        get() = AppHistoryDevice(manufacturer = deviceInfoProvider.manufacturer, model = deviceInfoProvider.model)
+    private val device: AppHistoryDeviceInfo
+        get() = AppHistoryDeviceInfo(manufacturer = deviceInfoProvider.manufacturer, model = deviceInfoProvider.model, name = deviceInfoProvider.deviceName)
 
     private val InstalledApp.captureKey: AppHistoryCaptureKey
         get() = AppHistoryCaptureKey(
@@ -92,7 +92,7 @@ internal class AppHistoryCaptureRepositoryImpl @Inject constructor(
                 Logger.i(APP_HISTORY, "Reconciliation sweep loading started")
                 val apps = installedAppsRepository.apps().first()
                 appCount = apps.size
-                val latestByPackage = persistenceRepository.latestCaptureKeys().getOrThrow()
+                val latestByPackage = persistenceRepository.latestCaptureKeys(deviceInfoProvider.deviceId).getOrThrow()
                 var capturedCount = 0
                 var failedCount = 0
                 apps.forEach { app ->
@@ -118,7 +118,7 @@ internal class AppHistoryCaptureRepositoryImpl @Inject constructor(
     }
 
     private suspend fun captureIfGateOpen(app: InstalledApp): Boolean = perPackageMutexes.computeIfAbsent(app.packageName) { Mutex() }.withLock {
-        if (!app.hasChangedSince(persistenceRepository.latestCaptureKey(app.packageName).getOrThrow())) {
+        if (!app.hasChangedSince(persistenceRepository.latestCaptureKey(app.packageName, deviceInfoProvider.deviceId).getOrThrow())) {
             return@withLock false
         }
         val result = performanceTracker.startCancellableTrace("app_history_capture") {

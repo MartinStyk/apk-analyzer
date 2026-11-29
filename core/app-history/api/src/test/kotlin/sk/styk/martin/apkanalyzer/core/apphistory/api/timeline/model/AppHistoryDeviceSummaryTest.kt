@@ -73,16 +73,6 @@ class AppHistoryDeviceSummaryTest {
 
         summary.needsAttention.single().revertedAt shouldBe null
     }
-
-    @Test
-    fun `Given a newer move to another device When reading the latest change Then the newest app change wins`() {
-        val moved = anApp("com.moved", listOf(aChange(id = 2, previous = 1, day = 9, diff = aVersionDiff(), kind = AppHistoryEntry.Change.Kind.NewDevice)))
-        val updated = anApp("com.updated", listOf(aChange(id = 2, previous = 1, day = 5, diff = aVersionDiff())))
-
-        val latest = AppHistoryDeviceTimeline.Available(listOf(moved, updated)).latestChange
-
-        latest?.packageName?.value shouldBe "com.updated"
-    }
 }
 
 private fun day(day: Int): Instant = Instant.ofEpochSecond(day * 86_400L)
@@ -105,8 +95,12 @@ private fun aChange(
     previous: Long,
     day: Int,
     diff: AppHistoryDiff,
-    kind: AppHistoryEntry.Change.Kind = AppHistoryEntry.Change.Kind.Updated,
-) = AppHistoryEntry.Change(kind = kind, snapshot = aSummary(id, day(day)), previous = aSummary(previous, day(day - 1)), diff = diff)
+) = AppHistoryEntry.Change(
+    kind = AppHistoryEntry.Change.Kind.Updated,
+    snapshot = aSummary(id, day(day)),
+    previous = aSummary(previous, day(day - 1)),
+    diff = diff,
+)
 
 private fun anApp(
     packageName: String,

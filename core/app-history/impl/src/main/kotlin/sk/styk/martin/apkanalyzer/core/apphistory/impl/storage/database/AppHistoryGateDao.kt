@@ -19,19 +19,20 @@ internal interface AppHistoryGateDao {
         """
         SELECT packageName, deviceId, lastUpdateTime, firstInstallTime, versionCode, capturedAt
         FROM app_history_snapshot
-        WHERE packageName = :packageName
+        WHERE packageName = :packageName AND deviceId = :deviceId
         ORDER BY capturedAt DESC, id DESC
         LIMIT 1
         """,
     )
-    suspend fun latestGateState(packageName: String): AppHistoryGateState?
+    suspend fun latestGateState(packageName: String, deviceId: String): AppHistoryGateState?
 
     @Query(
         """
         SELECT packageName, deviceId, lastUpdateTime, firstInstallTime, versionCode, MAX(capturedAt) AS capturedAt
         FROM app_history_snapshot
+        WHERE deviceId = :deviceId
         GROUP BY packageName
         """,
     )
-    suspend fun latestGateStatesForAllPackages(): List<AppHistoryGateState>
+    suspend fun latestGateStatesForAllPackages(deviceId: String): List<AppHistoryGateState>
 }

@@ -2,7 +2,8 @@
 <resources>
     <string name="app_history_signing_method_changed">تغيّرت طريقة التوقيع</string>
     <string name="app_history_reinstalled">أُزيل ثم ثُبّت من جديد</string>
-    <string name="app_history_new_device">استمر على جهاز جديد</string>
+    <string name="app_history_from_device">السجل من %1$s</string>
+    <string name="app_history_other_devices">السجل من أجهزة أخرى</string>
     <string name="app_history_version">الإصدار %1$s</string>
     <string name="app_history_version_with_code">%1$s (%2$d)</string>
     <string name="app_history_value_change">\u2068%1$s\u2069 ← \u2068%2$s\u2069</string>

@@ -53,11 +53,11 @@ class AppHistoryStorageRepositoryImplTest {
 
     @Test
     fun `Given history When moved Then all rows arrive`() = runTest {
-        oldPhone.appHistoryWriteDao().insertSnapshotWithBlobs(Pixel, WhatsAppV1, listOf(aBlob("com.whatsapp", hash = 11, content = "whatsapp permissions")))
+        oldPhone.appHistoryWriteDao().insertSnapshotWithBlobs(Pixel, WhatsAppV1, listOf(aBlob(hash = 11, content = "whatsapp permissions")))
         oldPhone.appHistoryWriteDao().insertSnapshotWithBlobs(
             Pixel,
             SignalV1,
-            listOf(aBlob("org.thoughtcrime.securesms", hash = 21, content = "signal permissions")),
+            listOf(aBlob(hash = 21, content = "signal permissions")),
         )
         oldPhoneStorage.export(exportedFile).getOrThrow()
 
@@ -65,16 +65,16 @@ class AppHistoryStorageRepositoryImplTest {
 
         imported shouldBe AppHistoryImport(importedAppCount = 2)
         newPhone.appHistoryReadDao().allSnapshots().map { it.copy(id = 0) } shouldContainExactlyInAnyOrder listOf(WhatsAppV1, SignalV1)
-        newPhone.appHistoryReadDao().allBlobs().map { Triple(it.packageName, it.hash, it.content.decodeToString()) } shouldContainExactlyInAnyOrder listOf(
-            Triple("com.whatsapp", 11L, "whatsapp permissions"),
-            Triple("org.thoughtcrime.securesms", 21L, "signal permissions"),
+        newPhone.appHistoryReadDao().allBlobs().map { it.hash to it.content.decodeToString() } shouldContainExactlyInAnyOrder listOf(
+            11L to "whatsapp permissions",
+            21L to "signal permissions",
         )
         newPhone.appHistoryReadDao().allDevices() shouldBe listOf(Pixel)
     }
 
     @Test
     fun `Given known rows When reimported Then none are added`() = runTest {
-        oldPhone.appHistoryWriteDao().insertSnapshotWithBlobs(Pixel, WhatsAppV1, listOf(aBlob("com.whatsapp", hash = 11, content = "whatsapp permissions")))
+        oldPhone.appHistoryWriteDao().insertSnapshotWithBlobs(Pixel, WhatsAppV1, listOf(aBlob(hash = 11, content = "whatsapp permissions")))
         oldPhoneStorage.export(exportedFile).getOrThrow()
         newPhoneStorage.import(exportedFile).getOrThrow()
 
@@ -96,17 +96,13 @@ class AppHistoryStorageRepositoryImplTest {
     }
 }
 
-private val Pixel = AppHistoryDeviceEntity(deviceId = "pixel-8", firstSeenAt = 1_700_000_000_000, manufacturer = "Google", model = "Pixel 8")
+private val Pixel = AppHistoryDeviceEntity(deviceId = "pixel-8", firstSeenAt = 1_700_000_000_000, manufacturer = "Google", model = "Pixel 8", name = "Pixel 8")
 
 private val WhatsAppV1 = aSnapshot(packageName = "com.whatsapp", applicationName = "WhatsApp", permissionsHash = 11)
 
 private val SignalV1 = aSnapshot(packageName = "org.thoughtcrime.securesms", applicationName = "Signal", permissionsHash = 21)
 
-private fun aBlob(
-    packageName: String,
-    hash: Long,
-    content: String,
-) = AppHistoryBlobEntity(packageName = packageName, hash = hash, content = content.toByteArray())
+private fun aBlob(hash: Long, content: String) = AppHistoryBlobEntity(hash = hash, content = content.toByteArray())
 
 private fun aSnapshot(
     packageName: String,

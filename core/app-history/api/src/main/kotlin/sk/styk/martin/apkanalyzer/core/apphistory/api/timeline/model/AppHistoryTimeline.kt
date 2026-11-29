@@ -40,9 +40,8 @@ sealed interface AppHistoryEntry {
             get() = when (kind) {
                 Kind.Updated -> if (snapshot.lastUpdateTime >= previous.lastUpdateTime) snapshot.lastUpdateTime else snapshot.capturedAt
                 Kind.Reinstalled -> snapshot.firstInstallTime
-                Kind.NewDevice -> snapshot.capturedAt
             }
 
-        enum class Kind { Updated, Reinstalled, NewDevice }
+        enum class Kind { Updated, Reinstalled }
     }
 }

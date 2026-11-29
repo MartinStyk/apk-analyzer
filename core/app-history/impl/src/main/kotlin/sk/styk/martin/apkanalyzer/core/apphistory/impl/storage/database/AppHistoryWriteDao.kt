@@ -3,6 +3,7 @@ package sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
+import androidx.room.Query
 import androidx.room.Transaction
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.entity.AppHistoryBlobEntity
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.entity.AppHistoryDeviceEntity
@@ -18,9 +19,13 @@ internal interface AppHistoryWriteDao {
         blobs: List<AppHistoryBlobEntity>,
     ) {
         insertDevices(listOf(device))
+        device.name?.let { updateDeviceName(device.deviceId, it) }
         insertBlobs(blobs)
         insertSnapshot(snapshot)
     }
+
+    @Query("UPDATE app_history_device SET name = :name WHERE deviceId = :deviceId")
+    suspend fun updateDeviceName(deviceId: String, name: String)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertBlobs(blobs: List<AppHistoryBlobEntity>)

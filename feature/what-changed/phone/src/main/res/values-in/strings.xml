@@ -13,6 +13,7 @@
     <string name="what_changed_section_attention">Perlu perhatian</string>
     <string name="what_changed_section_changed_apps">Aplikasi yang berubah</string>
     <string name="what_changed_section_uninstalled">Tidak terinstal lagi</string>
+    <string name="what_changed_section_other_devices">Perangkat lain</string>
     <string name="what_changed_new_app">Aplikasi baru</string>
     <string name="what_changed_no_net_change">Pada akhirnya tidak berubah</string>
     <string name="what_changed_reverted">Dibatalkan %1$s</string>

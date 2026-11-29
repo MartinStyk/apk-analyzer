@@ -13,6 +13,7 @@
     <string name="what_changed_section_attention">Vyžaduje pozornost</string>
     <string name="what_changed_section_changed_apps">Změněné aplikace</string>
     <string name="what_changed_section_uninstalled">Už nejsou nainstalované</string>
+    <string name="what_changed_section_other_devices">Jiná zařízení</string>
     <string name="what_changed_new_app">Nová aplikace</string>
     <string name="what_changed_no_net_change">Celkově beze změny</string>
     <string name="what_changed_reverted">Vráceno zpět %1$s</string>
