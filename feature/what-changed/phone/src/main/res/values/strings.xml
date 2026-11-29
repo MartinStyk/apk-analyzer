@@ -20,6 +20,22 @@
     <string name="what_changed_no_changes_recorded">No changes recorded</string>
     <string name="what_changed_empty_title">Nothing recorded yet</string>
     <string name="what_changed_empty_body">Apk Analyzer records your apps in the background. When an app updates, what changed in it shows up here.</string>
+    <string name="what_changed_history_started_title">Your app history has started</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="one">Apk Analyzer has recorded %1$d app since %2$s. It checks for changes periodically in the background.</item>
+        <item quantity="other">Apk Analyzer has recorded %1$d apps since %2$s. It checks for changes periodically in the background.</item>
+    </plurals>
+    <string name="what_changed_example">Example</string>
+    <string name="what_changed_example_explanation">When an app updates, it shows up here like this.</string>
+    <string name="what_changed_example_app">Example app</string>
+    <string name="what_changed_attention_explanation">Updates that add a sensitive permission, change who signed the app or which store installed it, turn on debugging, or make it much larger.</string>
+    <string name="what_changed_how_it_works">How this works</string>
+    <string name="what_changed_how_it_works_title">How app history works</string>
+    <string name="what_changed_how_recorded_title">What gets recorded</string>
+    <string name="what_changed_how_recorded_body">A snapshot of each app on this phone: its version, permissions, signing certificate, the store that installed it, its size and more.</string>
+    <string name="what_changed_how_checks_title">When it checks</string>
+    <string name="what_changed_how_checks_body">Each time you open Apk Analyzer, and about once a week. A change can take a few days to show up here.</string>
+    <string name="what_changed_how_changed_apps_body">What changed in each app over the range you pick. A permission that was added and later removed again shows as No net change.</string>
     <string name="what_changed_error">Couldn\'t load the change history</string>
     <string name="what_changed_retry">Try again</string>
     <string name="what_changed_row_click_label">See what changed</string>

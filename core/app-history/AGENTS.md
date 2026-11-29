@@ -300,8 +300,9 @@ declared component (see the schema doc's excluded data). `AppHistoryDeviceSummar
 would call every app new when recording starts), lists changed apps with their net change, and lists
 the newest attention-worthy change per app with the date a later update undid it, if all its reasons
 were undone. A certificate change or a size jump is never "undone". `latestChange` and `allEntries`
-ignore the range. Other phones' rows are never read, so moving to a new phone never counts as an app
-change.
+ignore the range. `isFirstRecordedOnly` is true while recording has started but nothing has happened
+since: no change, no update, and no app installed after recording started. Other phones' rows are
+never read, so moving to a new phone never counts as an app change.
 
 Install source is compared as `AppHistoryInstallSource`: the resolved `AppSource` plus the installing
 package. A move between two unrecognized stores resolves to Unknown on both sides, and must still read as

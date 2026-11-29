@@ -20,6 +20,24 @@
     <string name="what_changed_no_changes_recorded">Nezaznamenány žádné změny</string>
     <string name="what_changed_empty_title">Zatím nic nezaznamenáno</string>
     <string name="what_changed_empty_body">Apk Analyzer zaznamenává vaše aplikace na pozadí. Když se aplikace aktualizuje, zobrazí se tady, co se v ní změnilo.</string>
+    <string name="what_changed_history_started_title">Záznam historie aplikací začal</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="one">Apk Analyzer zaznamenal %1$d aplikaci od %2$s. Změny pravidelně kontroluje na pozadí.</item>
+        <item quantity="few">Apk Analyzer zaznamenal %1$d aplikace od %2$s. Změny pravidelně kontroluje na pozadí.</item>
+        <item quantity="many">Apk Analyzer zaznamenal %1$d aplikace od %2$s. Změny pravidelně kontroluje na pozadí.</item>
+        <item quantity="other">Apk Analyzer zaznamenal %1$d aplikací od %2$s. Změny pravidelně kontroluje na pozadí.</item>
+    </plurals>
+    <string name="what_changed_example">Příklad</string>
+    <string name="what_changed_example_explanation">Když se aplikace aktualizuje, zobrazí se tady takto.</string>
+    <string name="what_changed_example_app">Ukázková aplikace</string>
+    <string name="what_changed_attention_explanation">Aktualizace, které přidají citlivé oprávnění, změní, kdo aplikaci podepsal nebo který obchod ji nainstaloval, zapnou ladění nebo ji výrazně zvětší.</string>
+    <string name="what_changed_how_it_works">Jak to funguje</string>
+    <string name="what_changed_how_it_works_title">Jak funguje historie aplikací</string>
+    <string name="what_changed_how_recorded_title">Co se zaznamenává</string>
+    <string name="what_changed_how_recorded_body">Snímek každé aplikace v tomto telefonu: její verze, oprávnění, certifikát pro podepisování, obchod, který ji nainstaloval, velikost a další údaje.</string>
+    <string name="what_changed_how_checks_title">Kdy kontroluje</string>
+    <string name="what_changed_how_checks_body">Pokaždé, když otevřete Apk Analyzer, a zhruba jednou týdně. Než se tu změna zobrazí, může to trvat několik dní.</string>
+    <string name="what_changed_how_changed_apps_body">Co se v každé aplikaci změnilo za zvolené období. Oprávnění, které bylo přidáno a později zase odebráno, se zobrazí jako Celkově beze změny.</string>
     <string name="what_changed_error">Historii změn se nepodařilo načíst</string>
     <string name="what_changed_retry">Zkusit znovu</string>
     <string name="what_changed_row_click_label">Zobrazit, co se změnilo</string>

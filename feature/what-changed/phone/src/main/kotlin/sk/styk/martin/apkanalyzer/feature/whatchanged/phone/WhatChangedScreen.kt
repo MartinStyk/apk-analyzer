@@ -31,7 +31,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -97,6 +99,7 @@ import java.time.Instant
 import sk.styk.martin.apkanalyzer.core.apphistory.api.R as HistoryR
 
 private const val PRO_CARD_KEY = "pro-card"
+private const val EXAMPLE_PACKAGE = "sk.styk.martin.apkanalyzer.example"
 private val ProBarSpace = 96.dp
 
 @Composable
@@ -138,6 +141,7 @@ private fun WhatChangedContent(
     onAction: (WhatChangedAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var showHowItWorks by rememberSaveable { mutableStateOf(false) }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -167,10 +171,16 @@ private fun WhatChangedContent(
 
             is WhatChangedState.Loaded -> {
                 if (state.isRecordingOff) RecordingOffNotice(onTurnOn = { onAction(WhatChangedAction.TurnOnRecording) })
-                RangeChips(selected = state.range, onSelectRange = { onAction(WhatChangedAction.SelectRange(it)) })
-                LoadedContent(state = state, onAction = onAction)
+                val overview = state.overview
+                if (overview is WhatChangedOverview.RangeSummary) {
+                    RangeChips(selected = overview.range, onSelectRange = { onAction(WhatChangedAction.SelectRange(it)) })
+                }
+                LoadedContent(state = state, onAction = onAction, onOpenHowItWorks = { showHowItWorks = true })
             }
         }
+    }
+    if (showHowItWorks) {
+        WhatChangedHowItWorksSheet(onDismiss = { showHowItWorks = false })
     }
 }
 
@@ -318,9 +328,54 @@ private fun RecordingOffNotice(onTurnOn: () -> Unit, modifier: Modifier = Modifi
 }
 
 @Composable
+private fun HistoryStartedCard(
+    overview: WhatChangedOverview.HistoryStarted,
+    onOpenHowItWorks: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    InfoCard(
+        icon = ApkAnalyzerIcons.History,
+        title = stringResource(R.string.what_changed_history_started_title),
+        body = pluralStringResource(
+            R.plurals.what_changed_history_started_body,
+            overview.recordedAppCount,
+            overview.recordedAppCount,
+            overview.recordingSince.historyDate(),
+        ),
+        action = { TextButton(text = stringResource(R.string.what_changed_how_it_works), onClick = onOpenHowItWorks) },
+        modifier = modifier.padding(top = 8.dp, bottom = 4.dp),
+    )
+}
+
+@Composable
+private fun ExampleChangeRow(permissionLabel: String, modifier: Modifier = Modifier) {
+    val appName = stringResource(R.string.what_changed_example_app)
+    val today = remember { Instant.now() }
+    val item = remember(appName, permissionLabel, today) {
+        AppChangeItem(
+            packageName = EXAMPLE_PACKAGE,
+            appName = appName,
+            snapshotId = 0,
+            capturedAt = today,
+            date = today,
+            kind = AppChangeKind.Change(AppHistoryEntry.Change.Kind.Updated),
+            version = AppHistoryVersion(25, "2.5"),
+            versionChange = ValueChange(AppHistoryVersion(24, "2.4"), AppHistoryVersion(25, "2.5")),
+            parts = listOf(
+                AppHistorySummaryPart.DangerousPermissionsAdded(firstLabel = permissionLabel, otherCount = 0),
+                AppHistorySummaryPart.SizeChanged(120.megabytes, 128.megabytes),
+            ),
+            needsAttention = true,
+        )
+    }
+    AppChangeRow(item = item, position = ListItemPosition.Single, onClick = null, modifier = modifier)
+}
+
+@Composable
 private fun LoadedContent(
     state: WhatChangedState.Loaded,
     onAction: (WhatChangedAction) -> Unit,
+    onOpenHowItWorks: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val locale = LocalConfiguration.current.locales[0]
@@ -347,11 +402,32 @@ private fun LoadedContent(
             modifier = Modifier.fillMaxSize(),
         ) {
             item(key = "summary") {
-                Summary(state = state)
+                when (val overview = state.overview) {
+                    is WhatChangedOverview.RangeSummary -> Summary(
+                        overview = overview,
+                        attentionCount = state.needsAttention.size,
+                        onOpenHowItWorks = onOpenHowItWorks,
+                    )
+
+                    is WhatChangedOverview.HistoryStarted -> HistoryStartedCard(overview = overview, onOpenHowItWorks = onOpenHowItWorks)
+                }
+            }
+            (state.overview as? WhatChangedOverview.HistoryStarted)?.let { overview ->
+                item(key = "example-header") {
+                    ListSectionHeader(
+                        title = stringResource(R.string.what_changed_example).uppercase(locale),
+                        explanation = stringResource(R.string.what_changed_example_explanation),
+                        modifier = Modifier.animateItem(),
+                    )
+                }
+                item(key = "example") {
+                    ExampleChangeRow(permissionLabel = overview.examplePermissionLabel, modifier = Modifier.animateItem())
+                }
             }
             changeSection(
                 key = "attention",
                 title = R.string.what_changed_section_attention,
+                explanation = R.string.what_changed_attention_explanation,
                 items = state.needsAttention,
                 proCardCount = state.lockedAppCount.takeIf { state.proCardSection == WhatChangedSection.NeedsAttention },
                 onAction = onAction,
@@ -493,13 +569,20 @@ private fun UninstalledAppRow(
 private fun LazyListScope.changeSection(
     key: String,
     @StringRes title: Int,
+    @StringRes explanation: Int,
     items: List<LockableRow<AppChangeItem>>,
     proCardCount: Int?,
     onAction: (WhatChangedAction) -> Unit,
     uppercase: (String) -> String,
 ) {
     if (items.isEmpty()) return
-    item(key = "$key-header") { ListSectionHeader(title = uppercase(stringResource(title)), modifier = Modifier.animateItem()) }
+    item(key = "$key-header") {
+        ListSectionHeader(
+            title = uppercase(stringResource(title)),
+            explanation = stringResource(explanation),
+            modifier = Modifier.animateItem(),
+        )
+    }
     lockableRows(prefix = key, rows = items, proCardCount = proCardCount, onAction = onAction) { item, position ->
         AppChangeRow(
             item = item,
@@ -517,7 +600,7 @@ private fun LazyListScope.changedAppsSection(
     uppercase: (String) -> String,
 ) {
     if (state.changedApps.isEmpty()) {
-        val lastChangeAt = state.lastChangeAt ?: return
+        val lastChangeAt = (state.overview as? WhatChangedOverview.RangeSummary)?.lastChangeAt ?: return
         item(key = "changed-header") {
             ListSectionHeader(title = uppercase(stringResource(R.string.what_changed_section_changed_apps)), modifier = Modifier.animateItem())
         }
@@ -599,32 +682,43 @@ private fun RangeChips(
 }
 
 @Composable
-private fun Summary(state: WhatChangedState.Loaded, modifier: Modifier = Modifier) {
+private fun Summary(
+    overview: WhatChangedOverview.RangeSummary,
+    attentionCount: Int,
+    onOpenHowItWorks: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val resources = LocalResources.current
-    Column(modifier = modifier.padding(top = 4.dp, bottom = 4.dp)) {
-        val counts = buildList {
-            if (state.updateCount > 0) add(resources.getQuantityString(R.plurals.what_changed_updates, state.updateCount, state.updateCount))
-            if (state.newAppCount > 0) add(resources.getQuantityString(R.plurals.what_changed_new_apps, state.newAppCount, state.newAppCount))
-            if (state.needsAttention.isNotEmpty()) {
-                add(resources.getQuantityString(R.plurals.what_changed_attention_count, state.needsAttention.size, state.needsAttention.size))
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = modifier.padding(top = 4.dp, bottom = 4.dp)) {
+        Column(modifier = Modifier.weight(1f)) {
+            val counts = buildList {
+                if (overview.updateCount > 0) add(resources.getQuantityString(R.plurals.what_changed_updates, overview.updateCount, overview.updateCount))
+                if (overview.newAppCount > 0) add(resources.getQuantityString(R.plurals.what_changed_new_apps, overview.newAppCount, overview.newAppCount))
+                if (attentionCount > 0) add(resources.getQuantityString(R.plurals.what_changed_attention_count, attentionCount, attentionCount))
             }
-        }
-        val since = state.since.historyDate()
-        Text(
-            text = stringResource(if (counts.isEmpty()) R.string.what_changed_nothing_since else R.string.what_changed_since, since),
-            style = AppTheme.typography.titleMedium,
-            color = AppTheme.colors.onBackground,
-            modifier = Modifier.padding(horizontal = 4.dp),
-        )
-        if (counts.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(2.dp))
+            val since = overview.since.historyDate()
             Text(
-                text = counts.joinToString(separator = stringResource(R.string.what_changed_separator)),
-                style = AppTheme.typography.bodyMedium,
-                color = AppTheme.colors.onSurfaceVariant,
+                text = stringResource(if (counts.isEmpty()) R.string.what_changed_nothing_since else R.string.what_changed_since, since),
+                style = AppTheme.typography.titleMedium,
+                color = AppTheme.colors.onBackground,
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
+            if (counts.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = counts.joinToString(separator = stringResource(R.string.what_changed_separator)),
+                    style = AppTheme.typography.bodyMedium,
+                    color = AppTheme.colors.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+            }
         }
+        IconButton(
+            imageVector = ApkAnalyzerIcons.InfoBorder,
+            onClick = onOpenHowItWorks,
+            style = IconButtonStyle.StandardMuted,
+            contentDescription = stringResource(R.string.what_changed_how_it_works),
+        )
     }
 }
 
@@ -643,12 +737,16 @@ private val PreviewChange = AppChangeItem(
     needsAttention = true,
 )
 
-private val PreviewLoaded = WhatChangedState.Loaded(
+private val PreviewRangeSummary = WhatChangedOverview.RangeSummary(
     range = WhatChangedRange.SinceLastVisit,
     since = PreviewNow.minusSeconds(7 * 86_400L),
     updateCount = 6,
     newAppCount = 2,
     lastChangeAt = null,
+)
+
+private val PreviewLoaded = WhatChangedState.Loaded(
+    overview = PreviewRangeSummary,
     needsAttention = listOf(
         LockableRow.Readable(PreviewChange, PreviewChange.key),
         PreviewChange.copy(packageName = "com.whatsapp", appName = "WhatsApp", snapshotId = 9, parts = emptyList(), hasCertificateChange = true)
@@ -717,9 +815,43 @@ private fun WhatChangedNothingInRangePreview() {
     ApkAnalyzerTheme(isDarkTheme = true) {
         WhatChangedContent(
             state = PreviewLoaded.copy(
-                updateCount = 0,
-                newAppCount = 0,
-                lastChangeAt = PreviewNow.minusSeconds(16 * 86_400L),
+                overview = PreviewRangeSummary.copy(updateCount = 0, newAppCount = 0, lastChangeAt = PreviewNow.minusSeconds(16 * 86_400L)),
+                needsAttention = emptyList(),
+                changedApps = emptyList(),
+                uninstalledApps = emptyList(),
+            ),
+            onAction = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun WhatChangedHistoryStartedPreview() {
+    ApkAnalyzerTheme {
+        WhatChangedContent(
+            state = PreviewPro.copy(
+                overview = WhatChangedOverview.HistoryStarted(
+                    recordedAppCount = 142,
+                    recordingSince = PreviewNow.minusSeconds(2 * 86_400L),
+                    examplePermissionLabel = "Camera",
+                ),
+                needsAttention = emptyList(),
+                changedApps = emptyList(),
+                uninstalledApps = listOf(LockableRow.Readable(UninstalledAppItem("com.torch.pro", "Torch Pro", 0), "com.torch.pro")),
+            ),
+            onAction = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun WhatChangedHistoryStartedDarkPreview() {
+    ApkAnalyzerTheme(isDarkTheme = true) {
+        WhatChangedContent(
+            state = PreviewPro.copy(
+                overview = WhatChangedOverview.HistoryStarted(recordedAppCount = 1, recordingSince = PreviewNow, examplePermissionLabel = "Camera"),
                 needsAttention = emptyList(),
                 changedApps = emptyList(),
                 uninstalledApps = emptyList(),
@@ -739,6 +871,31 @@ private fun WhatChangedEmptyPreview() {
 
 @Preview
 @Composable
+private fun WhatChangedEmptyRecordingOffPreview() {
+    ApkAnalyzerTheme {
+        WhatChangedContent(state = WhatChangedState.Empty(isRecordingOff = true, otherDevices = emptyList()), onAction = {})
+    }
+}
+
+@Preview
+@Composable
+private fun WhatChangedFirstRecordedRecordingOffPreview() {
+    ApkAnalyzerTheme {
+        WhatChangedContent(
+            state = PreviewPro.copy(
+                overview = PreviewRangeSummary.copy(range = WhatChangedRange.AllTime, updateCount = 0, newAppCount = 0),
+                needsAttention = emptyList(),
+                changedApps = emptyList(),
+                uninstalledApps = emptyList(),
+                isRecordingOff = true,
+            ),
+            onAction = {},
+        )
+    }
+}
+
+@Preview
+@Composable
 private fun WhatChangedRecordingOffPreview() {
     ApkAnalyzerTheme {
         WhatChangedContent(state = PreviewPro.copy(isRecordingOff = true), onAction = {})
@@ -750,6 +907,14 @@ private fun WhatChangedRecordingOffPreview() {
 private fun WhatChangedEmptyWithOtherDevicePreview() {
     ApkAnalyzerTheme {
         WhatChangedContent(state = WhatChangedState.Empty(isRecordingOff = false, otherDevices = listOf(PreviewPixel6)), onAction = {})
+    }
+}
+
+@Preview
+@Composable
+private fun WhatChangedErrorPreview() {
+    ApkAnalyzerTheme {
+        WhatChangedContent(state = WhatChangedState.Error, onAction = {})
     }
 }
 

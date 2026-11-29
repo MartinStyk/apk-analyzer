@@ -20,6 +20,21 @@
     <string name="what_changed_no_changes_recorded">Chưa ghi nhận thay đổi nào</string>
     <string name="what_changed_empty_title">Chưa ghi nhận gì</string>
     <string name="what_changed_empty_body">Apk Analyzer ghi nhận các ứng dụng của bạn ở chế độ nền. Khi một ứng dụng cập nhật, những gì thay đổi trong đó sẽ hiện ở đây.</string>
+    <string name="what_changed_history_started_title">Lịch sử ứng dụng đã bắt đầu</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="other">Apk Analyzer đã ghi nhận %1$d ứng dụng từ %2$s. Thay đổi được kiểm tra định kỳ ở chế độ nền.</item>
+    </plurals>
+    <string name="what_changed_example">Ví dụ</string>
+    <string name="what_changed_example_explanation">Khi một ứng dụng cập nhật, ứng dụng đó sẽ hiện ở đây như thế này.</string>
+    <string name="what_changed_example_app">Ứng dụng mẫu</string>
+    <string name="what_changed_attention_explanation">Các bản cập nhật thêm quyền nhạy cảm, thay đổi bên ký ứng dụng hoặc cửa hàng đã cài đặt ứng dụng, bật gỡ lỗi hoặc làm ứng dụng lớn hơn nhiều.</string>
+    <string name="what_changed_how_it_works">Cách hoạt động</string>
+    <string name="what_changed_how_it_works_title">Cách lịch sử ứng dụng hoạt động</string>
+    <string name="what_changed_how_recorded_title">Những gì được ghi nhận</string>
+    <string name="what_changed_how_recorded_body">Ảnh chụp nhanh của từng ứng dụng trên điện thoại này: phiên bản, quyền, chứng chỉ ký, cửa hàng đã cài đặt ứng dụng, kích thước và nhiều thông tin khác.</string>
+    <string name="what_changed_how_checks_title">Khi nào kiểm tra</string>
+    <string name="what_changed_how_checks_body">Mỗi khi bạn mở Apk Analyzer và khoảng một lần mỗi tuần. Có thể mất vài ngày để thay đổi hiện ở đây.</string>
+    <string name="what_changed_how_changed_apps_body">Những gì đã thay đổi trong từng ứng dụng trong khoảng thời gian bạn chọn. Một quyền được thêm rồi bị gỡ lại sẽ hiện là “Rốt cuộc không thay đổi”.</string>
     <string name="what_changed_error">Không thể tải lịch sử thay đổi</string>
     <string name="what_changed_retry">Thử lại</string>
     <string name="what_changed_row_click_label">Xem thay đổi</string>

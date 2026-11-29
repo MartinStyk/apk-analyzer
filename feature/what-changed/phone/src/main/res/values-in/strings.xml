@@ -20,6 +20,21 @@
     <string name="what_changed_no_changes_recorded">Tidak ada perubahan tercatat</string>
     <string name="what_changed_empty_title">Belum ada yang tercatat</string>
     <string name="what_changed_empty_body">Apk Analyzer mencatat aplikasi Anda di latar belakang. Saat aplikasi diperbarui, perubahan di dalamnya muncul di sini.</string>
+    <string name="what_changed_history_started_title">Riwayat aplikasi Anda sudah dimulai</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="other">Apk Analyzer telah mencatat %1$d aplikasi sejak %2$s. Perubahan diperiksa secara berkala di latar belakang.</item>
+    </plurals>
+    <string name="what_changed_example">Contoh</string>
+    <string name="what_changed_example_explanation">Saat aplikasi diperbarui, aplikasi itu muncul di sini seperti ini.</string>
+    <string name="what_changed_example_app">Aplikasi contoh</string>
+    <string name="what_changed_attention_explanation">Pembaruan yang menambahkan izin sensitif, mengubah pihak yang menandatangani aplikasi atau toko yang menginstalnya, mengaktifkan debugging, atau membuat ukurannya jauh lebih besar.</string>
+    <string name="what_changed_how_it_works">Cara kerjanya</string>
+    <string name="what_changed_how_it_works_title">Cara kerja riwayat aplikasi</string>
+    <string name="what_changed_how_recorded_title">Yang dicatat</string>
+    <string name="what_changed_how_recorded_body">Cuplikan setiap aplikasi di ponsel ini: versinya, izin, sertifikat penandatangan, toko yang menginstalnya, ukurannya, dan lainnya.</string>
+    <string name="what_changed_how_checks_title">Kapan pemeriksaan dilakukan</string>
+    <string name="what_changed_how_checks_body">Setiap kali Anda membuka Apk Analyzer dan sekitar seminggu sekali. Perubahan bisa butuh beberapa hari untuk muncul di sini.</string>
+    <string name="what_changed_how_changed_apps_body">Apa yang berubah pada setiap aplikasi dalam rentang yang Anda pilih. Izin yang ditambahkan lalu dihapus lagi ditampilkan sebagai “Pada akhirnya tidak berubah”.</string>
     <string name="what_changed_error">Tidak dapat memuat riwayat perubahan</string>
     <string name="what_changed_retry">Coba lagi</string>
     <string name="what_changed_row_click_label">Lihat yang berubah</string>

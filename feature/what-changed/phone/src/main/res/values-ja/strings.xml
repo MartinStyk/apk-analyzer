@@ -20,6 +20,21 @@
     <string name="what_changed_no_changes_recorded">変更の記録なし</string>
     <string name="what_changed_empty_title">まだ記録がありません</string>
     <string name="what_changed_empty_body">Apk Analyzer はアプリをバックグラウンドで記録します。アプリが更新されると、変更内容がここに表示されます。</string>
+    <string name="what_changed_history_started_title">アプリの履歴の記録が始まりました</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="other">Apk Analyzer は %2$s から %1$d 個のアプリを記録しています。バックグラウンドで定期的に変更を確認します。</item>
+    </plurals>
+    <string name="what_changed_example">例</string>
+    <string name="what_changed_example_explanation">アプリが更新されると、ここにこのように表示されます。</string>
+    <string name="what_changed_example_app">サンプルアプリ</string>
+    <string name="what_changed_attention_explanation">敏感な権限の追加、アプリの署名者やインストール元ストアの変更、デバッグの有効化、サイズの大幅な増加を伴うアップデートです。</string>
+    <string name="what_changed_how_it_works">仕組み</string>
+    <string name="what_changed_how_it_works_title">アプリの履歴の仕組み</string>
+    <string name="what_changed_how_recorded_title">記録される内容</string>
+    <string name="what_changed_how_recorded_body">このスマートフォンの各アプリのスナップショットです。バージョン、権限、署名証明書、インストール元のストア、サイズなどが含まれます。</string>
+    <string name="what_changed_how_checks_title">確認のタイミング</string>
+    <string name="what_changed_how_checks_body">Apk Analyzer を開くたびと、約 1 週間に 1 回です。変更がここに表示されるまで数日かかることがあります。</string>
+    <string name="what_changed_how_changed_apps_body">選択した期間に各アプリで変わった内容です。追加された後に再び削除された権限は「結果的に変更なし」と表示されます。</string>
     <string name="what_changed_error">変更履歴を読み込めませんでした</string>
     <string name="what_changed_retry">再試行</string>
     <string name="what_changed_row_click_label">変更内容を見る</string>

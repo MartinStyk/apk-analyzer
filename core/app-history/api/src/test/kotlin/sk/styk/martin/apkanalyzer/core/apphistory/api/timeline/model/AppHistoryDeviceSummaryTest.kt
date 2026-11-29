@@ -73,6 +73,45 @@ class AppHistoryDeviceSummaryTest {
 
         summary.needsAttention.single().revertedAt shouldBe null
     }
+
+    @Test
+    fun `Given apps installed before recording started When checking Then history is first recorded only`() {
+        val timeline = AppHistoryDeviceTimeline.Available(
+            listOf(
+                anApp("com.whatsapp", installedOn = day(1), recordedOn = day(3)),
+                anApp("com.google.android.gm", installedOn = day(2), recordedOn = day(3)),
+            ),
+        )
+
+        val isFirstRecordedOnly = timeline.isFirstRecordedOnly
+
+        isFirstRecordedOnly shouldBe true
+    }
+
+    @Test
+    fun `Given an app installed after recording started When checking Then history is not first recorded only`() {
+        val timeline = AppHistoryDeviceTimeline.Available(
+            listOf(
+                anApp("com.whatsapp", installedOn = day(1), recordedOn = day(3)),
+                anApp("org.thoughtcrime.securesms", installedOn = day(4)),
+            ),
+        )
+
+        val isFirstRecordedOnly = timeline.isFirstRecordedOnly
+
+        isFirstRecordedOnly shouldBe false
+    }
+
+    @Test
+    fun `Given an update that changed nothing visible When checking Then history is not first recorded only`() {
+        val timeline = AppHistoryDeviceTimeline.Available(
+            listOf(anApp("com.whatsapp", installedOn = day(1), recordedOn = day(3), unchangedUpdates = listOf(day(5)))),
+        )
+
+        val isFirstRecordedOnly = timeline.isFirstRecordedOnly
+
+        isFirstRecordedOnly shouldBe false
+    }
 }
 
 private fun day(day: Int): Instant = Instant.ofEpochSecond(day * 86_400L)
@@ -106,12 +145,13 @@ private fun anApp(
     packageName: String,
     changes: List<AppHistoryEntry.Change> = emptyList(),
     installedOn: Instant = day(0),
+    recordedOn: Instant = installedOn,
     unchangedUpdates: List<Instant> = emptyList(),
     diffsToLatest: Map<AppHistorySnapshotId, AppHistoryDiff> = emptyMap(),
 ) = AppHistoryAppTimeline(
     packageName = PackageName(packageName),
     applicationName = packageName,
-    entries = changes + AppHistoryEntry.FirstSeen(aSummary(id = 1, at = installedOn, installedOn = installedOn)),
+    entries = changes + AppHistoryEntry.FirstSeen(aSummary(id = 1, at = recordedOn, installedOn = installedOn)),
     unchangedUpdates = unchangedUpdates,
     diffsToLatest = diffsToLatest,
 )

@@ -20,6 +20,23 @@
     <string name="what_changed_no_changes_recorded">Nessuna modifica rilevata</string>
     <string name="what_changed_empty_title">Ancora nulla di rilevato</string>
     <string name="what_changed_empty_body">Apk Analyzer rileva le tue app in background. Quando un\'app si aggiorna, qui vedi cosa è cambiato.</string>
+    <string name="what_changed_history_started_title">La cronologia delle tue app è iniziata</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="one">Apk Analyzer ha rilevato %1$d app dal %2$s. Controlla periodicamente le modifiche in background.</item>
+        <item quantity="many">Apk Analyzer ha rilevato %1$d app dal %2$s. Controlla periodicamente le modifiche in background.</item>
+        <item quantity="other">Apk Analyzer ha rilevato %1$d app dal %2$s. Controlla periodicamente le modifiche in background.</item>
+    </plurals>
+    <string name="what_changed_example">Esempio</string>
+    <string name="what_changed_example_explanation">Quando un\'app si aggiorna, compare qui così.</string>
+    <string name="what_changed_example_app">App di esempio</string>
+    <string name="what_changed_attention_explanation">Aggiornamenti che aggiungono un\'autorizzazione sensibile, cambiano chi ha firmato l\'app o lo store che l\'ha installata, attivano il debug o la ingrandiscono molto.</string>
+    <string name="what_changed_how_it_works">Come funziona</string>
+    <string name="what_changed_how_it_works_title">Come funziona la cronologia delle app</string>
+    <string name="what_changed_how_recorded_title">Cosa viene rilevato</string>
+    <string name="what_changed_how_recorded_body">Un\'istantanea di ogni app su questo telefono: versione, autorizzazioni, certificato di firma, lo store che l\'ha installata, dimensione e altro.</string>
+    <string name="what_changed_how_checks_title">Quando controlla</string>
+    <string name="what_changed_how_checks_body">Ogni volta che apri Apk Analyzer e circa una volta a settimana. Una modifica può impiegare qualche giorno ad apparire qui.</string>
+    <string name="what_changed_how_changed_apps_body">Cosa è cambiato in ogni app nel periodo scelto. Un\'autorizzazione aggiunta e poi rimossa appare come «Nessuna differenza finale».</string>
     <string name="what_changed_error">Impossibile caricare la cronologia delle modifiche</string>
     <string name="what_changed_retry">Riprova</string>
     <string name="what_changed_row_click_label">Vedi cosa è cambiato</string>

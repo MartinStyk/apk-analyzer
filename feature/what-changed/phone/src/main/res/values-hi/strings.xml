@@ -20,6 +20,22 @@
     <string name="what_changed_no_changes_recorded">कोई बदलाव दर्ज नहीं हुआ</string>
     <string name="what_changed_empty_title">अभी कुछ दर्ज नहीं हुआ</string>
     <string name="what_changed_empty_body">Apk Analyzer आपके ऐप को बैकग्राउंड में दर्ज करता है। जब कोई ऐप अपडेट होता है, तो उसमें क्या बदला, यह यहाँ दिखता है।</string>
+    <string name="what_changed_history_started_title">आपका ऐप इतिहास शुरू हो गया है</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="one">Apk Analyzer ने %2$s से %1$d ऐप दर्ज किया है। यह बैकग्राउंड में समय-समय पर बदलावों की जाँच करता है।</item>
+        <item quantity="other">Apk Analyzer ने %2$s से %1$d ऐप दर्ज किए हैं। यह बैकग्राउंड में समय-समय पर बदलावों की जाँच करता है।</item>
+    </plurals>
+    <string name="what_changed_example">उदाहरण</string>
+    <string name="what_changed_example_explanation">जब कोई ऐप अपडेट होता है, तो वह यहाँ इस तरह दिखता है।</string>
+    <string name="what_changed_example_app">उदाहरण ऐप</string>
+    <string name="what_changed_attention_explanation">ऐसे अपडेट जो कोई संवेदनशील अनुमति जोड़ते हैं, ऐप पर साइन करने वाले या उसे इंस्टॉल करने वाले स्टोर को बदलते हैं, डीबगिंग चालू करते हैं, या ऐप का आकार बहुत बढ़ा देते हैं।</string>
+    <string name="what_changed_how_it_works">यह कैसे काम करता है</string>
+    <string name="what_changed_how_it_works_title">ऐप इतिहास कैसे काम करता है</string>
+    <string name="what_changed_how_recorded_title">क्या दर्ज होता है</string>
+    <string name="what_changed_how_recorded_body">इस फ़ोन के हर ऐप का स्नैपशॉट: उसका वर्शन, अनुमतियाँ, साइनिंग प्रमाणपत्र, उसे इंस्टॉल करने वाला स्टोर, आकार और बहुत कुछ।</string>
+    <string name="what_changed_how_checks_title">यह कब जाँच करता है</string>
+    <string name="what_changed_how_checks_body">हर बार जब आप Apk Analyzer खोलते हैं, और लगभग हफ़्ते में एक बार। किसी बदलाव को यहाँ दिखने में कुछ दिन लग सकते हैं।</string>
+    <string name="what_changed_how_changed_apps_body">चुनी गई अवधि में हर ऐप में क्या बदला। जो अनुमति जोड़ी गई और बाद में फिर हटा दी गई, वह “आख़िर में कोई बदलाव नहीं” के रूप में दिखती है।</string>
     <string name="what_changed_error">बदलावों का इतिहास लोड नहीं हो सका</string>
     <string name="what_changed_retry">फिर से प्रयास करें</string>
     <string name="what_changed_row_click_label">देखें क्या बदला</string>

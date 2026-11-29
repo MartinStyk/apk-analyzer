@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,7 +57,7 @@ private val AppIconSize = 36.dp
 internal fun AppChangeRow(
     item: AppChangeItem,
     position: ListItemPosition,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onLongClick: ((copyText: String) -> Unit)? = null,
 ) {
@@ -155,11 +156,12 @@ private fun RowFrame(
     isWarning: Boolean,
     position: ListItemPosition,
     clickLabel: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     onLongClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val longClickLabel = onLongClick?.let { stringResource(R.string.what_changed_row_long_click_label) }
     Row(
         verticalAlignment = Alignment.Top,
         modifier = modifier
@@ -167,11 +169,17 @@ private fun RowFrame(
             .background(if (isWarning) AppTheme.colors.warningContainer else AppTheme.colors.surface, position.shape())
             .padding(2.dp)
             .clip(Shapes.CardShape)
-            .combinedClickable(
-                onClickLabel = clickLabel,
-                onLongClickLabel = onLongClick?.let { stringResource(R.string.what_changed_row_long_click_label) },
-                onClick = onClick,
-                onLongClick = onLongClick,
+            .then(
+                if (onClick == null) {
+                    Modifier.semantics(mergeDescendants = true) {}
+                } else {
+                    Modifier.combinedClickable(
+                        onClickLabel = clickLabel,
+                        onLongClickLabel = longClickLabel,
+                        onClick = onClick,
+                        onLongClick = onLongClick,
+                    )
+                },
             )
             .padding(12.dp),
     ) {
@@ -182,15 +190,17 @@ private fun RowFrame(
         )
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) { content() }
-        Spacer(modifier = Modifier.width(4.dp))
-        Icon(
-            imageVector = ApkAnalyzerIcons.ChevronRight,
-            contentDescription = null,
-            tint = if (isWarning) AppTheme.colors.onSurface else AppTheme.colors.onSurfaceVariant,
-            modifier = Modifier
-                .size(20.dp)
-                .align(Alignment.CenterVertically),
-        )
+        if (onClick != null) {
+            Spacer(modifier = Modifier.width(4.dp))
+            Icon(
+                imageVector = ApkAnalyzerIcons.ChevronRight,
+                contentDescription = null,
+                tint = if (isWarning) AppTheme.colors.onSurface else AppTheme.colors.onSurfaceVariant,
+                modifier = Modifier
+                    .size(20.dp)
+                    .align(Alignment.CenterVertically),
+            )
+        }
     }
 }
 

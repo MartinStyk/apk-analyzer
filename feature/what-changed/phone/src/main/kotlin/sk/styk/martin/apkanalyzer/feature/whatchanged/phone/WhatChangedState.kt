@@ -18,11 +18,7 @@ internal sealed interface WhatChangedState {
 
     @Immutable
     data class Loaded(
-        val range: WhatChangedRange,
-        val since: Instant,
-        val updateCount: Int,
-        val newAppCount: Int,
-        val lastChangeAt: Instant?,
+        val overview: WhatChangedOverview,
         val needsAttention: List<LockableRow<AppChangeItem>>,
         val changedApps: List<LockableRow<ChangedAppItem>>,
         val uninstalledApps: List<LockableRow<UninstalledAppItem>>,
@@ -31,6 +27,25 @@ internal sealed interface WhatChangedState {
         val isRecordingOff: Boolean,
         val otherDevices: List<AppHistoryDevice>,
     ) : WhatChangedState
+}
+
+@Immutable
+internal sealed interface WhatChangedOverview {
+    @Immutable
+    data class RangeSummary(
+        val range: WhatChangedRange,
+        val since: Instant,
+        val updateCount: Int,
+        val newAppCount: Int,
+        val lastChangeAt: Instant?,
+    ) : WhatChangedOverview
+
+    @Immutable
+    data class HistoryStarted(
+        val recordedAppCount: Int,
+        val recordingSince: Instant,
+        val examplePermissionLabel: String,
+    ) : WhatChangedOverview
 }
 
 internal enum class WhatChangedSection {

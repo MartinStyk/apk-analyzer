@@ -15,7 +15,7 @@ package `sk.styk.martin.apkanalyzer.feature.whatchanged.phone`. There is no TV m
 ## Package Map
 
 * The root package owns the tab: State/Action/Event/ViewModel/Screen, the selectable
-  `WhatChangedRange`, and `WhatChangedVisitTracker`.
+  `WhatChangedRange`, `WhatChangedVisitTracker`, and the "How this works" sheet.
 * `log/` owns the full change log ("Full history"), opened from the tab's top bar, and the same log
   for another phone ("History from Pixel 6"), opened from the tab's Other devices section or the
   full log's top bar. Its internal key carries `RecordedOn` from `feature:app-detail:api`.
@@ -39,6 +39,19 @@ package `sk.styk.martin.apkanalyzer.feature.whatchanged.phone`. There is no TV m
   full log always cover all recorded history. There is no "Latest change" section: it only repeated
   rows already listed. An empty range names the date of the last change instead, so the user knows
   how far to widen it.
+* **Until the first change, the tab explains that history has started.** While recording is on and
+  `isFirstRecordedOnly` holds, a "Your app history has started" card replaces the summary and the
+  range chips are hidden, because every range would read "No changes". The card has no dismiss: it
+  goes away on its own with the first change. With recording off, the Recording is off card shows
+  instead, because history isn't growing. Below the card, an Example section shows one
+  non-interactive `AppChangeRow` for a made-up app. Never build the example from a real installed
+  app: a made-up change on a real app reads as fact.
+* **"How this works" is always one tap away.** The summary's info button and the history-started
+  card open `WhatChangedHowItWorksSheet`. The Needs attention header carries the same definition as
+  the sheet. That copy restates `needsAttention` in `core:app-history`, so change both together. The
+  history-started card only says it checks in the background; the sheet's timing copy says when
+  capture really runs (app start and a weekly job), never "when an app updates", because broadcasts
+  are only observed while the app is running.
 * **The opening range depends on Pro.** Without Pro the tab always opens on All time, so the preview
   shows the most rows; a picked range lasts for that screen only and is never stored. With Pro it
   opens on the stored range, or Since last visit, and a picked range is stored. The opening range is

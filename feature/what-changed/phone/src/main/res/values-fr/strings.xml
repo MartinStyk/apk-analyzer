@@ -20,6 +20,23 @@
     <string name="what_changed_no_changes_recorded">Aucun changement observé</string>
     <string name="what_changed_empty_title">Rien d\'observé pour l\'instant</string>
     <string name="what_changed_empty_body">Apk Analyzer suit vos applications en arrière-plan. Quand une application est mise à jour, ce qui a changé s\'affiche ici.</string>
+    <string name="what_changed_history_started_title">L\'historique de vos applications commence</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="one">Apk Analyzer suit %1$d application depuis le %2$s. Il vérifie régulièrement les changements en arrière-plan.</item>
+        <item quantity="many">Apk Analyzer suit %1$d applications depuis le %2$s. Il vérifie régulièrement les changements en arrière-plan.</item>
+        <item quantity="other">Apk Analyzer suit %1$d applications depuis le %2$s. Il vérifie régulièrement les changements en arrière-plan.</item>
+    </plurals>
+    <string name="what_changed_example">Exemple</string>
+    <string name="what_changed_example_explanation">Quand une application est mise à jour, elle s\'affiche ici comme ceci.</string>
+    <string name="what_changed_example_app">Application exemple</string>
+    <string name="what_changed_attention_explanation">Mises à jour qui ajoutent une autorisation sensible, changent le signataire de l\'application ou la boutique qui l\'a installée, activent le débogage ou la rendent nettement plus lourde.</string>
+    <string name="what_changed_how_it_works">Comment ça marche</string>
+    <string name="what_changed_how_it_works_title">Comment fonctionne l\'historique des applications</string>
+    <string name="what_changed_how_recorded_title">Ce qui est enregistré</string>
+    <string name="what_changed_how_recorded_body">Un instantané de chaque application de ce téléphone : sa version, ses autorisations, son certificat de signature, la boutique qui l\'a installée, sa taille, etc.</string>
+    <string name="what_changed_how_checks_title">Quand il vérifie</string>
+    <string name="what_changed_how_checks_body">Chaque fois que vous ouvrez Apk Analyzer, et environ une fois par semaine. Un changement peut mettre quelques jours à apparaître ici.</string>
+    <string name="what_changed_how_changed_apps_body">Ce qui a changé dans chaque application sur la période choisie. Une autorisation ajoutée puis retirée apparaît comme « Aucun changement au final ».</string>
     <string name="what_changed_error">Impossible de charger l\'historique des changements</string>
     <string name="what_changed_retry">Réessayer</string>
     <string name="what_changed_row_click_label">Voir ce qui a changé</string>
