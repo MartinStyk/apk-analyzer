@@ -76,6 +76,7 @@ internal fun NavigableInfoRowItem(
     onClick: () -> Unit,
     onCopy: (label: String, value: String) -> Unit,
     modifier: Modifier = Modifier,
+    supportingText: String? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -101,6 +102,14 @@ internal fun NavigableInfoRowItem(
                 style = AppTheme.typography.titleSmall,
                 color = AppTheme.colors.onBackground,
             )
+            if (supportingText != null) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = supportingText,
+                    style = AppTheme.typography.bodySmall,
+                    color = AppTheme.colors.onSurfaceVariant,
+                )
+            }
         }
         Spacer(modifier = Modifier.width(4.dp))
         Icon(
@@ -167,6 +176,20 @@ private fun NavigableInfoRowItemPreview() {
         NavigableInfoRowItem(
             label = "Split APKs",
             value = "Installed as 6 split APKs",
+            onClick = {},
+            onCopy = { _, _ -> },
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun NavigableInfoRowItemWithSupportingTextPreview() {
+    ApkAnalyzerTheme {
+        NavigableInfoRowItem(
+            label = "Shared identity",
+            value = "android.uid.system",
+            supportingText = "Shared with 10 other installed apps",
             onClick = {},
             onCopy = { _, _ -> },
         )

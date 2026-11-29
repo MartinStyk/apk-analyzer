@@ -163,4 +163,15 @@
     <string name="app_info_unavailable">このデバイスではアプリ情報を開けません</string>
     <string name="permissions_error">このアプリの権限を読み取れませんでした。</string>
     <string name="permissions_detail_grant_state">付与状態</string>
+    <string name="related_apps_certificate_title">この証明書で署名された他のアプリ</string>
+    <string name="related_apps_shared_user_id_title">この共有アイデンティティを持つ他のアプリ</string>
+    <string name="related_apps_description">これらのアプリはこのデバイスにインストールされています。アプリを開くと詳細を確認できます。</string>
+    <string name="related_apps_error">インストール済みアプリを確認できませんでした。もう一度お試しください。</string>
+    <plurals name="related_apps_count">
+        <item quantity="other">インストール済みアプリ %1$d 個</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="other">他のインストール済みアプリ %1$d 個と共有</item>
+    </plurals>
+    <string name="related_apps_empty">一致する他のインストール済みアプリはありません。</string>
 </resources>

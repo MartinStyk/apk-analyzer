@@ -163,4 +163,15 @@
     <string name="app_info_unavailable">Perangkat ini tidak dapat membuka Info aplikasi</string>
     <string name="permissions_error">Tidak dapat membaca izin aplikasi ini.</string>
     <string name="permissions_detail_grant_state">Status pemberian</string>
+    <string name="related_apps_certificate_title">Juga ditandatangani dengan sertifikat ini</string>
+    <string name="related_apps_shared_user_id_title">Aplikasi lain dengan identitas bersama ini</string>
+    <string name="related_apps_description">Aplikasi ini terinstal di perangkat ini. Buka aplikasi untuk melihat detailnya.</string>
+    <string name="related_apps_error">Tidak dapat memeriksa aplikasi yang terinstal. Coba lagi.</string>
+    <plurals name="related_apps_count">
+        <item quantity="other">%1$d aplikasi terpasang</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="other">Dibagikan dengan %1$d aplikasi terpasang lainnya</item>
+    </plurals>
+    <string name="related_apps_empty">Tidak ada aplikasi terpasang lain yang cocok.</string>
 </resources>

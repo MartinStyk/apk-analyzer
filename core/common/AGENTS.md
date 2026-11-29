@@ -31,7 +31,7 @@ logic do not belong here.
   latest shared file stays on disk. The URI comes from the app's `FileProvider` (authority =
   application ID), whose `cache-path` in `app` must keep covering the cache directory.   `device/`'s `DeviceInfoProvider` wraps `Settings.Secure.ANDROID_ID` (as a `DeviceId`), the name
     the owner gave the phone (`Settings.Global.DEVICE_NAME`, `null` when unset), and the `android.os.Build`
-  manufacturer and model behind an interface so callers never touch `@SuppressLint("HardwareIds")`,
+  manufacturer, model, and supported ABIs behind an interface so callers never touch `@SuppressLint("HardwareIds")`,
   `ContentResolver`, or `Build` directly. It also exposes Android's `ActivityManager.isLowRamDevice`
   classification for callers deciding whether to do speculative work; this is not current memory
   pressure or an app-defined RAM threshold. `io/`'s

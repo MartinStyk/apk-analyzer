@@ -163,4 +163,15 @@
     <string name="app_info_unavailable">Thiết bị này không thể mở Thông tin ứng dụng</string>
     <string name="permissions_error">Không thể đọc quyền của ứng dụng này.</string>
     <string name="permissions_detail_grant_state">Trạng thái cấp quyền</string>
+    <string name="related_apps_certificate_title">Cũng được ký bằng chứng chỉ này</string>
+    <string name="related_apps_shared_user_id_title">Ứng dụng khác dùng danh tính chia sẻ này</string>
+    <string name="related_apps_description">Các ứng dụng này được cài trên thiết bị này. Mở một ứng dụng để xem chi tiết.</string>
+    <string name="related_apps_error">Không thể kiểm tra các ứng dụng đã cài. Hãy thử lại.</string>
+    <plurals name="related_apps_count">
+        <item quantity="other">%1$d ứng dụng đã cài đặt</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="other">Được chia sẻ với %1$d ứng dụng đã cài đặt khác</item>
+    </plurals>
+    <string name="related_apps_empty">Không có ứng dụng đã cài đặt nào khác khớp.</string>
 </resources>

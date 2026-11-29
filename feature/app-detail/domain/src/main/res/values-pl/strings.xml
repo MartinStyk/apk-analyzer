@@ -187,4 +187,21 @@
     <string name="app_info_unavailable">To urządzenie nie może otworzyć ekranu Informacje o aplikacji</string>
     <string name="permissions_error">Nie można odczytać uprawnień tej aplikacji.</string>
     <string name="permissions_detail_grant_state">Stan przyznania</string>
+    <string name="related_apps_certificate_title">Podpisane również tym certyfikatem</string>
+    <string name="related_apps_shared_user_id_title">Inne aplikacje z tą wspólną tożsamością</string>
+    <string name="related_apps_description">Te aplikacje są zainstalowane na tym urządzeniu. Otwórz aplikację, aby zobaczyć jej szczegóły.</string>
+    <string name="related_apps_error">Nie udało się sprawdzić zainstalowanych aplikacji. Spróbuj ponownie.</string>
+    <plurals name="related_apps_count">
+        <item quantity="one">%1$d zainstalowana aplikacja</item>
+        <item quantity="few">%1$d zainstalowane aplikacje</item>
+        <item quantity="many">%1$d zainstalowanych aplikacji</item>
+        <item quantity="other">%1$d zainstalowanych aplikacji</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="one">Współdzielona z %1$d inną zainstalowaną aplikacją</item>
+        <item quantity="few">Współdzielona z %1$d innymi zainstalowanymi aplikacjami</item>
+        <item quantity="many">Współdzielona z %1$d innymi zainstalowanymi aplikacjami</item>
+        <item quantity="other">Współdzielona z %1$d innymi zainstalowanymi aplikacjami</item>
+    </plurals>
+    <string name="related_apps_empty">Żadne inne zainstalowane aplikacje nie pasują.</string>
 </resources>

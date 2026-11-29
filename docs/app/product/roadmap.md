@@ -41,16 +41,6 @@ to keep cross-references stable.
 
 ## Part 1 — Free Tier
 
-### 1.1b Browse by Attribute — *the replacement for the statistics screen*
-
-`core:app-index` builds the `attribute → apps` side of Browse — target SDK, min SDK, install
-source, permission, and signing certificate. See `core/app-index/AGENTS.md`. Everything in this
-section has shipped except:
-
-| ID    | Item                                | Status  | Notes                                                                                     |
-|-------|-------------------------------------|---------|--------------------------------------------------------------------------------------------|
-| CE-06 | "Also signed with this certificate" | Backlog | The other installed apps sharing this signer, listed on the app detail certificate screen. Data is already extracted; it needs a fingerprint-keyed lookup instead of `CE-05`'s organization-keyed bucket. **Revisit when that lookup is built** — see [features/app-detail.md](features/app-detail.md#deferred) |
-
 ### 1.2 App Detail
 
 **Design doc:** [features/app-detail.md](features/app-detail.md) — approved, covers FR-10 … FR-18.
@@ -77,7 +67,7 @@ doing in R0 rather than later.
 | FR-37 | Storage breakdown                 | Todo    | `StorageStats` already gives app/data/cache; only the total is used                                  |
 | FR-44 | Declared `<uses-library>` entries | Backlog | Name and `android:required`, from the manifest for APK files and `sharedLibraryFiles` for installed apps. Deprioritized: most apps declare zero entries, and the ones that do are boilerplate (`android.test.runner`) or legacy trivia (`org.apache.http.legacy`) — the value is screen completeness, not a real finding. Revisit if a concrete tracker/risk signal ends up needing it |
 
-**R0 remaining:** FR-17, FR-18 (Partial — blocked on `RI-03`, a Pro/R1 item), CE-06 (Backlog),
+**R0 remaining:** FR-17, FR-18 (Partial — blocked on `RI-03`, a Pro/R1 item),
 FR-31, FR-37, FR-44 (Backlog), plus `EN`.
 Everything else originally scoped for R0 has shipped — see [shipped.md](shipped.md).
 
@@ -307,7 +297,7 @@ nobody has. `RI` and `TR` can run in parallel — they meet only at `RP`.
 
 | ID | Release         | Contents                                                                              | Duration       | Cumulative |
 |----|-----------------|-----------------------------------------------------------------------------------------|----------------|------------|
-| R0 | Free Rework     | Remaining: FR-17, FR-18, CE-06, FR-31, FR-37, FR-44, plus `EN` — rest shipped, see [shipped.md](shipped.md) | ~7–8 weeks     | Week 8     |
+| R0 | Free Rework     | Remaining: FR-17, FR-18, FR-31, FR-37, FR-44, plus `EN` — rest shipped, see [shipped.md](shipped.md) | ~7–8 weeks     | Week 8     |
 | R1 | Pro Launch      | `HI`, `RI`, `TR`, `RP`, `CP`                                                             | ~7.5–8.5 weeks | Week 17    |
 | R2 | Bulk Tools      | `BX`                                                                                     | ~1.5–2 weeks   | Week 19    |
 | R3 | Optional polish | OP-01 … OP-03                                                                            | as-needed      | Ongoing    |

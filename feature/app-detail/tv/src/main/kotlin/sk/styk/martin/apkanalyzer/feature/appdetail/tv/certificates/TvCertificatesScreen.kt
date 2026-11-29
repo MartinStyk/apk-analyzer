@@ -24,6 +24,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.LocalFinger
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.theme.ApkAnalyzerTvTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.iconReference
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsGroup
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.InfoRow
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.InfoSection
@@ -32,6 +33,7 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionEmpty
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionLoading
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.formatDate
+import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.relatedAppsSummaryRow
 import java.time.Instant
 import sk.styk.martin.apkanalyzer.core.apps.api.R as AppsR
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
@@ -40,6 +42,7 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
 internal fun TvCertificatesScreen(
     appDetailInput: AppDetailInput,
     appName: String,
+    onNavigateToCertificateApps: (certificateSha256: String) -> Unit,
     viewModel: TvCertificatesViewModel = hiltViewModel { factory: TvCertificatesViewModel.Factory ->
         factory.create(appDetailInput)
     },
@@ -50,6 +53,7 @@ internal fun TvCertificatesScreen(
         appName = appName,
         appReference = appDetailInput.iconReference,
         onAction = viewModel::onAction,
+        onNavigateToCertificateApps = onNavigateToCertificateApps,
     )
 }
 
@@ -59,6 +63,7 @@ private fun TvCertificatesContent(
     appName: String,
     appReference: AppReference,
     onAction: (TvCertificatesAction) -> Unit,
+    onNavigateToCertificateApps: (certificateSha256: String) -> Unit = {},
 ) {
     val title = stringResource(AppsR.string.certificates_title)
     when (state) {
@@ -89,6 +94,8 @@ private fun TvCertificatesContent(
                 appName = appName,
                 sections = certificateSections(state),
                 appReference = appReference,
+                onClickRow = { row -> state.certificateWithRelatedAppsKey(row.key)?.let(onNavigateToCertificateApps) },
+                leadsSomewhere = { row -> state.certificateWithRelatedAppsKey(row.key) != null },
             )
         }
     }
@@ -110,6 +117,12 @@ private fun certificateSections(state: TvCertificatesState.Loaded): List<InfoSec
                     keyPrefix = "current-$index",
                     item = item,
                     signingFacts = if (index == 0) state.signingFacts() else listOf(),
+                ) + listOfNotNull(
+                    relatedAppsSummaryRow(
+                        key = relatedAppsKey(item.certificate.certificateHashSha256),
+                        relatedApps = state.relatedApps,
+                        group = RelatedAppsGroup.Certificate(item.certificate.certificateHashSha256),
+                    ),
                 ),
             ),
         )
@@ -139,6 +152,11 @@ private fun certificateSections(state: TvCertificatesState.Loaded): List<InfoSec
         )
     }
 }
+
+private fun TvCertificatesState.Loaded.certificateWithRelatedAppsKey(key: String): String? =
+    currentCertificates.map { it.certificate.certificateHashSha256 }.firstOrNull { relatedAppsKey(it) == key }
+
+private fun relatedAppsKey(certificateSha256: String) = "related-apps:$certificateSha256"
 
 @Composable
 private fun TvCertificatesState.Loaded.signingFacts(): List<InfoRow> = listOfNotNull(

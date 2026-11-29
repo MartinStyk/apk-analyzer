@@ -7,5 +7,6 @@ class DeviceInfoProviderFake(
     override var deviceName: String? = null,
     override val manufacturer: String = "Google",
     override val model: String = "Pixel",
+    override val supportedAbis: List<String> = listOf("arm64-v8a", "armeabi-v7a"),
     override var isLowRamDevice: Boolean = false,
 ) : DeviceInfoProvider

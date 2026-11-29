@@ -15,6 +15,8 @@ import sk.styk.martin.apkanalyzer.core.apps.api.signing.validityAt
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSectionRepository
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedApps
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsRepository
 import java.time.Instant
 
 @HiltViewModel(assistedFactory = TvCertificatesViewModel.Factory::class)
@@ -22,6 +24,7 @@ internal class TvCertificatesViewModel @AssistedInject constructor(
     @Assisted private val appDetailInput: AppDetailInput,
     private val sectionRepository: AppDetailSectionRepository,
     private val dispatcherProvider: DispatcherProvider,
+    private val relatedAppsRepository: RelatedAppsRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -50,7 +53,11 @@ internal class TvCertificatesViewModel @AssistedInject constructor(
                 .onSuccess { detail ->
                     state.value = detail.toState(signingSchemeVersions = null, asOf = asOf)
                     val signingSchemeVersions = sectionRepository.signingSchemes(appDetailInput).getOrNull()
-                    state.value = detail.toState(signingSchemeVersions = signingSchemeVersions, asOf = asOf)
+                    val loaded = detail.toState(signingSchemeVersions = signingSchemeVersions, asOf = asOf)
+                    state.value = loaded
+                    if (detail.signing.currentCertificates.isNotEmpty()) {
+                        state.value = loaded.copy(relatedApps = relatedAppsRepository.relatedApps(appDetailInput, detail).getOrDefault(RelatedApps()))
+                    }
                 }
                 .onFailure { state.value = TvCertificatesState.Error }
         }

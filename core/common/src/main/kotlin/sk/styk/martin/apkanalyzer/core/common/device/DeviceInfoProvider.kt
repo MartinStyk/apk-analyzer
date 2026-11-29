@@ -7,5 +7,6 @@ interface DeviceInfoProvider {
     val deviceName: String?
     val manufacturer: String
     val model: String
+    val supportedAbis: List<String>
     val isLowRamDevice: Boolean
 }

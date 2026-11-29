@@ -60,11 +60,13 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.Shapes
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.historical
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsGroup
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailSectionScaffold
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.InfoRow
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.PreviewHistoricalInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.RationaleBottomSheet
+import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.RelatedAppsRow
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionCard
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionLoading
@@ -81,6 +83,7 @@ internal fun CertificatesScreen(
     appDetailInput: AppDetailInput,
     appName: String,
     onBack: () -> Unit,
+    onNavigateToCertificateApps: (certificateSha256: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CertificatesViewModel = hiltViewModel { factory: CertificatesViewModel.Factory ->
         factory.create(appDetailInput)
@@ -104,6 +107,7 @@ internal fun CertificatesScreen(
         onBack = onBack,
         modifier = modifier,
         asSeenOn = appDetailInput.historical,
+        onNavigateToCertificateApps = onNavigateToCertificateApps,
     )
 }
 
@@ -115,6 +119,7 @@ private fun CertificatesContent(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     asSeenOn: AppDetailInput.Historical? = null,
+    onNavigateToCertificateApps: (certificateSha256: String) -> Unit = {},
 ) {
     AppDetailSectionScaffold(
         title = stringResource(AppsR.string.certificates_title),
@@ -132,7 +137,11 @@ private fun CertificatesContent(
                 onRetry = { onAction(CertificatesAction.Retry) },
             )
 
-            is CertificatesState.Loaded -> LoadedContent(state = state, onAction = onAction)
+            is CertificatesState.Loaded -> LoadedContent(
+                state = state,
+                onAction = onAction,
+                onNavigateToCertificateApps = onNavigateToCertificateApps,
+            )
         }
     }
 }
@@ -141,6 +150,7 @@ private fun CertificatesContent(
 private fun LoadedContent(
     state: CertificatesState.Loaded,
     onAction: (CertificatesAction) -> Unit,
+    onNavigateToCertificateApps: (certificateSha256: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var rationaleRow by remember { mutableStateOf<InfoRow?>(null) }
@@ -181,6 +191,14 @@ private fun LoadedContent(
                     },
                     onCopy = { label, value -> onAction(CertificatesAction.CopyValue(label, value)) },
                     onShowRationale = { rationaleRow = it },
+                    relatedApps = {
+                        RelatedAppsRow(
+                            relatedApps = state.relatedApps,
+                            group = RelatedAppsGroup.Certificate(certificate.certificateHashSha256),
+                            onClick = { onNavigateToCertificateApps(certificate.certificateHashSha256) },
+                            onCopy = { label, value -> onAction(CertificatesAction.CopyValue(label, value)) },
+                        )
+                    },
                 )
             }
             if (state.pastCertificates.isNotEmpty()) {
@@ -239,6 +257,7 @@ private fun CertificateCard(
     hasMultipleSigners: Boolean = false,
     signingSchemeVersions: List<SigningSchemeVersion>? = null,
     isHistorical: Boolean = false,
+    relatedApps: @Composable () -> Unit = {},
 ) {
     val serialLabel = stringResource(DomainR.string.certificates_serial)
     val selfSignedLabel = stringResource(DomainR.string.certificates_self_signed)
@@ -317,6 +336,7 @@ private fun CertificateCard(
                 onCopy = onCopy,
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
+            relatedApps()
         }
     }
 }

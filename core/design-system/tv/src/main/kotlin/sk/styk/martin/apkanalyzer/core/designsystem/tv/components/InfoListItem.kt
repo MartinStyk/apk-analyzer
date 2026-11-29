@@ -17,7 +17,9 @@ import androidx.tv.material3.Border
 import androidx.tv.material3.Icon
 import androidx.tv.material3.ListItemDefaults
 import androidx.tv.material3.LocalContentColor
+import sk.styk.martin.apkanalyzer.core.common.model.AppReference
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
+import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.AppIcon
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.modifier.pointerClickable
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.theme.ApkAnalyzerTvTheme
@@ -33,6 +35,7 @@ fun InfoListItem(
     highlighted: Boolean = false,
     leadingIcon: ImageVector? = null,
     iconTint: Color = AppTheme.colors.primary,
+    appReference: AppReference? = null,
 ) {
     TvMaterialListItem(
         selected = false,
@@ -61,9 +64,13 @@ fun InfoListItem(
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        leadingContent = leadingIcon?.let { icon ->
-            {
-                IconBadge(icon = icon, tint = if (highlighted) AppTheme.colors.warning else iconTint)
+        leadingContent = if (appReference != null) {
+            { AppIcon(source = appReference) }
+        } else {
+            leadingIcon?.let { icon ->
+                {
+                    IconBadge(icon = icon, tint = if (highlighted) AppTheme.colors.warning else iconTint)
+                }
             }
         },
         trailingContent = trailingIcon?.let { icon ->

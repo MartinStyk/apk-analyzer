@@ -29,6 +29,8 @@ internal class DeviceInfoProviderImpl @Inject constructor(
 
     override val model: String = Build.MODEL
 
+    override val supportedAbis: List<String> = Build.SUPPORTED_ABIS.toList()
+
     override val isLowRamDevice: Boolean by lazy {
         activityManager.get().isLowRamDevice
     }

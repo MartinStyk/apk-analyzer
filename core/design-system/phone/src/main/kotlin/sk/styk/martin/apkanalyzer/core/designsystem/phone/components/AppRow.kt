@@ -1,7 +1,7 @@
 package sk.styk.martin.apkanalyzer.core.designsystem.phone.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,6 +38,7 @@ fun AppRow(
     position: ListItemPosition,
     modifier: Modifier = Modifier,
     trailingContent: (@Composable () -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -46,7 +47,7 @@ fun AppRow(
             .background(AppTheme.colors.surface, position.shape())
             .padding(2.dp)
             .clip(Shapes.CardShape)
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(12.dp),
     ) {
         AppIcon(source = AppReference.InstalledPackage(packageName))

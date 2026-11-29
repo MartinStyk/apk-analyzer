@@ -19,12 +19,15 @@ import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzer
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.theme.ApkAnalyzerTvTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.iconReference
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsGroup
+import sk.styk.martin.apkanalyzer.feature.appdetail.tv.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.InfoRow
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.InfoSection
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.InfoSectionList
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionLoading
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.formatTimestamp
+import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.relatedAppsSummary
 import java.time.Instant
 import sk.styk.martin.apkanalyzer.core.apps.api.R as AppsR
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
@@ -35,6 +38,7 @@ internal fun TvGeneralInfoScreen(
     appName: String,
     onNavigateToSplitApks: () -> Unit,
     onNavigateToNativeLibraries: () -> Unit,
+    onNavigateToSharedUserIdApps: () -> Unit,
     viewModel: TvGeneralInfoViewModel = hiltViewModel { factory: TvGeneralInfoViewModel.Factory ->
         factory.create(appDetailInput)
     },
@@ -46,6 +50,7 @@ internal fun TvGeneralInfoScreen(
         appReference = appDetailInput.iconReference,
         onNavigateToSplitApks = onNavigateToSplitApks,
         onNavigateToNativeLibraries = onNavigateToNativeLibraries,
+        onNavigateToSharedUserIdApps = onNavigateToSharedUserIdApps,
     )
 }
 
@@ -56,6 +61,7 @@ private fun TvGeneralInfoContent(
     appReference: AppReference,
     onNavigateToSplitApks: () -> Unit,
     onNavigateToNativeLibraries: () -> Unit,
+    onNavigateToSharedUserIdApps: () -> Unit = {},
 ) {
     val title = stringResource(DomainR.string.general_info_title)
     when (state) {
@@ -72,28 +78,38 @@ private fun TvGeneralInfoContent(
             message = stringResource(DomainR.string.general_info_error),
         )
 
-        is TvGeneralInfoState.Loaded -> InfoSectionList(
-            title = title,
-            appName = appName,
-            sections = generalInfoSections(state),
-            appReference = appReference,
-            onClickRow = { row ->
-                when (row.key) {
-                    SPLIT_APKS_KEY -> onNavigateToSplitApks()
-                    NATIVE_LIBRARIES_KEY -> if (state.nativeLibraryCount > 0) onNavigateToNativeLibraries()
-                }
-            },
-            leadsSomewhere = { row -> row.key == SPLIT_APKS_KEY || (row.key == NATIVE_LIBRARIES_KEY && state.nativeLibraryCount > 0) },
-        )
+        is TvGeneralInfoState.Loaded -> {
+            val sharedIdentityPeers = state.sharedUserId?.let {
+                relatedAppsSummary(state.relatedApps, RelatedAppsGroup.SharedUserId, DomainR.plurals.related_apps_shared_with_count)
+            }
+            InfoSectionList(
+                title = title,
+                appName = appName,
+                sections = generalInfoSections(state, sharedIdentityPeers),
+                appReference = appReference,
+                onClickRow = { row ->
+                    when (row.key) {
+                        SPLIT_APKS_KEY -> onNavigateToSplitApks()
+                        NATIVE_LIBRARIES_KEY -> if (state.nativeLibraryCount > 0) onNavigateToNativeLibraries()
+                        SHARED_USER_ID_KEY -> if (sharedIdentityPeers != null) onNavigateToSharedUserIdApps()
+                    }
+                },
+                leadsSomewhere = { row ->
+                    row.key == SPLIT_APKS_KEY ||
+                        (row.key == SHARED_USER_ID_KEY && sharedIdentityPeers != null) ||
+                        (row.key == NATIVE_LIBRARIES_KEY && state.nativeLibraryCount > 0)
+                },
+            )
+        }
     }
 }
 
 @Composable
-private fun generalInfoSections(state: TvGeneralInfoState.Loaded): List<InfoSection> =
-    (identitySections(state) + installationSections(state)).filter { it.rows.isNotEmpty() }
+private fun generalInfoSections(state: TvGeneralInfoState.Loaded, sharedIdentityPeers: String?): List<InfoSection> =
+    (identitySections(state, sharedIdentityPeers) + installationSections(state)).filter { it.rows.isNotEmpty() }
 
 @Composable
-private fun identitySections(state: TvGeneralInfoState.Loaded): List<InfoSection> = listOf(
+private fun identitySections(state: TvGeneralInfoState.Loaded, sharedIdentityPeers: String?): List<InfoSection> = listOf(
     InfoSection(
         title = stringResource(AppsR.string.general_info_section_identification),
         icon = ApkAnalyzerIcons.Android,
@@ -102,8 +118,13 @@ private fun identitySections(state: TvGeneralInfoState.Loaded): List<InfoSection
             row("package-name", AppsR.string.general_info_package_name, state.packageName.value, DomainR.string.general_info_rationale_package_name),
             state.processName?.let { row("process-name", AppsR.string.general_info_process_name, it, DomainR.string.general_info_rationale_process_name) },
             state.uid?.let { row("uid", AppsR.string.general_info_uid, it.toString(), DomainR.string.general_info_rationale_uid) },
-            state.sharedUserId?.let {
-                row("shared-user-id", AppsR.string.general_info_shared_user_id, it, DomainR.string.general_info_rationale_shared_user_id)
+            state.sharedUserId?.let { sharedUserId ->
+                row(
+                    key = SHARED_USER_ID_KEY,
+                    label = AppsR.string.general_info_shared_user_id,
+                    value = sharedIdentityPeers?.let { stringResource(R.string.tv_value_pair, sharedUserId, it) } ?: sharedUserId,
+                    explanation = DomainR.string.general_info_rationale_shared_user_id,
+                )
             },
             state.description?.let { row("description", AppsR.string.general_info_description, it, DomainR.string.general_info_rationale_description) },
         ),
@@ -276,6 +297,7 @@ private fun nativeAbisExplanation(state: TvGeneralInfoState.Loaded): String = li
 
 private const val SPLIT_APKS_KEY = "split-apks"
 private const val NATIVE_LIBRARIES_KEY = "native-libraries"
+private const val SHARED_USER_ID_KEY = "shared-user-id"
 
 @Preview(device = Devices.TV_1080p, showBackground = true, backgroundColor = 0xFF000000)
 @Composable

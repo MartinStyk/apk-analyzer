@@ -187,4 +187,21 @@
     <string name="app_info_unavailable">Это устройство не может открыть «Информация о приложении»</string>
     <string name="permissions_error">Не удалось прочитать разрешения этого приложения.</string>
     <string name="permissions_detail_grant_state">Состояние предоставления</string>
+    <string name="related_apps_certificate_title">Также подписаны этим сертификатом</string>
+    <string name="related_apps_shared_user_id_title">Другие приложения с этой общей идентичностью</string>
+    <string name="related_apps_description">Эти приложения установлены на этом устройстве. Откройте приложение, чтобы посмотреть его сведения.</string>
+    <string name="related_apps_error">Не удалось проверить установленные приложения. Попробуйте ещё раз.</string>
+    <plurals name="related_apps_count">
+        <item quantity="one">%1$d установленное приложение</item>
+        <item quantity="few">%1$d установленных приложения</item>
+        <item quantity="many">%1$d установленных приложений</item>
+        <item quantity="other">%1$d установленных приложений</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="one">Общая с %1$d другим установленным приложением</item>
+        <item quantity="few">Общая с %1$d другими установленными приложениями</item>
+        <item quantity="many">Общая с %1$d другими установленными приложениями</item>
+        <item quantity="other">Общая с %1$d другими установленными приложениями</item>
+    </plurals>
+    <string name="related_apps_empty">Других подходящих установленных приложений нет.</string>
 </resources>

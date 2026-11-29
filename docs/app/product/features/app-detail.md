@@ -377,6 +377,36 @@ SHA-256 leads the open group, because it is the one people actually compare. Eac
 [hash convention](#hashes-and-fingerprints). MD5 stays for completeness and is last, since it
 survives here as legacy trivia rather than as something anyone should use.
 
+**Each current certificate's fingerprint group ends with an "Also signed with this certificate"
+row** (`CE-06`) that counts the other installed apps and opens them on their own screen. Match the
+exact certificate SHA-256 hash through the existing device-wide index, not the publisher name or a
+public-key hash. Multi-signer apps can appear under each certificate they share; past rotation keys
+do not get a peer list. Hide the row when there are no other matches.
+
+**General Info folds the count into the shared identity row itself**, the way Split APKs carries its
+own count. The row keeps the identity as its value, adds "Shared with N other installed apps" (on TV,
+appended to the value), and opens the list on tap; long-press still copies the identity. The
+identity's explanation moves to the list screen's header. With no other matches, or for a recorded
+snapshot, the row stays a plain explain-on-tap row. Reuse the index's shared user ID bucket, exclude
+the app being viewed, and show only apps still installed on this device. The peers never render
+inline: the platform signer and `android.uid.system` each match dozens of apps, which would bury the
+rest of the screen. The certificate count stays a separate row because it describes the whole
+certificate, not one field.
+
+Both comparisons use one repository in `feature:app-detail:domain`, and the count and the list screen
+select from the same result, so they cannot disagree. Like the rest of app detail, the lookup is a
+snapshot taken when the screen opens: it waits for the shared device index and does not follow later
+installs. The comparison is a supplementary hint, so it fails closed: until the lookup finishes, and
+if it fails (the failure is logged), the certificate row is absent and the shared identity row stays
+plain. Only the list screen, which the user asked for, shows loading and a retry. Phone list rows show
+icons and a chevron, open the peer's app detail on tap, and copy its package name on long-press. TV
+list rows show the same identity facts in the detail pane and open the peer with the remote's OK
+button.
+
+These are neutral facts, not risk verdicts. Installed-app and APK-file analysis both compare against
+apps installed on this device, explicitly labeled as such. Historical snapshots omit the comparisons
+entirely so a recorded state never acquires today's device relationships.
+
 **Serial number renders as uppercase hex**, the way `keytool` and every CA print it, in the same
 monospace style as a fingerprint. It cannot be an `Int`: real serials run to 128 bits, and
 `Certificate.serialNumber` is currently `Int`, filled by `certificate.serialNumber.toInt()` in
@@ -671,11 +701,6 @@ Screen work:
   Collapsible groups by package prefix would tame 428 items and reveal the app's architecture, but
   search plus the exported filters carry it for now. Revisit after Step 2 ships and the list has
   been used against a real 400-component app.
-- **"Also signed with this certificate"** (`CE-06`) — listing the other installed apps that share
-  this signer would turn the fingerprint section from a hex dump into an answer, and the data is
-  already extracted for every app. It needs the device-wide certificate index (`CE-01`), so it is
-  backlogged to be built with the certificate grouping work rather than bolted onto this screen
-  first. Leave room for it below the fingerprint groups.
 
 ---
 

@@ -66,6 +66,7 @@ internal fun InfoSectionList(
                     trailingIcon = if (leadsSomewhere(row)) ApkAnalyzerIcons.ChevronRight else null,
                     highlighted = row.highlighted,
                     leadingIcon = row.icon,
+                    appReference = row.appIcon,
                     modifier = Modifier.restorableFocus(focus, row.key).onFocusChanged {
                         if (it.isFocused) selectedKey = row.key
                     },

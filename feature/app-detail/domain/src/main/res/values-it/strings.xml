@@ -179,4 +179,19 @@
     <string name="app_info_unavailable">Questo dispositivo non può aprire Informazioni sull\'app</string>
     <string name="permissions_error">Impossibile leggere i permessi di questa app.</string>
     <string name="permissions_detail_grant_state">Stato di concessione</string>
+    <string name="related_apps_certificate_title">Firmate anche con questo certificato</string>
+    <string name="related_apps_shared_user_id_title">Altre app con questa identità condivisa</string>
+    <string name="related_apps_description">Queste app sono installate su questo dispositivo. Apri un\'app per vedere i suoi dettagli.</string>
+    <string name="related_apps_error">Impossibile controllare le app installate. Riprova.</string>
+    <plurals name="related_apps_count">
+        <item quantity="one">%1$d app installata</item>
+        <item quantity="many">%1$d app installate</item>
+        <item quantity="other">%1$d app installate</item>
+    </plurals>
+    <plurals name="related_apps_shared_with_count">
+        <item quantity="one">Condivisa con %1$d altra app installata</item>
+        <item quantity="many">Condivisa con altre %1$d app installate</item>
+        <item quantity="other">Condivisa con altre %1$d app installate</item>
+    </plurals>
+    <string name="related_apps_empty">Nessun\'altra app installata corrisponde.</string>
 </resources>
