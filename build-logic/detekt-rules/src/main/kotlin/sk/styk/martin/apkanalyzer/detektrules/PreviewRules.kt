@@ -6,6 +6,7 @@ import dev.detekt.api.Rule
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtNamedFunction
+import org.jetbrains.kotlin.psi.KtQualifiedExpression
 
 class PreviewShape(config: Config) :
     Rule(
@@ -33,18 +34,19 @@ class PreviewShape(config: Config) :
 class PreviewPresence(config: Config) :
     Rule(
         config,
-        "Every file that declares a non-private composable also declares a @Preview.",
+        "Every file that declares a non-private composable that draws UI also declares a @Preview.",
     ) {
 
     override fun visit(root: KtFile) {
         super.visit(root)
         val functions = root.declarations.filterIsInstance<KtNamedFunction>()
-        val publicComposables = functions.filter { function ->
+        val drawingComposables = functions.filter { function ->
             function.isComposable() && !function.isPreview() && !function.isPrivateDeclaration() &&
-                function.receiverTypeReference == null && function.name?.firstOrNull()?.isUpperCase() == true
+                function.receiverTypeReference == null && function.name?.firstOrNull()?.isUpperCase() == true &&
+                function.drawsUi()
         }
-        if (publicComposables.isEmpty() || functions.any { it.isPreview() }) return
-        val first = publicComposables.first()
+        if (drawingComposables.isEmpty() || functions.any { it.isPreview() }) return
+        val first = drawingComposables.first()
         report(
             first.nameIdentifier ?: first,
             "Add a private @Preview for the stateless composables in this file, wrapped in the app theme with " +
@@ -52,3 +54,26 @@ class PreviewPresence(config: Config) :
         )
     }
 }
+
+private fun KtNamedFunction.drawsUi(): Boolean {
+    val body = bodyExpression ?: return false
+    val composableSlots = valueParameters
+        .filter { it.typeReference?.text?.contains("@Composable") == true }
+        .mapNotNull { it.name }
+        .toSet()
+    return PsiTreeUtil.collectElementsOfType(body, KtCallExpression::class.java)
+        .any { call -> call.emitsUi(composableSlots) && !call.isInsideEffect() }
+}
+
+private fun KtCallExpression.emitsUi(composableSlots: Set<String>): Boolean {
+    val name = calleeName() ?: return false
+    return name in composableSlots || (!hasExplicitReceiver() && name.first().isUpperCase() && !name.isEffect())
+}
+
+private fun KtCallExpression.hasExplicitReceiver(): Boolean = (parent as? KtQualifiedExpression)?.selectorExpression == this
+
+private fun KtCallExpression.isInsideEffect(): Boolean = generateSequence(PsiTreeUtil.getParentOfType(this, KtCallExpression::class.java)) { call ->
+    PsiTreeUtil.getParentOfType(call, KtCallExpression::class.java)
+}.any { it.calleeName()?.isEffect() == true }
+
+private fun String.isEffect(): Boolean = endsWith("Effect")
