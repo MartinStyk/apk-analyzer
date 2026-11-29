@@ -1,0 +1,3 @@
+scripts:
+  - name: Run phone app
+    command: 'powershell -NoProfile -ExecutionPolicy Bypass -File .github\scripts\run-phone.ps1'
