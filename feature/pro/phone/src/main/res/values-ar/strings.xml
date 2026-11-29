@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pro_continue_free">المتابعة مجانًا</string>
     <string name="pro_restore">استعادة الشراء</string>
     <string name="pro_unavailable">تتطلب عمليات الشراء وجود Google Play على هذا الجهاز.</string>
     <string name="pro_failed">تعذّر الاتصال بـ Google Play. حاول مرة أخرى.</string>

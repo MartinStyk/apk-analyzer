@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pro_continue_free">Pokračovať zadarmo</string>
     <string name="pro_restore">Obnoviť nákup</string>
     <string name="pro_unavailable">Na nákupy je v tomto zariadení potrebný Google Play.</string>
     <string name="pro_failed">Nepodarilo sa spojiť s Google Play. Skúste to znova.</string>

@@ -13,7 +13,15 @@ module suffix.
 
 `ui/ApkAnalyzerApp.kt` is the assembly point for the main Navigation 3 host. Every reachable feature
 must register its `*Entries()` function in that file. `AppsNavKey` is the start destination, and the
-top-level keys define the independent bottom-navigation stacks.
+top-level keys define the independent bottom-navigation stacks. It reads `ApkAnalyzerViewModel` with
+`hiltViewModel()` outside `NavDisplay`, so it shares the launcher Activity's instance; inside a nav
+entry the same call would create a second instance in that entry's store.
+
+`ui/PromptEffect.kt`, called once from `ApkAnalyzerApp`, hosts the unasked popups from
+`core:common`'s `prompt/`. A main-tab visit is time on a
+top-level key while the app is at least started; the open support sheet counts as part of the visit
+whatever the lifecycle, so returning to it never starts a new one. Each visit asks for at most one
+prompt and maps its `Prompt` to how it is shown. The external-APK host shows none.
 
 The external-APK Activity has its own Navigation 3 host and document task. Keep its temporary APK
 ownership and back-stack lifecycle independent from the launcher Activity.

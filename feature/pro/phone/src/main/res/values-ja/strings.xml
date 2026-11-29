@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pro_continue_free">無料で続ける</string>
     <string name="pro_restore">購入を復元</string>
     <string name="pro_unavailable">購入するには、このデバイスに Google Play が必要です。</string>
     <string name="pro_failed">Google Play に接続できませんでした。もう一度お試しください。</string>

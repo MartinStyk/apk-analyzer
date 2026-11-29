@@ -42,6 +42,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.signing.AppSigningRepository
 import sk.styk.martin.apkanalyzer.core.apps.api.usagestats.UsageStatsRepository
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.core.common.coroutines.combine
+import sk.styk.martin.apkanalyzer.core.common.prompt.SessionAccomplishments
 import sk.styk.martin.apkanalyzer.core.entitlements.api.Entitlement
 import sk.styk.martin.apkanalyzer.core.entitlements.api.EntitlementsRepository
 import sk.styk.martin.apkanalyzer.feature.appexport.phone.apps.AppSelection
@@ -62,6 +63,7 @@ internal class InventoryExportViewModel @AssistedInject constructor(
     entitlementsRepository: EntitlementsRepository,
     appSigningRepository: AppSigningRepository,
     dispatcherProvider: DispatcherProvider,
+    private val sessionAccomplishments: SessionAccomplishments,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -303,6 +305,7 @@ internal class InventoryExportViewModel @AssistedInject constructor(
         selection: InventorySelection,
     ) {
         inventoryExportPreferences.saveSelection(selection)
+        sessionAccomplishments.record()
         deliver(completed, destination, selection.format)
     }
 

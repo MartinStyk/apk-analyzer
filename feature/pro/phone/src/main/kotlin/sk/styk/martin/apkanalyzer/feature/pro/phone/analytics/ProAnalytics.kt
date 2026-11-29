@@ -51,6 +51,8 @@ private val PaywallReason.analyticsValue: String
         }
 
         PaywallReason.Settings -> "settings"
+
+        PaywallReason.SupportPrompt -> "support_prompt"
     }
 
 private val PurchaseResult.analyticsValue: String

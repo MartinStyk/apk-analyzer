@@ -217,9 +217,10 @@ Modules live under `app/`, `tv/`, `core/<name>/`, and `feature/<name>/{api,domai
   compiler, so never put a `MutableList`, `ArrayList`, or other mutable collection there — Compose
   would miss in-place changes. `@Immutable` on State data classes; `@Stable` on non-data classes
   used as Composable parameters.
-* Every file with `@Composable` functions has `@Preview` functions: `private`, suffixed `Preview`,
+* Every file with `@Composable` functions that draw UI has `@Preview` functions: `private`, suffixed `Preview`,
   wrapped in `ApkAnalyzerTheme { }` (`ApkAnalyzerTvTheme { }` in TV code), with realistic sample data. Preview the stateless content
-  composable, never the ViewModel-dependent screen.
+  composable, never the ViewModel-dependent screen. A composable that draws nothing, such as a
+  `*Effect` that only runs effects, needs no preview.
 * Composable callbacks are present tense — `onClick`, `onSelectItem`, `onBack`. Never
   `onClicked`, `onItemSelected`, `onBackPressed`.
 * **`LazyColumn` item keys must be unique across the whole list, not per section.** A sectioned list

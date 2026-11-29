@@ -26,6 +26,7 @@ import sk.styk.martin.apkanalyzer.feature.pro.api.ProSheetResult
 import sk.styk.martin.apkanalyzer.feature.pro.phone.analytics.ProAnalytics
 import sk.styk.martin.apkanalyzer.feature.pro.phone.analytics.ProAnalyticsEvent
 import sk.styk.martin.apkanalyzer.feature.pro.phone.analytics.RestoreOutcome
+import sk.styk.martin.apkanalyzer.feature.pro.phone.support.SupportPromptSession
 
 @HiltViewModel(assistedFactory = ProViewModel.Factory::class)
 internal class ProViewModel @AssistedInject constructor(
@@ -33,6 +34,7 @@ internal class ProViewModel @AssistedInject constructor(
     private val entitlementsRepository: EntitlementsRepository,
     private val appHistoryRepository: AppHistoryRepository,
     private val analytics: ProAnalytics,
+    supportPromptSession: SupportPromptSession,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -50,6 +52,7 @@ internal class ProViewModel @AssistedInject constructor(
 
     init {
         analytics.track(ProAnalyticsEvent.Opened(reason))
+        supportPromptSession.recordPaywallShown()
         viewModelScope.launch {
             entitlementsRepository.entitlements().first { Entitlement.Pro in it }
             close(ProEvent.Close)
@@ -74,6 +77,7 @@ internal class ProViewModel @AssistedInject constructor(
             is ProAction.Unlock -> unlock(action.activity)
             ProAction.Restore -> restore()
             ProAction.ExportBasicsOnly -> close(ProEvent.CloseWithResult(ProSheetResult.ExportBasicsOnly))
+            ProAction.Dismiss -> close(ProEvent.Close)
         }
     }
 

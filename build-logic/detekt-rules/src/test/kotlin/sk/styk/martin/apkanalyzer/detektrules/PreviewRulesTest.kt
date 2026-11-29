@@ -82,7 +82,9 @@ class PreviewRulesTest {
     fun `Given a public composable without a preview When linting presence Then it is reported`() {
         val code = """
             @Composable
-            fun SettingsContent(state: SettingsState, modifier: Modifier = Modifier) = Unit
+            fun SettingsContent(state: SettingsState, modifier: Modifier = Modifier) {
+                Text(text = state.title, modifier = modifier)
+            }
         """.trimIndent()
 
         val findings = previewPresence.lint(code)
@@ -95,7 +97,9 @@ class PreviewRulesTest {
     fun `Given a public composable with a PreviewLightDark preview When linting presence Then nothing is reported`() {
         val code = """
             @Composable
-            fun SettingsContent(state: SettingsState, modifier: Modifier = Modifier) = Unit
+            fun SettingsContent(state: SettingsState, modifier: Modifier = Modifier) {
+                Text(text = state.title, modifier = modifier)
+            }
 
             @PreviewLightDark
             @Composable
@@ -107,6 +111,53 @@ class PreviewRulesTest {
         val findings = previewPresence.lint(code)
 
         findings.shouldBeEmpty()
+    }
+
+    @Test
+    fun `Given a composable that only runs effects When linting presence Then nothing is reported`() {
+        val code = """
+            @Composable
+            internal fun PromptEffect(isVisible: Boolean, onAction: (PromptAction) -> Unit) {
+                val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+                LaunchedEffect(isVisible, lifecycleState) {
+                    onAction(PromptAction.VisibilityChange(isVisible && lifecycleState.isAtLeast(Lifecycle.State.STARTED)))
+                }
+            }
+        """.trimIndent()
+
+        val findings = previewPresence.lint(code)
+
+        findings.shouldBeEmpty()
+    }
+
+    @Test
+    fun `Given an effect block that builds a key When linting presence Then nothing is reported`() {
+        val code = """
+            @Composable
+            fun SupportPromptEffect(navigator: Navigator) {
+                LaunchedEffect(Unit) {
+                    navigator.navigate(ProNavKey(PaywallReason.SupportPrompt))
+                }
+            }
+        """.trimIndent()
+
+        val findings = previewPresence.lint(code)
+
+        findings.shouldBeEmpty()
+    }
+
+    @Test
+    fun `Given a composable that only calls its content slot When linting presence Then it is reported`() {
+        val code = """
+            @Composable
+            fun SettingsFrame(content: @Composable () -> Unit) {
+                content()
+            }
+        """.trimIndent()
+
+        val findings = previewPresence.lint(code)
+
+        findings shouldHaveSize 1
     }
 
     @Test

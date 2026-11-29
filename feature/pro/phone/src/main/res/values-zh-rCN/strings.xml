@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="pro_continue_free">继续免费使用</string>
     <string name="pro_restore">恢复购买</string>
     <string name="pro_unavailable">需要在此设备上安装 Google Play 才能购买。</string>
     <string name="pro_failed">无法连接到 Google Play。请重试。</string>

@@ -9,6 +9,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
+import sk.styk.martin.apkanalyzer.core.common.prompt.PromptCheck
 import javax.inject.Singleton
 
 @Module
@@ -22,6 +24,10 @@ internal interface ReviewModule {
     @Binds
     @Singleton
     fun bindInAppReviewLauncher(impl: InAppReviewLauncherImpl): InAppReviewLauncher
+
+    @Binds
+    @IntoSet
+    fun bindReviewPromptCheck(impl: ReviewPromptCheck): PromptCheck
 
     companion object {
         @Provides

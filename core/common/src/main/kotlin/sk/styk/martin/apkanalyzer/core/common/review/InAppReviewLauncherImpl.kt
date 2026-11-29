@@ -9,18 +9,11 @@ import javax.inject.Inject
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-internal class InAppReviewLauncherImpl @Inject constructor(
-    private val reviewManager: ReviewManager,
-    private val reviewEligibilityTracker: ReviewEligibilityTracker,
-) : InAppReviewLauncher {
+internal class InAppReviewLauncherImpl @Inject constructor(private val reviewManager: ReviewManager) : InAppReviewLauncher {
 
-    override suspend fun launchReviewFlow(activity: Activity): Result<Unit> {
-        val result = runCatchingCancellable {
-            val reviewInfo = requestReviewInfo()
-            launchFlow(activity, reviewInfo)
-        }
-        reviewEligibilityTracker.recordPromptShown()
-        return result
+    override suspend fun launchReviewFlow(activity: Activity): Result<Unit> = runCatchingCancellable {
+        val reviewInfo = requestReviewInfo()
+        launchFlow(activity, reviewInfo)
     }
 
     private suspend fun requestReviewInfo(): ReviewInfo = suspendCancellableCoroutine { continuation ->

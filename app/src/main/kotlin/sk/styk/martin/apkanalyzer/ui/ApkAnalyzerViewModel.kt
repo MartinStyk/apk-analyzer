@@ -4,13 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import sk.styk.martin.apkanalyzer.core.common.review.ReviewEligibilityTracker
+import sk.styk.martin.apkanalyzer.core.common.prompt.PromptCoordinator
+import sk.styk.martin.apkanalyzer.core.common.review.InAppReviewLauncher
 import sk.styk.martin.apkanalyzer.core.common.settings.Key
 import sk.styk.martin.apkanalyzer.core.common.settings.PersistenceRepository
 import sk.styk.martin.apkanalyzer.core.featureflags.api.FeatureFlag
@@ -21,7 +24,8 @@ import javax.inject.Inject
 internal class ApkAnalyzerViewModel @Inject constructor(
     persistenceRepository: PersistenceRepository,
     featureFlagRepository: FeatureFlagRepository,
-    private val reviewEligibilityTracker: ReviewEligibilityTracker,
+    private val promptCoordinator: PromptCoordinator,
+    private val inAppReviewLauncher: InAppReviewLauncher,
 ) : ViewModel() {
     val state: StateFlow<ApkAnalyzerState> =
         combine(
@@ -43,11 +47,20 @@ internal class ApkAnalyzerViewModel @Inject constructor(
     private val eventChannel = Channel<ApkAnalyzerEvent>(Channel.BUFFERED)
     internal val events = eventChannel.receiveAsFlow()
 
+    private val isMainTabVisible = MutableStateFlow(false)
+
     init {
         viewModelScope.launch {
-            reviewEligibilityTracker.reviewPromptRequests.collect {
-                eventChannel.send(ApkAnalyzerEvent.RequestReview)
+            isMainTabVisible.collectLatest { isVisible ->
+                if (isVisible) eventChannel.send(ApkAnalyzerEvent.ShowPrompt(promptCoordinator.awaitDuePrompt()))
             }
+        }
+    }
+
+    fun onAction(action: ApkAnalyzerAction) {
+        when (action) {
+            is ApkAnalyzerAction.MainTabVisibilityChange -> isMainTabVisible.value = action.isVisible
+            is ApkAnalyzerAction.LaunchPlayReview -> viewModelScope.launch { inAppReviewLauncher.launchReviewFlow(action.activity) }
         }
     }
 }

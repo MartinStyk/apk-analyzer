@@ -16,8 +16,9 @@ The build-backed implementation declares defaults explicitly:
 | Phone debug | On | On | On |
 | TV debug | On | Off | Off |
 
-`Pro` gates only the Pro entry point that isn't tied to a gated feature: the Settings Pro row. What
-Changed and Export open the Pro sheet regardless, since those features ship together with Pro.
+`Pro` gates only the Pro entry points that aren't tied to a gated feature: the Settings Pro row and
+the after-update support prompt. What Changed and Export open the Pro sheet regardless, since those
+features ship together with Pro.
 
 Only phone debug builds read persisted overrides. TV always uses build defaults, even when old
 phone overrides remain on disk. There is no support policy or support metadata in the editor.

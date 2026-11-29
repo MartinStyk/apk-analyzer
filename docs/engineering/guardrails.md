@@ -30,7 +30,7 @@ unit-test and test-fixture sources.
 | `ImplModuleVisibility` | Every top-level declaration in a core implementation module (`core/<name>/<impl>`, anything but `api`) is `private` or `internal` |
 | `SingletonRepositoryBinding` | `@Binds` for a Repository or Manager is scoped `@Singleton` |
 | `SealedMemberDataObject` | Objects implementing a sealed type are `data object`s |
-| `PreviewPresence`, `PreviewShape` | Files with non-private composables have previews; previews end in `Preview` and wrap the app theme |
+| `PreviewPresence`, `PreviewShape` | Files with non-private composables that draw UI have previews; previews end in `Preview` and wrap the app theme. A composable draws when it calls a receiver-less PascalCase function other than an `*Effect`, or a `@Composable` slot parameter; calls inside an `*Effect` block don't count |
 | `NoRawColor` | No raw colors outside the design system |
 | `HardcodedComposeString` | No string literals as user-facing text in Composables |
 
