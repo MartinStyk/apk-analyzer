@@ -14,7 +14,7 @@ internal val UNCOMPRESSED_APP_HISTORY_DATABASE_NAMES = listOf("app_history.db", 
 
 @Database(
     entities = [AppHistorySnapshotEntity::class, AppHistoryBlobEntity::class, AppHistoryDeviceEntity::class],
-    version = 2,
+    version = 1,
     exportSchema = true,
 )
 internal abstract class AppHistoryDatabase : RoomDatabase() {
@@ -22,6 +22,3 @@ internal abstract class AppHistoryDatabase : RoomDatabase() {
     abstract fun appHistoryWriteDao(): AppHistoryWriteDao
     abstract fun appHistoryReadDao(): AppHistoryReadDao
 }
-
-internal fun RoomDatabase.Builder<AppHistoryDatabase>.withAppHistoryMigrations(): RoomDatabase.Builder<AppHistoryDatabase> =
-    fallbackToDestructiveMigrationFrom(dropAllTables = true, 1)

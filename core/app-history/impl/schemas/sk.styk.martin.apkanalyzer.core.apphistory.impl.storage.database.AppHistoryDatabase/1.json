@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "1fe4a2d126ee67a7cea452cd18f11a96",
+    "identityHash": "b32b542d865d902fa502c2e3b2416d9f",
     "entities": [
       {
         "tableName": "app_history_snapshot",
@@ -207,25 +207,17 @@
         },
         "indices": [
           {
-            "name": "index_app_history_snapshot_packageName_capturedAt_lastUpdateTime_firstInstallTime",
+            "name": "index_app_history_snapshot_deviceId_packageName_capturedAt_lastUpdateTime_firstInstallTime",
             "unique": true,
             "columnNames": [
+              "deviceId",
               "packageName",
               "capturedAt",
               "lastUpdateTime",
               "firstInstallTime"
             ],
             "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_app_history_snapshot_packageName_capturedAt_lastUpdateTime_firstInstallTime` ON `${TABLE_NAME}` (`packageName`, `capturedAt`, `lastUpdateTime`, `firstInstallTime`)"
-          },
-          {
-            "name": "index_app_history_snapshot_deviceId",
-            "unique": false,
-            "columnNames": [
-              "deviceId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_app_history_snapshot_deviceId` ON `${TABLE_NAME}` (`deviceId`)"
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_app_history_snapshot_deviceId_packageName_capturedAt_lastUpdateTime_firstInstallTime` ON `${TABLE_NAME}` (`deviceId`, `packageName`, `capturedAt`, `lastUpdateTime`, `firstInstallTime`)"
           }
         ],
         "foreignKeys": [
@@ -244,14 +236,8 @@
       },
       {
         "tableName": "app_history_blob",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`packageName` TEXT NOT NULL, `hash` INTEGER NOT NULL, `content` BLOB NOT NULL, PRIMARY KEY(`packageName`, `hash`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`hash` INTEGER NOT NULL, `content` BLOB NOT NULL, PRIMARY KEY(`hash`))",
         "fields": [
-          {
-            "fieldPath": "packageName",
-            "columnName": "packageName",
-            "affinity": "TEXT",
-            "notNull": true
-          },
           {
             "fieldPath": "hash",
             "columnName": "hash",
@@ -268,14 +254,13 @@
         "primaryKey": {
           "autoGenerate": false,
           "columnNames": [
-            "packageName",
             "hash"
           ]
         }
       },
       {
         "tableName": "app_history_device",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`deviceId` TEXT NOT NULL, `firstSeenAt` INTEGER NOT NULL, `manufacturer` TEXT NOT NULL, `model` TEXT NOT NULL, PRIMARY KEY(`deviceId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`deviceId` TEXT NOT NULL, `firstSeenAt` INTEGER NOT NULL, `manufacturer` TEXT NOT NULL, `model` TEXT NOT NULL, `name` TEXT, PRIMARY KEY(`deviceId`))",
         "fields": [
           {
             "fieldPath": "deviceId",
@@ -300,6 +285,11 @@
             "columnName": "model",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -312,7 +302,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1fe4a2d126ee67a7cea452cd18f11a96')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b32b542d865d902fa502c2e3b2416d9f')"
     ]
   }
 }
