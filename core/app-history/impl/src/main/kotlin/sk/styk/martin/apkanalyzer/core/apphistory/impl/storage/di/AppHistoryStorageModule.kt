@@ -12,7 +12,6 @@ import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.AppHisto
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.AppHistoryGateDao
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.AppHistoryReadDao
 import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.AppHistoryWriteDao
-import sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.withAppHistoryMigrations
 import javax.inject.Singleton
 
 @Module
@@ -21,7 +20,7 @@ internal class AppHistoryStorageModule {
     @Provides
     @Singleton
     fun provideAppHistoryDatabase(@ApplicationContext context: Context): AppHistoryDatabase =
-        Room.databaseBuilder(context, AppHistoryDatabase::class.java, APP_HISTORY_DATABASE_NAME).withAppHistoryMigrations().build()
+        Room.databaseBuilder(context, AppHistoryDatabase::class.java, APP_HISTORY_DATABASE_NAME).build()
 
     @Provides
     fun provideAppHistoryGateDao(database: AppHistoryDatabase): AppHistoryGateDao = database.appHistoryGateDao()

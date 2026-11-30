@@ -346,9 +346,7 @@ can inner join it. The restore merge inserts staged devices before staged snapsh
 reason, skipping devices the live database already has.
 
 The history screens name another phone by `name`, or by manufacturer and model when it has none
-(the model alone when it already starts with the manufacturer). `name` arrived with database
-version 2, which drops a version 1 database instead of migrating it: history was still behind
-debug-only flags, and the next reconciliation sweep recaptures every installed app.
+(the model alone when it already starts with the manufacturer).
 
 ## Field Audit
 

@@ -509,12 +509,12 @@ ones the live database already has, because staged snapshots reference them thro
 foreign key.
 
 **Every migration must also apply to the staging database.** The staging file is a backup from
-whatever app version wrote it, so it can hold an older schema. `withAppHistoryMigrations()` in
-`AppHistoryDatabase.kt` is the one migration setup the live, staging, and export/import builders all
-apply; add every future migration there. Version 2 added `app_history_device.name`, made one per-phone unique
-snapshot index the table's only index, and keyed blobs by hash alone, shared across apps; it drops a
-version 1 database instead of migrating it, so a version 1 live database opens empty and a version 1
-backup merges nothing. The schema is exported to `core/app-history/schemas/` for writing migrations. Blobs insert IGNORE-on-conflict, safe because they're
+whatever app version wrote it, so it can hold an older schema. The live, staging, and export/import
+builders in this module must share one migration setup: when the first migration arrives, add it as
+one `RoomDatabase.Builder<AppHistoryDatabase>` extension in `AppHistoryDatabase.kt` that all three
+builders apply. Version 1 is the first schema any release created on a user's device, so it is a
+production contract and needs a real migration, never a destructive fallback. The schema is exported
+to `core/app-history/impl/schemas/` for writing migrations. Blobs insert IGNORE-on-conflict, safe because they're
 content-addressed by `hash`. Snapshots also insert IGNORE-on-conflict, relying on the
 table's `UNIQUE(deviceId, packageName, capturedAt, lastUpdateTime, firstInstallTime)` index to skip ones the live database
 already has — but only after resetting each row's `id` to `0` first, never carrying a foreign
@@ -614,9 +614,8 @@ least one inserted snapshot is the user-facing result, so importing the same fil
 Unlike the Auto Backup restore, nothing is retried later: every failure deletes the copy, and
 packages merged before a failure stay, which is harmless because the merge is idempotent. Transfer
 files live outside the databases directory so Auto Backup never carries them. A `Mutex` serializes
-export and import. Like the restore staging file, the transfer database opens with
-`withAppHistoryMigrations()`, so an older export goes through the same migrations; a version 1
-export is dropped and imports nothing.
+export and import. Like the restore staging file, the transfer database must open with the same
+migrations as the live database, so an older export goes through them.
 
 ## Module Wiring
 
