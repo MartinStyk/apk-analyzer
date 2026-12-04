@@ -1,5 +1,7 @@
 package sk.styk.martin.apkanalyzer.feature.appdetail.phone.trackers
 
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.TrackerCategoryFilter
+
 internal sealed interface TrackersAction {
     data object Back : TrackersAction
 

@@ -3,10 +3,8 @@ package sk.styk.martin.apkanalyzer.feature.appdetail.tv.appcomponents
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,19 +38,17 @@ import sk.styk.martin.apkanalyzer.core.common.util.sendForeignBroadcast
 import sk.styk.martin.apkanalyzer.core.common.util.startForeignActivity
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
-import sk.styk.martin.apkanalyzer.core.designsystem.tv.components.FilterChip
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.components.Icon
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.components.InfoListItem
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.components.Text
-import sk.styk.martin.apkanalyzer.core.designsystem.tv.focus.RestorableFocus
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.focus.rememberRestorableFocus
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.focus.restorableFocus
-import sk.styk.martin.apkanalyzer.core.designsystem.tv.modifier.bleedHorizontally
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.theme.ApkAnalyzerTvTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.iconReference
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.DetailPane
+import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.FilterChipRow
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.ListDetailScaffold
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.ListSectionHeader
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.PaneField
@@ -159,7 +155,16 @@ private fun LoadedContent(
         appName = appName,
         appReference = appReference,
         selected = selected,
-        controls = { ScopeChips(state = state, focus = focus, onAction = onAction) },
+        controls = {
+            FilterChipRow(
+                options = state.scopeOptions,
+                isSelected = { it.scope == state.scope },
+                key = { scopeKey(it.scope) },
+                label = { stringResource(R.string.tv_label_count, it.scope.label(), it.count) },
+                onSelect = { onAction(TvComponentsAction.SelectScope(it.scope)) },
+                focus = focus,
+            )
+        },
         detail = { item, paneModifier -> ComponentPane(item = item, modifier = paneModifier) },
     ) {
         if (components.isEmpty()) {
@@ -186,28 +191,6 @@ private fun LoadedContent(
                     },
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun ScopeChips(
-    state: TvComponentsState.Loaded,
-    focus: RestorableFocus,
-    onAction: (TvComponentsAction) -> Unit,
-) {
-    LazyRow(
-        modifier = Modifier.bleedHorizontally(ChipBleed),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        contentPadding = PaddingValues(horizontal = ChipBleed, vertical = 4.dp),
-    ) {
-        items(state.scopeOptions, key = { scopeKey(it.scope) }) { option ->
-            FilterChip(
-                selected = option.scope == state.scope,
-                onClick = { onAction(TvComponentsAction.SelectScope(option.scope)) },
-                label = stringResource(R.string.tv_label_count, option.scope.label(), option.count),
-                modifier = Modifier.restorableFocus(focus, scopeKey(option.scope)),
-            )
         }
     }
 }
@@ -394,7 +377,7 @@ private fun TvComponentItem.summary(): String = when {
 
 @Composable
 private fun TvComponentScope.label(): String = when (this) {
-    TvComponentScope.All -> stringResource(R.string.tv_components_scope_all)
+    TvComponentScope.All -> stringResource(R.string.tv_scope_all)
     is TvComponentScope.Only -> stringResource(kind.sectionLabelRes)
 }
 
@@ -408,7 +391,6 @@ private fun scopeKey(scope: TvComponentScope) = when (scope) {
 
 private const val FRAMEWORK_ACTION_PREFIX = "android.intent.action."
 private const val FRAMEWORK_CATEGORY_PREFIX = "android.intent.category."
-private val ChipBleed = 16.dp
 
 @Preview(device = Devices.TV_1080p, showBackground = true, backgroundColor = 0xFF000000)
 @Composable

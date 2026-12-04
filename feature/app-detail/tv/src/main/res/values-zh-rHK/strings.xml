@@ -11,7 +11,7 @@
     <string name="tv_app_detail_permissions_none">未要求任何權限</string>
     <string name="tv_label_count">%1$s · %2$d</string>
     <string name="tv_permissions_empty">此應用程式未要求任何權限。</string>
-    <string name="tv_components_scope_all">全部</string>
+    <string name="tv_scope_all">全部</string>
     <string name="tv_components_no_components">此應用程式未宣告任何元件。</string>
     <string name="tv_components_intent_filter_title">請求 %1$d</string>
     <string name="tv_components_launch_hint">按 OK 啟動此元件</string>
@@ -40,4 +40,6 @@
     <plurals name="tv_app_detail_optional_count">
         <item quantity="other">%1$d 項可選功能</item>
     </plurals>
+    <string name="tv_trackers_website">網站</string>
+    <string name="tv_trackers_exodus_page">Exodus Privacy 頁面</string>
 </resources>

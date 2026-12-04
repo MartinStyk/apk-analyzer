@@ -17,6 +17,7 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.tv.permissions.TvPermissions
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.relatedapps.TvRelatedAppsScreen
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.requirements.TvRequirementsScreen
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.splitapks.TvSplitApksScreen
+import sk.styk.martin.apkanalyzer.feature.appdetail.tv.trackers.TvTrackersScreen
 
 fun EntryProviderScope<NavKey>.tvAppDetailEntries(navigator: Navigator) {
     entry<AppDetailNavKey>(metadata = slideFromEndEntryMetadata()) { key ->
@@ -26,6 +27,7 @@ fun EntryProviderScope<NavKey>.tvAppDetailEntries(navigator: Navigator) {
             onNavigateToPermissions = { appName, permissionName ->
                 navigator.navigate(TvPermissionsNavKey(key.detailInput, appName, permissionName))
             },
+            onNavigateToTrackers = { appName -> navigator.navigate(TvTrackersNavKey(key.detailInput, appName)) },
             onNavigateToComponents = { appName -> navigator.navigate(TvComponentsNavKey(key.detailInput, appName)) },
             onNavigateToCertificates = { appName -> navigator.navigate(TvCertificatesNavKey(key.detailInput, appName)) },
             onNavigateToRequirements = { appName -> navigator.navigate(TvRequirementsNavKey(key.detailInput, appName)) },
@@ -67,6 +69,10 @@ fun EntryProviderScope<NavKey>.tvAppDetailEntries(navigator: Navigator) {
             appName = key.appName,
             initialPermissionName = key.permissionName,
         )
+    }
+
+    entry<TvTrackersNavKey>(metadata = slideFromEndEntryMetadata()) { key ->
+        TvTrackersScreen(appDetailInput = key.detailInput, appName = key.appName)
     }
 
     entry<TvComponentsNavKey>(metadata = slideFromEndEntryMetadata()) { key ->

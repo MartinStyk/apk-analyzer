@@ -11,7 +11,7 @@
     <string name="tv_app_detail_permissions_none">Không có quyền nào được yêu cầu</string>
     <string name="tv_label_count">%1$s · %2$d</string>
     <string name="tv_permissions_empty">Ứng dụng này không yêu cầu quyền nào.</string>
-    <string name="tv_components_scope_all">Tất cả</string>
+    <string name="tv_scope_all">Tất cả</string>
     <string name="tv_components_no_components">Ứng dụng này không khai báo thành phần nào.</string>
     <string name="tv_components_intent_filter_title">Yêu cầu %1$d</string>
     <string name="tv_components_launch_hint">Nhấn OK để khởi chạy thành phần này</string>
@@ -40,4 +40,6 @@
     <plurals name="tv_app_detail_optional_count">
         <item quantity="other">%1$d tùy chọn</item>
     </plurals>
+    <string name="tv_trackers_website">Trang web</string>
+    <string name="tv_trackers_exodus_page">Trang Exodus Privacy</string>
 </resources>

@@ -3,6 +3,7 @@ package sk.styk.martin.apkanalyzer.feature.appdetail.phone.trackers
 import androidx.compose.runtime.Immutable
 import sk.styk.martin.apkanalyzer.core.trackers.api.DetectedTracker
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.TrackerCategoryFilter
 
 @Immutable
 internal sealed interface TrackersState {

@@ -174,4 +174,23 @@
         <item quantity="other">Được chia sẻ với %1$d ứng dụng đã cài đặt khác</item>
     </plurals>
     <string name="related_apps_empty">Không có ứng dụng đã cài đặt nào khác khớp.</string>
+    <string name="trackers_title">Trình theo dõi</string>
+    <string name="trackers_scanning">Đang kiểm tra trình theo dõi…</string>
+    <string name="trackers_none_found">Không tìm thấy trình theo dõi đã biết nào</string>
+    <string name="trackers_failed">Không thể kiểm tra trình theo dõi trong ứng dụng này</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="other">%1$s và %2$d trình theo dõi khác</item>
+    </plurals>
+    <string name="trackers_explanation">Hiển thị các trình theo dõi đã biết có mã nằm trong ứng dụng này. Tìm thấy một trình theo dõi không có nghĩa là ứng dụng sử dụng nó hoặc thu thập dữ liệu bằng nó. Không thể phát hiện trình theo dõi đã bị đổi tên hoặc bị ẩn.</string>
+    <plurals name="trackers_heading">
+        <item quantity="other">Chứa %d trình theo dõi đã biết</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="other">Đang hiển thị %1$d/%2$d trình theo dõi</item>
+    </plurals>
+    <string name="trackers_empty_explanation">Ứng dụng này vẫn có thể chứa trình theo dõi đã bị đổi tên hoặc bị ẩn.</string>
+    <string name="trackers_credit">Danh sách trình theo dõi của Exodus Privacy, theo giấy phép Open Database License</string>
+    <string name="trackers_detail_categories">Danh mục</string>
+    <string name="trackers_detail_code">Mã tìm thấy trong ứng dụng này</string>
+    <string name="trackers_detail_code_explanation">Các tên trong mã của ứng dụng này khớp với trình theo dõi này.</string>
 </resources>

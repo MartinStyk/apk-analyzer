@@ -311,26 +311,7 @@
     <string name="app_history_signer_explanation">この署名証明書に記載された組織または個人です。ここには誰でも任意の名前を書けるため、鍵を識別するのは下のフィンガープリントです。</string>
     <string name="app_history_not_recorded">このバージョンでは記録なし</string>
     <string name="app_history_not_recorded_explanation">Apk Analyzer はこのバージョンでこれを記録できなかったため、内容は分かりません。</string>
-    <string name="trackers_title">トラッカー</string>
-    <string name="trackers_scanning">トラッカーを確認しています…</string>
-    <string name="trackers_none_found">既知のトラッカーは見つかりませんでした</string>
-    <string name="trackers_failed">このアプリのトラッカーを確認できませんでした</string>
-    <plurals name="trackers_preview_more">
-        <item quantity="other">%1$s、他 %2$d 件</item>
-    </plurals>
-    <string name="trackers_explanation">このアプリにコードが含まれている既知のトラッカーを表示します。見つかっても、アプリがそれを使用している、またはそれでデータを収集しているとは限りません。名前が変更されたトラッカーや隠されたトラッカーは検出できません。</string>
     <string name="trackers_filter_category">カテゴリ</string>
-    <plurals name="trackers_heading">
-        <item quantity="other">既知のトラッカーを %d 件含んでいます</item>
-    </plurals>
-    <plurals name="trackers_heading_filtered">
-        <item quantity="other">%2$d 件中 %1$d 件を表示</item>
-    </plurals>
-    <string name="trackers_empty_explanation">名前が変更されたトラッカーや隠されたトラッカーが含まれている可能性はあります。</string>
-    <string name="trackers_credit">トラッカーリスト: Exodus Privacy 提供、Open Database License で公開</string>
-    <string name="trackers_detail_categories">カテゴリ</string>
-    <string name="trackers_detail_code">このアプリで見つかったコード</string>
-    <string name="trackers_detail_code_explanation">このアプリのコード内で、このトラッカーと一致する名前です。</string>
     <string name="trackers_detail_open_website">%1$s を開く</string>
     <string name="trackers_detail_exodus">Exodus Privacy で表示</string>
 </resources>

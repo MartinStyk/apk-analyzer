@@ -531,7 +531,7 @@ hardware-only, exactly as it is today.
 
 Known tracker SDKs whose code is in the app, from `core:trackers`, which matches the app's DEX class
 names against the bundled [Exodus Privacy](https://exodus-privacy.eu.org) tracker list. Free, for
-installed apps and APK files.
+installed apps and APK files, on phone and Android TV.
 
 ```
 ┌──────────────────────────────────────────┐
@@ -574,6 +574,33 @@ installed apps and APK files.
   evidence, the tracker's website, and its Exodus Privacy page.
 - **Recorded versions** have no APK to scan. The card is hidden and the screen says the data was not
   recorded until app history records trackers.
+
+**On Android TV** the hub card sits after Permissions in the section grid, which pushes Manifest to a
+third row. Besides the names it states the count ("Contains 7 known trackers"), and its "none found"
+line keeps the renamed-or-hidden caveat. The screen follows the TV list-and-detail pattern:
+
+```
+┌───────────────────────────────┬──────────────────────────────┐
+│ ◉ Trackers                    │ ◎ AppsFlyer                  │
+│   Spotify                     │ Categories                   │
+│ Shows known trackers whose …  │   Advertising                │
+│ [All · 7] [Advertising · 3] … │   Built to show ads, or …    │  single-choice chips
+│ CONTAINS 7 KNOWN TRACKERS     │ Code found in this app       │
+│ ◎ AppsFlyer                   │   com.appsflyer              │  focus a row = its pane
+│   Advertising, Analytics      │ Website                      │
+│ ◎ Facebook Login              │   www.appsflyer.com          │  addresses as text,
+│   No category                 │ Exodus Privacy page          │  nothing to open
+│ Tracker list by Exodus … ·    │   reports.exodus-privacy.eu… │
+│ exodus-privacy.eu.org         │                              │  credit pinned below list
+└───────────────────────────────┴──────────────────────────────┘
+```
+
+- **No browser assumed.** Many TVs have none, so the website, the Exodus Privacy page, and the credit
+  show their addresses as text rather than buttons.
+- **One category at a time.** A D-pad suits single-choice chips with counts, like Components' scope
+  chips; a tracker in two categories appears under both and once under All. Rows with no category say
+  "No category" because a TV row always shows a second line.
+- **No copy.** TV has no copy action anywhere, so the row's OK does nothing; focusing it explains it.
 
 ---
 

@@ -74,6 +74,7 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.AppDetailInsi
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.SensitiveAccess
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.label
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.labelRes
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.AppDetailTrackersStatus
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.appcomponents.icon
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionLoading
@@ -88,6 +89,7 @@ internal fun TvAppDetailScreen(
     appDetailInput: AppDetailInput,
     onNavigateToGeneralInfo: (appName: String) -> Unit,
     onNavigateToPermissions: (appName: String, permissionName: String?) -> Unit,
+    onNavigateToTrackers: (appName: String) -> Unit,
     onNavigateToComponents: (appName: String) -> Unit,
     onNavigateToCertificates: (appName: String) -> Unit,
     onNavigateToRequirements: (appName: String) -> Unit,
@@ -111,6 +113,8 @@ internal fun TvAppDetailScreen(
                 is TvAppDetailEvent.NavigateToGeneralInfo -> onNavigateToGeneralInfo(event.appName)
 
                 is TvAppDetailEvent.NavigateToPermissions -> onNavigateToPermissions(event.appName, event.permissionName)
+
+                is TvAppDetailEvent.NavigateToTrackers -> onNavigateToTrackers(event.appName)
 
                 is TvAppDetailEvent.NavigateToComponents -> onNavigateToComponents(event.appName)
 
@@ -155,6 +159,7 @@ private fun LoadedContent(state: TvAppDetailState.Loaded, onAction: (TvAppDetail
             add(PLAY_STORE_KEY)
             state.insights.indices.forEach { add(insightKey(it)) }
             addAll(SECTION_KEYS)
+            if (state.trackers != AppDetailTrackersStatus.Hidden) add(TRACKERS_KEY)
         },
         defaultKey = GENERAL_INFO_KEY,
     )
@@ -205,6 +210,13 @@ private fun LoadedContent(state: TvAppDetailState.Loaded, onAction: (TvAppDetail
                 PermissionsCard(state = state, onClick = {
                     onAction(TvAppDetailAction.OpenPermissions)
                 }, modifier = Modifier.restorableFocus(focus, PERMISSIONS_KEY))
+            }
+            if (state.trackers != AppDetailTrackersStatus.Hidden) {
+                item(key = TRACKERS_KEY) {
+                    TrackersCard(status = state.trackers, onClick = {
+                        onAction(TvAppDetailAction.OpenTrackers)
+                    }, modifier = Modifier.restorableFocus(focus, TRACKERS_KEY))
+                }
             }
             item(key = COMPONENTS_KEY) {
                 ComponentsCard(state = state, onClick = {
@@ -479,12 +491,71 @@ private fun RequirementsCard(
 }
 
 @Composable
-private fun CardLine(text: String) {
+private fun TrackersCard(
+    status: AppDetailTrackersStatus,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SectionCard(onClick = onClick, title = stringResource(DomainR.string.trackers_title), icon = ApkAnalyzerIcons.Tracker, modifier = modifier) {
+        when (status) {
+            AppDetailTrackersStatus.Hidden -> Unit
+
+            AppDetailTrackersStatus.Scanning -> CardLine(text = stringResource(DomainR.string.trackers_scanning))
+
+            AppDetailTrackersStatus.NoneFound -> {
+                StatusLine(icon = ApkAnalyzerIcons.Check, tint = AppTheme.colors.primary, text = stringResource(DomainR.string.trackers_none_found))
+                CardLine(text = stringResource(DomainR.string.trackers_empty_explanation), maxLines = 3)
+            }
+
+            AppDetailTrackersStatus.Failed -> StatusLine(
+                icon = ApkAnalyzerIcons.Warning,
+                tint = AppTheme.colors.warning,
+                text = stringResource(DomainR.string.trackers_failed),
+            )
+
+            is AppDetailTrackersStatus.Found -> {
+                Text(
+                    text = pluralStringResource(DomainR.plurals.trackers_heading, status.totalCount, status.totalCount),
+                    style = AppTheme.typography.titleSmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                val names = status.previewNames.joinToString()
+                Text(
+                    text = if (status.remainingCount > 0) {
+                        pluralStringResource(DomainR.plurals.trackers_preview_more, status.remainingCount, names, status.remainingCount)
+                    } else {
+                        names
+                    },
+                    style = AppTheme.typography.bodyMedium,
+                    color = AppTheme.colors.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusLine(
+    icon: ImageVector,
+    tint: Color,
+    text: String,
+) {
+    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(imageVector = icon, tint = tint, modifier = Modifier.size(20.dp))
+        Text(text = text, style = AppTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun CardLine(text: String, maxLines: Int = 2) {
     Text(
         text = text,
         style = AppTheme.typography.bodyMedium,
         color = AppTheme.colors.onSurfaceVariant,
-        maxLines = 2,
+        maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
     )
 }
@@ -514,6 +585,7 @@ private const val APP_INFO_KEY = "action:app-info"
 private const val PLAY_STORE_KEY = "action:play-store"
 private const val GENERAL_INFO_KEY = "section:general-info"
 private const val PERMISSIONS_KEY = "section:permissions"
+private const val TRACKERS_KEY = "section:trackers"
 private const val COMPONENTS_KEY = "section:components"
 private const val CERTIFICATES_KEY = "section:certificates"
 private const val REQUIREMENTS_KEY = "section:requirements"
@@ -558,9 +630,30 @@ private fun TvAppDetailContentPreview() {
                 requiredFeaturesCount = 3,
                 optionalFeaturesCount = 5,
                 missingRequiredFeaturesCount = 1,
+                trackers = AppDetailTrackersStatus.Found(
+                    previewNames = listOf("Facebook Analytics", "Google AdMob", "Google Firebase Analytics"),
+                    remainingCount = 4,
+                ),
             ),
             onAction = {},
         )
+    }
+}
+
+@Preview(device = Devices.TV_1080p, showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun TvTrackersCardStatesPreview() {
+    ApkAnalyzerTvTheme {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(48.dp)) {
+            listOf(
+                AppDetailTrackersStatus.Scanning,
+                AppDetailTrackersStatus.NoneFound,
+                AppDetailTrackersStatus.Failed,
+                AppDetailTrackersStatus.Found(previewNames = listOf("Google CrashLytics"), remainingCount = 0),
+            ).forEach { status ->
+                TrackersCard(status = status, onClick = {}, modifier = Modifier.width(200.dp))
+            }
+        }
     }
 }
 

@@ -32,12 +32,14 @@ internal fun SectionStateFrame(
     appName: String,
     appReference: AppReference,
     modifier: Modifier = Modifier,
+    footer: (@Composable () -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     AccentBackdrop(accent = rememberAppAccentColor(appReference), strength = SECTION_BACKDROP_STRENGTH, modifier = modifier) {
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 27.dp)) {
             SectionAppHeader(title = title, appName = appName, appReference = appReference)
             Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center, content = content)
+            footer?.invoke()
         }
     }
 }

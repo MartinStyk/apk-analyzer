@@ -11,6 +11,7 @@ import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.AppDetailBadge
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.AppDetailInsight
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.AppDetailTrackersStatus
 import java.time.Instant
 
 internal enum class AppDetailExport {
@@ -34,20 +35,6 @@ internal sealed interface AppDetailHistoryStatus {
 
     @Immutable
     data class Available(val overview: AppHistoryOverview) : AppDetailHistoryStatus
-}
-
-@Immutable
-internal sealed interface AppDetailTrackersStatus {
-    data object Hidden : AppDetailTrackersStatus
-
-    data object Scanning : AppDetailTrackersStatus
-
-    data object NoneFound : AppDetailTrackersStatus
-
-    data object Failed : AppDetailTrackersStatus
-
-    @Immutable
-    data class Found(val previewNames: List<String>, val remainingCount: Int) : AppDetailTrackersStatus
 }
 
 internal enum class OverviewHighlight {

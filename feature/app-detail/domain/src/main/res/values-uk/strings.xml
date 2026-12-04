@@ -204,4 +204,32 @@
         <item quantity="other">Спільна з %1$d іншими встановленими програмами</item>
     </plurals>
     <string name="related_apps_empty">Інших відповідних встановлених програм немає.</string>
+    <string name="trackers_title">Трекери</string>
+    <string name="trackers_scanning">Пошук трекерів…</string>
+    <string name="trackers_none_found">Відомих трекерів не знайдено</string>
+    <string name="trackers_failed">Не вдалося перевірити цю програму на трекери</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="one">%1$s і ще %2$d</item>
+        <item quantity="few">%1$s і ще %2$d</item>
+        <item quantity="many">%1$s і ще %2$d</item>
+        <item quantity="other">%1$s і ще %2$d</item>
+    </plurals>
+    <string name="trackers_explanation">Показує відомі трекери, код яких є в цій програмі. Якщо трекер знайдено, це не означає, що програма його використовує чи збирає з його допомогою дані. Перейменовані або приховані трекери виявити неможливо.</string>
+    <plurals name="trackers_heading">
+        <item quantity="one">Містить %d відомий трекер</item>
+        <item quantity="few">Містить %d відомі трекери</item>
+        <item quantity="many">Містить %d відомих трекерів</item>
+        <item quantity="other">Містить %d відомого трекера</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="one">Показано %1$d з %2$d трекера</item>
+        <item quantity="few">Показано %1$d з %2$d трекерів</item>
+        <item quantity="many">Показано %1$d з %2$d трекерів</item>
+        <item quantity="other">Показано %1$d з %2$d трекера</item>
+    </plurals>
+    <string name="trackers_empty_explanation">Програма все одно може містити перейменовані або приховані трекери.</string>
+    <string name="trackers_credit">Список трекерів від Exodus Privacy за ліцензією Open Database License</string>
+    <string name="trackers_detail_categories">Категорії</string>
+    <string name="trackers_detail_code">Код, знайдений у цій програмі</string>
+    <string name="trackers_detail_code_explanation">Імена в коді цієї програми, що відповідають цьому трекеру.</string>
 </resources>

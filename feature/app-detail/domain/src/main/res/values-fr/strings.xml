@@ -194,4 +194,29 @@
         <item quantity="other">Partagée avec %1$d autres applications installées</item>
     </plurals>
     <string name="related_apps_empty">Aucune autre application installée ne correspond.</string>
+    <string name="trackers_title">Traqueurs</string>
+    <string name="trackers_scanning">Recherche de traqueurs…</string>
+    <string name="trackers_none_found">Aucun traqueur connu trouvé</string>
+    <string name="trackers_failed">Impossible de vérifier les traqueurs de cette application</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="one">%1$s et %2$d autre</item>
+        <item quantity="many">%1$s et %2$d autres</item>
+        <item quantity="other">%1$s et %2$d autres</item>
+    </plurals>
+    <string name="trackers_explanation">Affiche les traqueurs connus dont le code se trouve dans cette application. En trouver un ne signifie pas que l\'application l\'utilise ni qu\'elle collecte des données avec. Les traqueurs renommés ou masqués ne peuvent pas être détectés.</string>
+    <plurals name="trackers_heading">
+        <item quantity="one">Contient %d traqueur connu</item>
+        <item quantity="many">Contient %d traqueurs connus</item>
+        <item quantity="other">Contient %d traqueurs connus</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="one">Affichage de %1$d sur %2$d traqueur</item>
+        <item quantity="many">Affichage de %1$d sur %2$d traqueurs</item>
+        <item quantity="other">Affichage de %1$d sur %2$d traqueurs</item>
+    </plurals>
+    <string name="trackers_empty_explanation">Cette application peut tout de même contenir des traqueurs renommés ou masqués.</string>
+    <string name="trackers_credit">Liste de traqueurs d\'Exodus Privacy, sous licence Open Database License</string>
+    <string name="trackers_detail_categories">Catégories</string>
+    <string name="trackers_detail_code">Code trouvé dans cette application</string>
+    <string name="trackers_detail_code_explanation">Noms dans le code de cette application qui correspondent à ce traqueur.</string>
 </resources>

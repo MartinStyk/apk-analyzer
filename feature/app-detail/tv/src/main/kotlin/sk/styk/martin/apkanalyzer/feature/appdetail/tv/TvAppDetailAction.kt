@@ -8,6 +8,7 @@ internal sealed interface TvAppDetailAction {
     data object OpenPlayStore : TvAppDetailAction
     data object OpenGeneralInfo : TvAppDetailAction
     data object OpenPermissions : TvAppDetailAction
+    data object OpenTrackers : TvAppDetailAction
     data object OpenComponents : TvAppDetailAction
     data object OpenCertificates : TvAppDetailAction
     data object OpenRequirements : TvAppDetailAction

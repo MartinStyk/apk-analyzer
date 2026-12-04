@@ -11,7 +11,7 @@
     <string name="tv_app_detail_permissions_none">요청한 권한 없음</string>
     <string name="tv_label_count">%1$s · %2$d</string>
     <string name="tv_permissions_empty">이 앱은 권한을 요청하지 않습니다.</string>
-    <string name="tv_components_scope_all">전체</string>
+    <string name="tv_scope_all">전체</string>
     <string name="tv_components_no_components">이 앱은 구성 요소를 선언하지 않습니다.</string>
     <string name="tv_components_intent_filter_title">요청 %1$d</string>
     <string name="tv_components_launch_hint">OK 버튼을 눌러 이 구성 요소를 시작하세요</string>
@@ -40,4 +40,6 @@
     <plurals name="tv_app_detail_optional_count">
         <item quantity="other">선택 %1$d개</item>
     </plurals>
+    <string name="tv_trackers_website">웹사이트</string>
+    <string name="tv_trackers_exodus_page">Exodus Privacy 페이지</string>
 </resources>

@@ -174,4 +174,23 @@
         <item quantity="other">Dibagikan dengan %1$d aplikasi terpasang lainnya</item>
     </plurals>
     <string name="related_apps_empty">Tidak ada aplikasi terpasang lain yang cocok.</string>
+    <string name="trackers_title">Pelacak</string>
+    <string name="trackers_scanning">Memeriksa pelacak…</string>
+    <string name="trackers_none_found">Tidak ditemukan pelacak yang dikenal</string>
+    <string name="trackers_failed">Tidak dapat memeriksa pelacak di aplikasi ini</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="other">%1$s dan %2$d lainnya</item>
+    </plurals>
+    <string name="trackers_explanation">Menampilkan pelacak yang dikenal yang kodenya ada di aplikasi ini. Ditemukannya pelacak tidak berarti aplikasi menggunakannya atau mengumpulkan data dengannya. Pelacak yang diganti namanya atau disembunyikan tidak dapat dideteksi.</string>
+    <plurals name="trackers_heading">
+        <item quantity="other">Berisi %d pelacak yang dikenal</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="other">Menampilkan %1$d dari %2$d pelacak</item>
+    </plurals>
+    <string name="trackers_empty_explanation">Aplikasi ini mungkin tetap berisi pelacak yang diganti namanya atau disembunyikan.</string>
+    <string name="trackers_credit">Daftar pelacak oleh Exodus Privacy, di bawah Open Database License</string>
+    <string name="trackers_detail_categories">Kategori</string>
+    <string name="trackers_detail_code">Kode yang ditemukan di aplikasi ini</string>
+    <string name="trackers_detail_code_explanation">Nama dalam kode aplikasi ini yang cocok dengan pelacak ini.</string>
 </resources>

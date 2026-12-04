@@ -30,9 +30,11 @@ import sk.styk.martin.apkanalyzer.core.trackers.api.DetectedTracker
 import sk.styk.martin.apkanalyzer.core.trackers.api.TrackerCategory
 import sk.styk.martin.apkanalyzer.core.trackers.api.explanationRes
 import sk.styk.martin.apkanalyzer.core.trackers.api.labelRes
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.exodusReportUrl
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.DetailField
 import sk.styk.martin.apkanalyzer.core.trackers.api.R as TrackersR
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
 
 @Composable
 internal fun TrackerDetailBottomSheet(
@@ -64,7 +66,7 @@ internal fun TrackerDetailBottomSheet(
             }
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = stringResource(R.string.trackers_detail_categories),
+                text = stringResource(DomainR.string.trackers_detail_categories),
                 style = AppTheme.typography.titleSmall,
                 color = AppTheme.colors.primary,
             )
@@ -85,9 +87,9 @@ internal fun TrackerDetailBottomSheet(
             }
             Spacer(modifier = Modifier.height(12.dp))
             DetailField(
-                label = stringResource(R.string.trackers_detail_code),
+                label = stringResource(DomainR.string.trackers_detail_code),
                 value = tracker.matchedSignatures.joinToString(separator = "\n") { it.trimEnd('.') },
-                explanation = stringResource(R.string.trackers_detail_code_explanation),
+                explanation = stringResource(DomainR.string.trackers_detail_code_explanation),
                 onCopy = onCopy,
             )
             Spacer(modifier = Modifier.height(12.dp))

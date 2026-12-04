@@ -26,9 +26,9 @@ import sk.styk.martin.apkanalyzer.core.designsystem.tv.theme.ApkAnalyzerTvTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.R
 
 @Composable
-internal fun SectionLoading(modifier: Modifier = Modifier) {
+internal fun SectionLoading(modifier: Modifier = Modifier, message: String = stringResource(R.string.tv_app_detail_loading)) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text = stringResource(R.string.tv_app_detail_loading), color = AppTheme.colors.onSurfaceVariant)
+        Text(text = message, color = AppTheme.colors.onSurfaceVariant)
     }
 }
 
@@ -38,9 +38,10 @@ internal fun SectionLoading(
     appName: String,
     appReference: AppReference,
     modifier: Modifier = Modifier,
+    message: String = stringResource(R.string.tv_app_detail_loading),
 ) {
     SectionStateFrame(title = title, appName = appName, appReference = appReference, modifier = modifier) {
-        SectionLoading()
+        SectionLoading(message = message)
     }
 }
 

@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -30,13 +31,15 @@ internal fun SectionEmpty(
     appReference: AppReference,
     message: String,
     modifier: Modifier = Modifier,
+    explanation: String? = null,
+    footer: (@Composable () -> Unit)? = null,
 ) {
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         withFrameNanos { }
         focusRequester.requestFocus()
     }
-    SectionStateFrame(title = title, appName = appName, appReference = appReference, modifier = modifier) {
+    SectionStateFrame(title = title, appName = appName, appReference = appReference, modifier = modifier, footer = footer) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -46,6 +49,14 @@ internal fun SectionEmpty(
         ) {
             Icon(imageVector = ApkAnalyzerIcons.Check, tint = AppTheme.colors.primary, modifier = Modifier.size(48.dp))
             Text(text = message, style = AppTheme.typography.titleMedium, color = AppTheme.colors.onSurfaceVariant)
+            if (explanation != null) {
+                Text(
+                    text = explanation,
+                    style = AppTheme.typography.bodyMedium,
+                    color = AppTheme.colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

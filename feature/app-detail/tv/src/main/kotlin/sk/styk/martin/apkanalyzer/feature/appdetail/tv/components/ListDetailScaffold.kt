@@ -34,6 +34,7 @@ internal fun <T> ListDetailScaffold(
     detail: @Composable (T, Modifier) -> Unit,
     modifier: Modifier = Modifier,
     controls: (@Composable () -> Unit)? = null,
+    footer: (@Composable () -> Unit)? = null,
     list: LazyListScope.() -> Unit,
 ) {
     AccentBackdrop(accent = rememberAppAccentColor(appReference), strength = SECTION_BACKDROP_STRENGTH, modifier = modifier) {
@@ -49,10 +50,12 @@ internal fun <T> ListDetailScaffold(
                     Box(modifier = Modifier.padding(top = 12.dp)) { controls() }
                 }
                 LazyColumn(
-                    contentPadding = PaddingValues(top = 8.dp, bottom = 27.dp),
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(top = 8.dp, bottom = if (footer != null) 8.dp else 27.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                     content = list,
                 )
+                footer?.invoke()
             }
             CrossfadeScrollablePanel(
                 targetState = selected,

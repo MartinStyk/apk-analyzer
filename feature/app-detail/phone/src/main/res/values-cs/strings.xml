@@ -404,35 +404,7 @@
     <string name="app_history_signer_explanation">Organizace nebo osoba uvedená v tomto certifikátu. Uvést tu může kdokoli jakékoli jméno, proto klíč identifikuje až otisk níže.</string>
     <string name="app_history_not_recorded">U této verze se nezaznamenalo</string>
     <string name="app_history_not_recorded_explanation">Apk Analyzer to u této verze nedokázal zaznamenat, takže nelze říct, co obsahovala.</string>
-    <string name="trackers_title">Sledovače</string>
-    <string name="trackers_scanning">Hledají se sledovače…</string>
-    <string name="trackers_none_found">Nebyly nalezeny žádné známé sledovače</string>
-    <string name="trackers_failed">Tuto aplikaci se nepodařilo zkontrolovat na sledovače</string>
-    <plurals name="trackers_preview_more">
-        <item quantity="one">%1$s a ještě %2$d</item>
-        <item quantity="few">%1$s a ještě %2$d</item>
-        <item quantity="many">%1$s a ještě %2$d</item>
-        <item quantity="other">%1$s a ještě %2$d</item>
-    </plurals>
-    <string name="trackers_explanation">Zobrazuje známé sledovače, jejichž kód tato aplikace obsahuje. Nalezený sledovač neznamená, že jej aplikace používá nebo jím shromažďuje data. Přejmenované nebo skryté sledovače nelze odhalit.</string>
     <string name="trackers_filter_category">Kategorie</string>
-    <plurals name="trackers_heading">
-        <item quantity="one">Obsahuje %d známý sledovač</item>
-        <item quantity="few">Obsahuje %d známé sledovače</item>
-        <item quantity="many">Obsahuje %d známého sledovače</item>
-        <item quantity="other">Obsahuje %d známých sledovačů</item>
-    </plurals>
-    <plurals name="trackers_heading_filtered">
-        <item quantity="one">Zobrazeno %1$d z %2$d sledovače</item>
-        <item quantity="few">Zobrazeno %1$d z %2$d sledovačů</item>
-        <item quantity="many">Zobrazeno %1$d z %2$d sledovače</item>
-        <item quantity="other">Zobrazeno %1$d z %2$d sledovačů</item>
-    </plurals>
-    <string name="trackers_empty_explanation">Aplikace přesto může obsahovat přejmenované nebo skryté sledovače.</string>
-    <string name="trackers_credit">Seznam sledovačů od Exodus Privacy, pod licencí Open Database License</string>
-    <string name="trackers_detail_categories">Kategorie</string>
-    <string name="trackers_detail_code">Kód nalezený v této aplikaci</string>
-    <string name="trackers_detail_code_explanation">Názvy v kódu této aplikace, které odpovídají tomuto sledovači.</string>
     <string name="trackers_detail_open_website">Otevřít %1$s</string>
     <string name="trackers_detail_exodus">Zobrazit na Exodus Privacy</string>
 </resources>

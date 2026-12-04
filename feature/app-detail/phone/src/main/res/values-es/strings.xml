@@ -373,32 +373,7 @@
     <string name="app_history_signer_explanation">La organización o persona que figura en este certificado de firma. Cualquiera puede escribir aquí cualquier nombre, así que lo que identifica la clave es la huella de abajo.</string>
     <string name="app_history_not_recorded">No registrado en esta versión</string>
     <string name="app_history_not_recorded_explanation">Apk Analyzer no pudo registrar esto en esta versión, así que no podemos decir qué contenía.</string>
-    <string name="trackers_title">Rastreadores</string>
-    <string name="trackers_scanning">Buscando rastreadores…</string>
-    <string name="trackers_none_found">No se encontraron rastreadores conocidos</string>
-    <string name="trackers_failed">No se pudo comprobar si esta aplicación tiene rastreadores</string>
-    <plurals name="trackers_preview_more">
-        <item quantity="one">%1$s y %2$d más</item>
-        <item quantity="many">%1$s y %2$d más</item>
-        <item quantity="other">%1$s y %2$d más</item>
-    </plurals>
-    <string name="trackers_explanation">Muestra los rastreadores conocidos cuyo código está en esta aplicación. Encontrar uno no significa que la aplicación lo use ni que recopile datos con él. Los rastreadores renombrados u ocultos no se pueden detectar.</string>
     <string name="trackers_filter_category">Categoría</string>
-    <plurals name="trackers_heading">
-        <item quantity="one">Contiene %d rastreador conocido</item>
-        <item quantity="many">Contiene %d rastreadores conocidos</item>
-        <item quantity="other">Contiene %d rastreadores conocidos</item>
-    </plurals>
-    <plurals name="trackers_heading_filtered">
-        <item quantity="one">Mostrando %1$d de %2$d rastreador</item>
-        <item quantity="many">Mostrando %1$d de %2$d rastreadores</item>
-        <item quantity="other">Mostrando %1$d de %2$d rastreadores</item>
-    </plurals>
-    <string name="trackers_empty_explanation">Esta aplicación aún podría contener rastreadores renombrados u ocultos.</string>
-    <string name="trackers_credit">Lista de rastreadores de Exodus Privacy, con licencia Open Database License</string>
-    <string name="trackers_detail_categories">Categorías</string>
-    <string name="trackers_detail_code">Código encontrado en esta aplicación</string>
-    <string name="trackers_detail_code_explanation">Nombres en el código de esta aplicación que coinciden con este rastreador.</string>
     <string name="trackers_detail_open_website">Abrir %1$s</string>
     <string name="trackers_detail_exodus">Ver en Exodus Privacy</string>
 </resources>

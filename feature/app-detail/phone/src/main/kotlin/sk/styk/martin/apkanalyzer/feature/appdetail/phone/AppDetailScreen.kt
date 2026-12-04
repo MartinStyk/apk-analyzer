@@ -84,6 +84,7 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.SensitiveAcce
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.label
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.isHistorical
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.liveReference
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.AppDetailTrackersStatus
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailModeFrame
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailToolbar
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppSummaryBottomSheet
@@ -449,7 +450,7 @@ private fun TrackersSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionHeader(title = stringResource(R.string.trackers_title))
+            SectionHeader(title = stringResource(DomainR.string.trackers_title))
             Icon(
                 imageVector = ApkAnalyzerIcons.ChevronRight,
                 tint = AppTheme.colors.onSurfaceVariant,
@@ -461,7 +462,7 @@ private fun TrackersSection(
             AppDetailTrackersStatus.Hidden -> Unit
 
             AppDetailTrackersStatus.Scanning -> {
-                val scanningDescription = stringResource(R.string.trackers_scanning)
+                val scanningDescription = stringResource(DomainR.string.trackers_scanning)
                 SkeletonBox(
                     modifier = Modifier
                         .fillMaxWidth(0.7f)
@@ -473,13 +474,13 @@ private fun TrackersSection(
             AppDetailTrackersStatus.NoneFound -> TrackersStatusLine(
                 icon = ApkAnalyzerIcons.Check,
                 iconTint = AppTheme.colors.primary,
-                text = stringResource(R.string.trackers_none_found),
+                text = stringResource(DomainR.string.trackers_none_found),
             )
 
             AppDetailTrackersStatus.Failed -> TrackersStatusLine(
                 icon = ApkAnalyzerIcons.Warning,
                 iconTint = AppTheme.colors.warning,
-                text = stringResource(R.string.trackers_failed),
+                text = stringResource(DomainR.string.trackers_failed),
             )
 
             is AppDetailTrackersStatus.Found -> {
@@ -488,7 +489,7 @@ private fun TrackersSection(
                     icon = ApkAnalyzerIcons.Tracker,
                     iconTint = AppTheme.colors.onSurfaceVariant,
                     text = if (status.remainingCount > 0) {
-                        pluralStringResource(R.plurals.trackers_preview_more, status.remainingCount, names, status.remainingCount)
+                        pluralStringResource(DomainR.plurals.trackers_preview_more, status.remainingCount, names, status.remainingCount)
                     } else {
                         names
                     },

@@ -342,29 +342,7 @@
     <string name="app_history_signer_explanation">इस साइनिंग प्रमाणपत्र में दर्ज संगठन या व्यक्ति। यहां कोई भी कोई भी नाम लिख सकता है, इसलिए कुंजी की पहचान नीचे दिए फ़िंगरप्रिंट से होती है।</string>
     <string name="app_history_not_recorded">इस वर्शन के लिए दर्ज नहीं</string>
     <string name="app_history_not_recorded_explanation">Apk Analyzer इस वर्शन के लिए इसे दर्ज नहीं कर सका, इसलिए कहा नहीं जा सकता कि इसमें क्या था।</string>
-    <string name="trackers_title">ट्रैकर</string>
-    <string name="trackers_scanning">ट्रैकर खोजे जा रहे हैं…</string>
-    <string name="trackers_none_found">कोई ज्ञात ट्रैकर नहीं मिला</string>
-    <string name="trackers_failed">इस ऐप में ट्रैकर की जाँच नहीं हो सकी</string>
-    <plurals name="trackers_preview_more">
-        <item quantity="one">%1$s और %2$d अन्य</item>
-        <item quantity="other">%1$s और %2$d अन्य</item>
-    </plurals>
-    <string name="trackers_explanation">वे ज्ञात ट्रैकर दिखाता है जिनका कोड इस ऐप में है। किसी ट्रैकर के मिलने का मतलब यह नहीं है कि ऐप उसका उपयोग करता है या उससे डेटा इकट्ठा करता है। नाम बदले गए या छिपाए गए ट्रैकर का पता नहीं लगाया जा सकता।</string>
     <string name="trackers_filter_category">श्रेणी</string>
-    <plurals name="trackers_heading">
-        <item quantity="one">इसमें %d ज्ञात ट्रैकर है</item>
-        <item quantity="other">इसमें %d ज्ञात ट्रैकर हैं</item>
-    </plurals>
-    <plurals name="trackers_heading_filtered">
-        <item quantity="one">%2$d में से %1$d ट्रैकर दिख रहे हैं</item>
-        <item quantity="other">%2$d में से %1$d ट्रैकर दिख रहे हैं</item>
-    </plurals>
-    <string name="trackers_empty_explanation">इस ऐप में फिर भी नाम बदले गए या छिपाए गए ट्रैकर हो सकते हैं।</string>
-    <string name="trackers_credit">Exodus Privacy की ट्रैकर सूची, Open Database License के तहत</string>
-    <string name="trackers_detail_categories">श्रेणियाँ</string>
-    <string name="trackers_detail_code">इस ऐप में मिला कोड</string>
-    <string name="trackers_detail_code_explanation">इस ऐप के कोड में मौजूद नाम जो इस ट्रैकर से मेल खाते हैं।</string>
     <string name="trackers_detail_open_website">%1$s खोलें</string>
     <string name="trackers_detail_exodus">Exodus Privacy पर देखें</string>
 </resources>

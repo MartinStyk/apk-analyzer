@@ -39,11 +39,15 @@ import sk.styk.martin.apkanalyzer.core.trackers.api.TrackerCategory
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.historical
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.EXODUS_PRIVACY_URL
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.TrackerCategoryFilter
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.labelRes
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailSectionScaffold
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.PreviewHistoricalInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionLoading
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
 
 @Composable
 internal fun TrackersScreen(
@@ -86,18 +90,18 @@ private fun TrackersContent(
     asSeenOn: AppDetailInput.Historical? = null,
 ) {
     AppDetailSectionScaffold(
-        title = stringResource(R.string.trackers_title),
+        title = stringResource(DomainR.string.trackers_title),
         appName = appName,
         onBack = { onAction(TrackersAction.Back) },
         asSeenOn = asSeenOn,
         modifier = modifier,
     ) {
         when (state) {
-            TrackersState.Loading -> SectionLoading(message = stringResource(R.string.trackers_scanning))
+            TrackersState.Loading -> SectionLoading(message = stringResource(DomainR.string.trackers_scanning))
 
             is TrackersState.Error -> SectionError(
                 reason = state.reason,
-                loadFailedMessage = stringResource(R.string.trackers_failed),
+                loadFailedMessage = stringResource(DomainR.string.trackers_failed),
                 onRetry = { onAction(TrackersAction.Retry) },
             )
 
@@ -129,7 +133,7 @@ private fun TrackersLoadedContent(
             InfoCard(
                 icon = ApkAnalyzerIcons.Info,
                 title = null,
-                body = stringResource(R.string.trackers_explanation),
+                body = stringResource(DomainR.string.trackers_explanation),
                 modifier = Modifier.padding(bottom = 6.dp),
             )
         }
@@ -142,9 +146,9 @@ private fun TrackersLoadedContent(
             item(key = "heading") {
                 Text(
                     text = if (state.isFiltered) {
-                        pluralStringResource(R.plurals.trackers_heading_filtered, state.totalCount, state.trackers.size, state.totalCount)
+                        pluralStringResource(DomainR.plurals.trackers_heading_filtered, state.totalCount, state.trackers.size, state.totalCount)
                     } else {
-                        pluralStringResource(R.plurals.trackers_heading, state.totalCount, state.totalCount)
+                        pluralStringResource(DomainR.plurals.trackers_heading, state.totalCount, state.totalCount)
                     },
                     style = AppTheme.typography.titleSmall,
                     color = AppTheme.colors.onBackground,
@@ -193,9 +197,9 @@ private fun CategoryFilterChip(
         defaultLabel = categoryLabel,
         options = state.categoryOptions,
         selected = state.selectedCategories,
-        optionLabel = { it.label() },
+        optionLabel = { stringResource(it.labelRes) },
         selectionLabel = { selectedOptions ->
-            val firstLabel = selectedOptions.first().label()
+            val firstLabel = stringResource(selectedOptions.first().labelRes)
             if (selectedOptions.size == 1) {
                 firstLabel
             } else {
@@ -216,14 +220,14 @@ private fun NoTrackersFound(modifier: Modifier = Modifier) {
             .padding(horizontal = 16.dp, vertical = 32.dp),
     ) {
         Text(
-            text = stringResource(R.string.trackers_none_found),
+            text = stringResource(DomainR.string.trackers_none_found),
             style = AppTheme.typography.bodyLarge,
             color = AppTheme.colors.onBackground,
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = stringResource(R.string.trackers_empty_explanation),
+            text = stringResource(DomainR.string.trackers_empty_explanation),
             style = AppTheme.typography.bodyMedium,
             color = AppTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,

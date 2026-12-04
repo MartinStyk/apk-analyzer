@@ -311,26 +311,7 @@
     <string name="app_history_signer_explanation">Tổ chức hoặc cá nhân được ghi trong chứng chỉ ký này. Ai cũng có thể ghi bất kỳ tên nào ở đây, nên dấu vân tay bên dưới mới là thứ nhận diện khóa.</string>
     <string name="app_history_not_recorded">Không được ghi nhận cho phiên bản này</string>
     <string name="app_history_not_recorded_explanation">Apk Analyzer không thể ghi nhận mục này cho phiên bản này, nên không thể biết nó chứa gì.</string>
-    <string name="trackers_title">Trình theo dõi</string>
-    <string name="trackers_scanning">Đang kiểm tra trình theo dõi…</string>
-    <string name="trackers_none_found">Không tìm thấy trình theo dõi đã biết nào</string>
-    <string name="trackers_failed">Không thể kiểm tra trình theo dõi trong ứng dụng này</string>
-    <plurals name="trackers_preview_more">
-        <item quantity="other">%1$s và %2$d trình theo dõi khác</item>
-    </plurals>
-    <string name="trackers_explanation">Hiển thị các trình theo dõi đã biết có mã nằm trong ứng dụng này. Tìm thấy một trình theo dõi không có nghĩa là ứng dụng sử dụng nó hoặc thu thập dữ liệu bằng nó. Không thể phát hiện trình theo dõi đã bị đổi tên hoặc bị ẩn.</string>
     <string name="trackers_filter_category">Danh mục</string>
-    <plurals name="trackers_heading">
-        <item quantity="other">Chứa %d trình theo dõi đã biết</item>
-    </plurals>
-    <plurals name="trackers_heading_filtered">
-        <item quantity="other">Đang hiển thị %1$d/%2$d trình theo dõi</item>
-    </plurals>
-    <string name="trackers_empty_explanation">Ứng dụng này vẫn có thể chứa trình theo dõi đã bị đổi tên hoặc bị ẩn.</string>
-    <string name="trackers_credit">Danh sách trình theo dõi của Exodus Privacy, theo giấy phép Open Database License</string>
-    <string name="trackers_detail_categories">Danh mục</string>
-    <string name="trackers_detail_code">Mã tìm thấy trong ứng dụng này</string>
-    <string name="trackers_detail_code_explanation">Các tên trong mã của ứng dụng này khớp với trình theo dõi này.</string>
     <string name="trackers_detail_open_website">Mở %1$s</string>
     <string name="trackers_detail_exodus">Xem trên Exodus Privacy</string>
 </resources>

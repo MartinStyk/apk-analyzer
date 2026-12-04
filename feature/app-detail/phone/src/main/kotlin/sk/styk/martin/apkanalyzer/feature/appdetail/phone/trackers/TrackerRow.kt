@@ -29,7 +29,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.Shapes
 import sk.styk.martin.apkanalyzer.core.trackers.api.DetectedTracker
 import sk.styk.martin.apkanalyzer.core.trackers.api.TrackerCategory
 import sk.styk.martin.apkanalyzer.core.trackers.api.labelRes
-import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
 
 @Composable
 internal fun TrackerRow(
@@ -38,7 +38,7 @@ internal fun TrackerRow(
     onCopy: (label: String, value: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val copyLabel = stringResource(R.string.trackers_title)
+    val copyLabel = stringResource(DomainR.string.trackers_title)
     Row(
         verticalAlignment = Alignment.Top,
         modifier = modifier

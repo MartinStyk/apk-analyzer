@@ -204,4 +204,32 @@
         <item quantity="other">Współdzielona z %1$d innymi zainstalowanymi aplikacjami</item>
     </plurals>
     <string name="related_apps_empty">Żadne inne zainstalowane aplikacje nie pasują.</string>
+    <string name="trackers_title">Trackery</string>
+    <string name="trackers_scanning">Szukanie trackerów…</string>
+    <string name="trackers_none_found">Nie znaleziono znanych trackerów</string>
+    <string name="trackers_failed">Nie udało się sprawdzić tej aplikacji pod kątem trackerów</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="one">%1$s i jeszcze %2$d</item>
+        <item quantity="few">%1$s i jeszcze %2$d</item>
+        <item quantity="many">%1$s i jeszcze %2$d</item>
+        <item quantity="other">%1$s i jeszcze %2$d</item>
+    </plurals>
+    <string name="trackers_explanation">Pokazuje znane trackery, których kod jest w tej aplikacji. Wykrycie trackera nie oznacza, że aplikacja go używa ani że zbiera za jego pomocą dane. Trackerów o zmienionej nazwie lub ukrytych nie da się wykryć.</string>
+    <plurals name="trackers_heading">
+        <item quantity="one">Zawiera %d znany tracker</item>
+        <item quantity="few">Zawiera %d znane trackery</item>
+        <item quantity="many">Zawiera %d znanych trackerów</item>
+        <item quantity="other">Zawiera %d znanego trackera</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="one">Wyświetlono %1$d z %2$d trackera</item>
+        <item quantity="few">Wyświetlono %1$d z %2$d trackerów</item>
+        <item quantity="many">Wyświetlono %1$d z %2$d trackerów</item>
+        <item quantity="other">Wyświetlono %1$d z %2$d trackera</item>
+    </plurals>
+    <string name="trackers_empty_explanation">Ta aplikacja nadal może zawierać trackery o zmienionej nazwie lub ukryte.</string>
+    <string name="trackers_credit">Lista trackerów od Exodus Privacy na licencji Open Database License</string>
+    <string name="trackers_detail_categories">Kategorie</string>
+    <string name="trackers_detail_code">Kod znaleziony w tej aplikacji</string>
+    <string name="trackers_detail_code_explanation">Nazwy w kodzie tej aplikacji, które pasują do tego trackera.</string>
 </resources>
