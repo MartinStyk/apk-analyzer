@@ -167,6 +167,8 @@ style:
       - 'PreviewPresence'
       - 'NoRawColor'
       - 'HardcodedComposeString'
+      - 'NoRawTimeQuantity'
+      - 'NoRawByteSize'
       - 'ForbiddenImport'
       - 'ForbiddenMethodCall'
       - 'UnusedImport'
@@ -235,3 +237,6 @@ apkanalyzer:
       - '**/feature/*/tv/src/main/**'
       - '**/app/src/main/**'
       - '**/tv/src/main/**'
+  NoRawByteSize:
+    excludes:
+      - '**/core/common/src/main/kotlin/sk/styk/martin/apkanalyzer/core/common/model/AppSize.kt'

@@ -10,6 +10,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.model.anApp
 import sk.styk.martin.apkanalyzer.core.apps.api.storagestats.StorageStatsRepositoryFake
 import sk.styk.martin.apkanalyzer.core.apps.api.usagestats.UsageStatsRepositoryFake
 import sk.styk.martin.apkanalyzer.core.common.coroutines.TestDispatcherProvider
+import sk.styk.martin.apkanalyzer.core.common.model.AppSize
 import sk.styk.martin.apkanalyzer.core.common.model.AppSource
 import sk.styk.martin.apkanalyzer.core.common.model.megabytes
 import java.time.Instant
@@ -94,9 +95,9 @@ class FindAppsUseCaseTest {
         installedAppsRepository += anApp(name = "LargeTotal", totalSize = 200.megabytes, apkSize = 1.megabytes)
         installedAppsRepository += anApp(name = "LargeApk", totalSize = 1.megabytes, apkSize = 200.megabytes)
 
-        val apps = useCase(searchFilters(minTotalSizeMb = 100), sortBy = null)
+        val apps = useCase(searchFilters(minTotalSize = 100.megabytes), sortBy = null)
 
-        apps shouldBe listOf(anAppSummary(name = "LargeTotal", sizeMb = 200.0))
+        apps shouldBe listOf(anAppSummary(name = "LargeTotal", size = 200.megabytes))
     }
 
     @Test
@@ -104,9 +105,9 @@ class FindAppsUseCaseTest {
         installedAppsRepository += anApp(name = "Large", totalSize = null, apkSize = 200.megabytes)
         installedAppsRepository += anApp(name = "Small", totalSize = null, apkSize = 1.megabytes)
 
-        val apps = useCase(searchFilters(minTotalSizeMb = 100), sortBy = null)
+        val apps = useCase(searchFilters(minTotalSize = 100.megabytes), sortBy = null)
 
-        apps shouldBe listOf(anAppSummary(name = "Large", sizeMb = 200.0))
+        apps shouldBe listOf(anAppSummary(name = "Large", size = 200.megabytes))
     }
 
     @Test
@@ -160,9 +161,9 @@ class FindAppsUseCaseTest {
         val apps = useCase(searchFilters(), SortBy.SizeDescending)
 
         apps shouldBe listOf(
-            anAppSummary(name = "Large", sizeMb = 300.0),
-            anAppSummary(name = "Medium", sizeMb = 200.0),
-            anAppSummary(name = "Small", sizeMb = 100.0),
+            anAppSummary(name = "Large", size = 300.megabytes),
+            anAppSummary(name = "Medium", size = 200.megabytes),
+            anAppSummary(name = "Small", size = 100.megabytes),
         )
     }
 
@@ -175,9 +176,9 @@ class FindAppsUseCaseTest {
         val apps = useCase(searchFilters(), SortBy.SizeAscending)
 
         apps shouldBe listOf(
-            anAppSummary(name = "Small", sizeMb = 100.0),
-            anAppSummary(name = "Medium", sizeMb = 200.0),
-            anAppSummary(name = "Large", sizeMb = 300.0),
+            anAppSummary(name = "Small", size = 100.megabytes),
+            anAppSummary(name = "Medium", size = 200.megabytes),
+            anAppSummary(name = "Large", size = 300.megabytes),
         )
     }
 
@@ -262,14 +263,14 @@ private fun anAppSummary(
     packageName: String = packageNameFor(name),
     versionName: String = "1.0",
     installSourceLabel: String = "Google Play",
-    sizeMb: Double = 10.0,
+    size: AppSize = 10.megabytes,
     lastUsedTime: Instant? = defaultLastUsedTime,
 ) = AppSummary(
     packageName = packageName,
     applicationName = name,
     versionName = versionName,
     installSourceLabel = installSourceLabel,
-    sizeMb = sizeMb,
+    sizeMb = size.megabytes,
     lastUsedTime = lastUsedTime,
 )
 
@@ -278,6 +279,6 @@ private fun searchFilters(
     permission: String? = null,
     installSource: AppSource? = null,
     targetSdk: Int? = null,
-    minTotalSizeMb: Int? = null,
+    minTotalSize: AppSize? = null,
     unusedForDays: Int? = null,
-) = SearchFilters(query, permission, installSource, targetSdk, minTotalSizeMb, unusedForDays)
+) = SearchFilters(query, permission, installSource, targetSdk, minTotalSize, unusedForDays)
