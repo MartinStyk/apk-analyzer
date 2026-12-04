@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="manifest_share">मैनिफ़ेस्ट शेयर करें</string>
+    <string name="manifest_share_failed">मैनिफ़ेस्ट शेयर नहीं किया जा सका। फिर से कोशिश करें।</string>
     <string name="content_description_back">वापस</string>
     <string name="app_detail_title">ऐप विवरण</string>
     <string name="app_detail_ai_summary_title">एआई सारांश</string>

@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="manifest_share">Поділитися маніфестом</string>
+    <string name="manifest_share_failed">Не вдалося поділитися маніфестом. Спробуйте ще раз.</string>
     <string name="content_description_back">Назад</string>
     <string name="app_detail_title">Деталі програми</string>
     <string name="app_detail_ai_summary_title">AI Резюме</string>

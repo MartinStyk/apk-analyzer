@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="manifest_share">マニフェストを共有</string>
+    <string name="manifest_share_failed">マニフェストを共有できませんでした。もう一度お試しください。</string>
     <string name="content_description_back">戻る</string>
     <string name="app_detail_title">アプリの詳細</string>
     <string name="app_detail_ai_summary_title">AIの要約</string>

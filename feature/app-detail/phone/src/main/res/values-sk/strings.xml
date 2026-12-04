@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="manifest_share">Zdieľať manifest</string>
+    <string name="manifest_share_failed">Manifest sa nepodarilo zdieľať. Skúste to znova.</string>
     <string name="content_description_back">Späť</string>
     <string name="app_detail_title">Detail aplikácie</string>
     <string name="app_detail_ai_summary_title">AI súhrn</string>

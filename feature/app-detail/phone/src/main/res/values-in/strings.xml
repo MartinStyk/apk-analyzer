@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="manifest_share">Bagikan manifes</string>
+    <string name="manifest_share_failed">Manifes tidak dapat dibagikan. Coba lagi.</string>
     <string name="content_description_back">Kembali</string>
     <string name="app_detail_title">Detail aplikasi</string>
     <string name="app_detail_ai_summary_title">Ringkasan AI</string>
