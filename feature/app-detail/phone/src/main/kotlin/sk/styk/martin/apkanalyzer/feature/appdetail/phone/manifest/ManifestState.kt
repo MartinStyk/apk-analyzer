@@ -21,6 +21,5 @@ internal sealed interface ManifestState {
         val lineCount: Int,
         val matchCount: Int,
         val additionalInstalledSplits: Int,
-        val isSharing: Boolean = false,
     ) : ManifestState
 }

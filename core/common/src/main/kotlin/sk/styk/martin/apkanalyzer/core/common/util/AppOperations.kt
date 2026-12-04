@@ -1,9 +1,11 @@
 package sk.styk.martin.apkanalyzer.core.common.util
 
 import android.content.ActivityNotFoundException
+import android.content.ClipData
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.net.toUri
@@ -11,6 +13,20 @@ import sk.styk.martin.apkanalyzer.core.common.logger.Logger
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 
 private const val TAG = "AppOperations"
+
+fun Context.shareFile(uri: Uri, mimeType: String): Result<Unit> = try {
+    val intent = Intent(Intent.ACTION_SEND).apply {
+        type = mimeType
+        putExtra(Intent.EXTRA_STREAM, uri)
+        clipData = ClipData.newRawUri(null, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    startActivity(Intent.createChooser(intent, null))
+    Result.success(Unit)
+} catch (e: ActivityNotFoundException) {
+    Logger.w(TAG, "No app available to share $mimeType")
+    Result.failure(e)
+}
 
 fun Context.openAppSystemPage(packageName: PackageName): Result<Unit> = try {
     startActivity(
