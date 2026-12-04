@@ -36,3 +36,7 @@ apkanalyzer:
     active: true
   HardcodedComposeString:
     active: true
+  NoRawTimeQuantity:
+    active: true
+  NoRawByteSize:
+    active: true

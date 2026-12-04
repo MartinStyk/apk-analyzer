@@ -204,10 +204,10 @@ private fun FilterContent(
 
     if (showDatePicker) {
         DateRangePickerDialog(
-            initialStartMs = state.filter.installTimeRange?.start?.toEpochMilli(),
-            initialEndMs = state.filter.installTimeRange?.end?.toEpochMilli(),
+            initialStart = state.filter.installTimeRange?.start,
+            initialEnd = state.filter.installTimeRange?.end,
             onConfirm = { start, end ->
-                onAction(FilterAction.InstallTimeRangeChanged(DateRange(Instant.ofEpochMilli(start), Instant.ofEpochMilli(end))))
+                onAction(FilterAction.InstallTimeRangeChanged(DateRange(start, end)))
                 showDatePicker = false
             },
             onDismiss = { showDatePicker = false },

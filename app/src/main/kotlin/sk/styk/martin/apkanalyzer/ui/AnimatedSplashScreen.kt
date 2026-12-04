@@ -12,8 +12,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import kotlin.time.Duration.Companion.milliseconds
 
-private const val SPLASH_EXIT_ANIMATION_DURATION_MS = 250L
+private val SPLASH_EXIT_ANIMATION_DURATION = 250.milliseconds
 private val materialFastOutLinearIn = PathInterpolator(0.4f, 0f, 1f, 1f)
 
 internal fun ComponentActivity.installAnimatedSplashScreen(): SplashScreen {
@@ -26,7 +27,7 @@ internal fun ComponentActivity.installAnimatedSplashScreen(): SplashScreen {
         val fadeBackgroundOut = ObjectAnimator.ofFloat(splashScreenView.view, View.ALPHA, 1f, 0f)
         AnimatorSet().apply {
             playTogether(zoomIconOutX, zoomIconOutY, fadeIconOut, fadeBackgroundOut)
-            duration = SPLASH_EXIT_ANIMATION_DURATION_MS
+            duration = SPLASH_EXIT_ANIMATION_DURATION.inWholeMilliseconds
             interpolator = materialFastOutLinearIn
             doOnEnd { splashScreenView.remove() }
             start()

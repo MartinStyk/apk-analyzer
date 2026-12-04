@@ -258,6 +258,11 @@ Modules live under `app/`, `tv/`, `core/<name>/`, and `feature/<name>/{api,domai
   (e.g. `core:app-permissions`, `core:app-index`, `core:apk-files`) has no reason to do this yet —
   don't pre-split a module that hasn't earned it.
 * No wildcard imports.
+* **Time and byte sizes are typed.** A span of time is a `kotlin.time.Duration`, a point in time a
+  `java.time.Instant` or `LocalDate`, and a byte size an `AppSize` — never an `Int`, `Long`, or
+  `Double` whose name carries the unit (`timeoutMs`, `MAX_SIZE_BYTES`). Convert to a raw number only
+  where an API needs one, such as Compose `tween(durationMillis = ...)`. App Functions schema
+  declarations in `core:app-functions` stay primitive because the agent-facing schema needs them.
 * Dates and times use `java.time` — never `java.util.Date`, `Calendar`, `TimeZone`, or the
   `java.text` date formats. Format an `Instant` for display with `localizedDate`/`localizedDateTime`
   from `core.designsystem.foundation.format`, which follow the user's locale and time zone.

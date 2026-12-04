@@ -29,6 +29,8 @@ class ApkAnalyzerRuleSetProvider : RuleSetProvider {
             ::PreviewPresence,
             ::NoRawColor,
             ::HardcodedComposeString,
+            ::NoRawTimeQuantity,
+            ::NoRawByteSize,
         ),
     )
 }

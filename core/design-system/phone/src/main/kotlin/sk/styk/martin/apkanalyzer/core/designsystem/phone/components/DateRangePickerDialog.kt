@@ -11,19 +11,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
+import java.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateRangePickerDialog(
     onDismiss: () -> Unit,
-    onConfirm: (startMs: Long, endMs: Long) -> Unit,
+    onConfirm: (start: Instant, end: Instant) -> Unit,
     modifier: Modifier = Modifier,
-    initialStartMs: Long? = null,
-    initialEndMs: Long? = null,
+    initialStart: Instant? = null,
+    initialEnd: Instant? = null,
 ) {
     val state = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = initialStartMs,
-        initialSelectedEndDateMillis = initialEndMs,
+        initialSelectedStartDateMillis = initialStart?.toEpochMilli(),
+        initialSelectedEndDateMillis = initialEnd?.toEpochMilli(),
     )
 
     DatePickerDialog(
@@ -34,7 +35,7 @@ fun DateRangePickerDialog(
                     val start = state.selectedStartDateMillis
                     val end = state.selectedEndDateMillis
                     if (start != null && end != null) {
-                        onConfirm(start, end)
+                        onConfirm(Instant.ofEpochMilli(start), Instant.ofEpochMilli(end))
                     }
                     onDismiss()
                 },
@@ -66,8 +67,8 @@ private fun DateRangePickerDialogPreview() {
         DateRangePickerDialog(
             onDismiss = {},
             onConfirm = { _, _ -> },
-            initialStartMs = 1_736_640_000_000,
-            initialEndMs = 1_748_736_000_000,
+            initialStart = Instant.parse("2025-01-12T00:00:00Z"),
+            initialEnd = Instant.parse("2025-06-01T00:00:00Z"),
         )
     }
 }

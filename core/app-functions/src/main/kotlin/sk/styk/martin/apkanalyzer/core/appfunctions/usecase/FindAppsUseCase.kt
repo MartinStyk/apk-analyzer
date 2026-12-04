@@ -52,7 +52,7 @@ internal class FindAppsUseCase @Inject constructor(
     }
 
     private fun requireStoragePermission(filters: SearchFilters, sortBy: SortBy?) {
-        val needsStorageData = filters.minTotalSizeMb != null || sortBy == SortBy.SizeAscending || sortBy == SortBy.SizeDescending
+        val needsStorageData = filters.minTotalSize != null || sortBy == SortBy.SizeAscending || sortBy == SortBy.SizeDescending
         if (needsStorageData && !storageStatsRepository.isPermissionGranted.value) {
             throw AppFunctionPermissionRequiredException(
                 "Usage Access permission is required for minTotalSizeMb or a Size sortBy. Ask the user to grant Usage Access to Apk Analyzer.",
@@ -71,7 +71,7 @@ private fun InstalledApp.matches(filters: SearchFilters, now: Instant): Boolean 
     if (filters.permission != null && filters.permission !in requestedPermissions) return false
     if (filters.installSource != null && source != filters.installSource) return false
     if (filters.targetSdk != null && targetSdk != filters.targetSdk) return false
-    if (filters.minTotalSizeMb != null && (totalSize ?: apkSize).megabytes < filters.minTotalSizeMb) return false
+    if (filters.minTotalSize != null && (totalSize ?: apkSize) < filters.minTotalSize) return false
     if (filters.unusedForDays != null) {
         val cutoff = now.minus(filters.unusedForDays.toLong(), ChronoUnit.DAYS)
         val usedRecently = lastUsedTime?.isAfter(cutoff) == true

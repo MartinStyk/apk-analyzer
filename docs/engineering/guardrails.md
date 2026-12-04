@@ -33,6 +33,8 @@ unit-test and test-fixture sources.
 | `PreviewPresence`, `PreviewShape` | Files with non-private composables that draw UI have previews; previews end in `Preview` and wrap the app theme. A composable draws when it calls a receiver-less PascalCase function other than an `*Effect`, or a `@Composable` slot parameter; calls inside an `*Effect` block don't count |
 | `NoRawColor` | No raw colors outside the design system |
 | `HardcodedComposeString` | No string literals as user-facing text in Composables |
+| `NoRawTimeQuantity` | No non-local property, constant, or function/constructor parameter typed `Int`/`Long`/`Double`/`Float`/`Short` whose name ends in a time unit (`timeoutMs`, `DELAY_SECONDS`); use `kotlin.time.Duration` for spans and `java.time.Instant`/`LocalDate` for points in time. Locals, `override` parameters, function-type parameters, and App Functions schema declarations are exempt |
+| `NoRawByteSize` | The same for byte sizes: names ending in `Bytes`/`Kb`/`Mb`/`Gb`/`Kib`/`Mib`/`Gib` (or `_BYTES`, `_MB`, ...) or named `bytes` use `AppSize`. A bare `Size` suffix is not matched, because pixel and buffer sizes aren't byte counts. `AppSize` itself is excluded |
 
 ## Built-in checks
 

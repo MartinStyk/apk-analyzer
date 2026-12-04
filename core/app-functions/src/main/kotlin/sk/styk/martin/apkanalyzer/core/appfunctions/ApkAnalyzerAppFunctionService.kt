@@ -20,6 +20,7 @@ import sk.styk.martin.apkanalyzer.core.appfunctions.usecase.GetAppDetailUseCase
 import sk.styk.martin.apkanalyzer.core.appfunctions.usecase.GetAppPermissionsUseCase
 import sk.styk.martin.apkanalyzer.core.appfunctions.usecase.SearchFilters
 import sk.styk.martin.apkanalyzer.core.appfunctions.usecase.SortBy
+import sk.styk.martin.apkanalyzer.core.common.model.megabytes
 import javax.inject.Inject
 
 /**
@@ -102,7 +103,7 @@ abstract class ApkAnalyzerAppFunctionService : AppFunctionService() {
         )
         sortBy: String? = null,
     ): List<AppSummary> = findAppsUseCase(
-        SearchFilters.parse(query, permission, installSource, targetSdk, minTotalSizeMb, unusedForDays),
+        SearchFilters.parse(query, permission, installSource, targetSdk, minTotalSizeMb?.megabytes, unusedForDays),
         SortBy.parse(sortBy),
     )
 

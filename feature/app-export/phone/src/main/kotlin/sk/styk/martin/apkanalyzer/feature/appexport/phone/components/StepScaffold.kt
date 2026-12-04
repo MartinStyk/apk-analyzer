@@ -39,8 +39,9 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Toolbar
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.feature.appexport.phone.InventoryExportStep
 import sk.styk.martin.apkanalyzer.feature.appexport.phone.R
+import kotlin.time.Duration.Companion.milliseconds
 
-private const val STEP_ANIMATION_MILLIS = 400
+private val STEP_ANIMATION_DURATION = 400.milliseconds
 private val TrackHeight = 6.dp
 
 @Composable
@@ -104,7 +105,7 @@ internal fun StepIndicator(
 ) {
     val fill by animateFloatAsState(
         targetValue = (steps.indexOf(currentStep) + 1f) / steps.size,
-        animationSpec = tween(durationMillis = STEP_ANIMATION_MILLIS, easing = FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = STEP_ANIMATION_DURATION.inWholeMilliseconds.toInt(), easing = FastOutSlowInEasing),
         label = "inventory-export-step-fill",
     )
     Column(modifier = modifier.fillMaxWidth()) {
@@ -151,7 +152,7 @@ private fun StepLabel(
             step < currentStep -> AppTheme.colors.primary
             else -> AppTheme.colors.onSurfaceVariant
         },
-        animationSpec = tween(durationMillis = STEP_ANIMATION_MILLIS),
+        animationSpec = tween(durationMillis = STEP_ANIMATION_DURATION.inWholeMilliseconds.toInt()),
         label = "inventory-export-step-label",
     )
     Box(
