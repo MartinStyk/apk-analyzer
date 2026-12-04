@@ -47,6 +47,7 @@ import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.core.common.model.megabytes
 import sk.styk.martin.apkanalyzer.core.common.util.openAppSystemPage
 import sk.styk.martin.apkanalyzer.core.common.util.openGooglePlay
+import sk.styk.martin.apkanalyzer.core.designsystem.foundation.format.localizedDate
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.AppIcon
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.rememberAppAccentColor
@@ -76,8 +77,8 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.labelRes
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.appcomponents.icon
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionLoading
-import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.formatDate
 import java.time.Instant
+import java.time.format.FormatStyle
 import sk.styk.martin.apkanalyzer.core.apppermissions.api.R as PermissionsR
 import sk.styk.martin.apkanalyzer.core.apps.api.R as AppsR
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
@@ -320,7 +321,7 @@ private fun GeneralInfoCard(
             label = stringResource(if (state.totalSize != null) R.string.tv_app_detail_stat_size else R.string.tv_app_detail_stat_apk),
             value = (state.totalSize ?: state.apkSize).formatted(),
         )
-        state.lastUpdateTime?.let { FactLine(label = stringResource(R.string.tv_app_detail_stat_updated), value = formatDate(it)) }
+        state.lastUpdateTime?.let { FactLine(label = stringResource(R.string.tv_app_detail_stat_updated), value = it.localizedDate(FormatStyle.MEDIUM)) }
     }
 }
 

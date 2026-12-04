@@ -1,5 +1,6 @@
 package sk.styk.martin.apkanalyzer.core.apphistory.impl.storage.database.util
 
+import sk.styk.martin.apkanalyzer.core.common.model.megabytes
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -8,7 +9,7 @@ import java.util.zip.DeflaterOutputStream
 import java.util.zip.InflaterInputStream
 
 private const val BLOB_COMPRESSION_LEVEL = 6
-private const val MAX_DECOMPRESSED_BLOB_BYTES = 8 * 1024 * 1024
+private val MAX_DECOMPRESSED_BLOB_SIZE = 8.megabytes
 
 internal fun String.compressBlob(): ByteArray {
     val deflater = Deflater(BLOB_COMPRESSION_LEVEL)
@@ -26,8 +27,8 @@ internal fun ByteArray.decompressBlob(): String = InflaterInputStream(ByteArrayI
     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
     var read = input.read(buffer)
     while (read >= 0) {
-        if (output.size() + read > MAX_DECOMPRESSED_BLOB_BYTES) {
-            throw IOException("History blob unpacks to more than $MAX_DECOMPRESSED_BLOB_BYTES bytes")
+        if (output.size() + read > MAX_DECOMPRESSED_BLOB_SIZE.bytes) {
+            throw IOException("History blob unpacks to more than ${MAX_DECOMPRESSED_BLOB_SIZE.bytes} bytes")
         }
         output.write(buffer, 0, read)
         read = input.read(buffer)

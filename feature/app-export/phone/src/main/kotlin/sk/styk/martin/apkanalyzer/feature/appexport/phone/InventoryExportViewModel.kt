@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -50,6 +51,7 @@ import sk.styk.martin.apkanalyzer.feature.appexport.phone.columns.ColumnSelectio
 import sk.styk.martin.apkanalyzer.feature.pro.api.ExportSampleApp
 import sk.styk.martin.apkanalyzer.feature.pro.api.PaywallReason
 import java.time.LocalDateTime
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = InventoryExportViewModel.Factory::class)
@@ -155,7 +157,7 @@ internal class InventoryExportViewModel @AssistedInject constructor(
             showIntro = showIntro,
             dismissedHints = dismissedHints,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), InventoryExportState(step = steps.first(), steps = steps))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), InventoryExportState(step = steps.first(), steps = steps))
 
     private val restoreJob = viewModelScope.launch {
         showIntro.value = !inventoryExportPreferences.observeIntroDismissed().first()
@@ -344,7 +346,7 @@ internal class InventoryExportViewModel @AssistedInject constructor(
     }
 
     private companion object {
-        const val STOP_TIMEOUT_MILLIS = 5_000L
+        val STOP_TIMEOUT = 5.seconds
         const val PAYWALL_SAMPLE_APP_COUNT = 4
         const val PAYWALL_SAMPLE_PERMISSION_COUNT = 3
     }

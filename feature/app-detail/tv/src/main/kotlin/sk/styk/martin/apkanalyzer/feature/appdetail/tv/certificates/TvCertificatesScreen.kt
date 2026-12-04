@@ -19,6 +19,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.signing.labelRes
 import sk.styk.martin.apkanalyzer.core.common.digest.toFingerprint
 import sk.styk.martin.apkanalyzer.core.common.model.AppReference
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
+import sk.styk.martin.apkanalyzer.core.designsystem.foundation.format.localizedDate
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.LocalFingerprintFormat
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.theme.ApkAnalyzerTvTheme
@@ -32,9 +33,9 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.InfoSectionLis
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionEmpty
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionLoading
-import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.formatDate
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.relatedAppsSummaryRow
 import java.time.Instant
+import java.time.format.FormatStyle
 import sk.styk.martin.apkanalyzer.core.apps.api.R as AppsR
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
 
@@ -234,7 +235,11 @@ private fun certificateRows(
                 value = stringResource(
                     R.string.tv_value_pair,
                     stringResource(item.validity.labelRes),
-                    stringResource(AppsR.string.certificates_date_range, formatDate(certificate.validFrom), formatDate(certificate.validUntil)),
+                    stringResource(
+                        AppsR.string.certificates_date_range,
+                        certificate.validFrom.localizedDate(FormatStyle.MEDIUM),
+                        certificate.validUntil.localizedDate(FormatStyle.MEDIUM),
+                    ),
                 ),
                 explanation = stringResource(item.validity.explanationRes),
                 highlighted = item.validity != CertificateValidity.Valid,

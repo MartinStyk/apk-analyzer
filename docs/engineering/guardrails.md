@@ -33,14 +33,16 @@ unit-test and test-fixture sources.
 | `PreviewPresence`, `PreviewShape` | Files with non-private composables that draw UI have previews; previews end in `Preview` and wrap the app theme. A composable draws when it calls a receiver-less PascalCase function other than an `*Effect`, or a `@Composable` slot parameter; calls inside an `*Effect` block don't count |
 | `NoRawColor` | No raw colors outside the design system |
 | `HardcodedComposeString` | No string literals as user-facing text in Composables |
+| `NoRawTimeQuantity` | No non-local property, constant, or function/constructor parameter typed `Int`/`Long`/`Double`/`Float`/`Short` whose name ends in a time unit (`timeoutMs`, `DELAY_SECONDS`); use `kotlin.time.Duration` for spans and `java.time.Instant`/`LocalDate` for points in time. Locals, `override` parameters, function-type parameters, and App Functions schema declarations are exempt |
+| `NoRawByteSize` | The same for byte sizes: names ending in `Bytes`/`Kb`/`Mb`/`Gb`/`Kib`/`Mib`/`Gib` (or `_BYTES`, `_MB`, ...) or named `bytes` use `AppSize`. A bare `Size` suffix is not matched, because pixel and buffer sizes aren't byte counts. `AppSize` itself is excluded |
 
 ## Built-in checks
 
 | Check | Enforces |
 |---|---|
-| detekt `ForbiddenImport` | No `android.util.Log`, `runBlocking`, `Executor`s, or `collectAsState` |
+| detekt `ForbiddenImport` | No `android.util.Log`, `runBlocking`, `Executor`s, `collectAsState`, or legacy date APIs (`java.util.Date`, `Calendar`, `GregorianCalendar`, `TimeZone`, `java.text.DateFormat`, `SimpleDateFormat`) |
 | detekt `ForbiddenImport/CoreApiPlatformAccess` | Core `api` main and test-fixture sources import no `android.*` or `androidx.*` except `android.net.Uri`, `android.app.Activity`, `android.content.res.Resources`, and `androidx.annotation.*`. Hilt, Room, WorkManager, and Compose are already absent from the `api` classpath; the Android framework is not, so this is what keeps platform access in `impl` |
-| detekt `ForbiddenMethodCall` | No `print`/`println`, `Thread`, `thread { }`, or `Thread.sleep` |
+| detekt `ForbiddenMethodCall` | No `print`/`println`, `Thread`, `thread { }`, or `Thread.sleep`; no `Date`/`SimpleDateFormat` constructors, `Date.from`, `Calendar.getInstance`, or `java.text.DateFormat` factories, even fully qualified |
 | detekt `ForbiddenSuppress` | No `@Suppress` of a guardrail |
 | detekt `UnusedImport` | No unused imports (ktlint doesn't report them) |
 | detekt `InjectDispatcher`, `GlobalCoroutineUsage`, `SuspendFunSwallowedCancellation` | Injected dispatchers, structured scopes, no swallowed cancellation |
