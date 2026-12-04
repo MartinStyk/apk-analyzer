@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices
@@ -20,13 +19,13 @@ import sk.styk.martin.apkanalyzer.core.apps.api.signing.displayLine
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.explanationRes
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.isWeak
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.labelRes
+import sk.styk.martin.apkanalyzer.core.designsystem.foundation.format.localizedDate
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.components.Tag
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.components.Text
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.theme.ApkAnalyzerTvTheme
-import java.text.DateFormat
-import java.util.Date
+import java.time.format.FormatStyle
 import sk.styk.martin.apkanalyzer.core.apps.api.R as AppsR
 import sk.styk.martin.apkanalyzer.feature.browse.domain.R as BrowseDomainR
 
@@ -52,7 +51,6 @@ private fun PermissionInfo(detail: BrowseBucketDetail.Permission, modifier: Modi
 
 @Composable
 private fun CertificateInfo(detail: BrowseBucketDetail.Certificate, modifier: Modifier = Modifier) {
-    val dateFormat = remember { DateFormat.getDateInstance(DateFormat.MEDIUM) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Tag(
@@ -77,8 +75,8 @@ private fun CertificateInfo(detail: BrowseBucketDetail.Certificate, modifier: Mo
             label = stringResource(AppsR.string.certificates_validity),
             value = stringResource(
                 AppsR.string.certificates_date_range,
-                dateFormat.format(Date.from(detail.validFrom)),
-                dateFormat.format(Date.from(detail.validUntil)),
+                detail.validFrom.localizedDate(FormatStyle.MEDIUM),
+                detail.validUntil.localizedDate(FormatStyle.MEDIUM),
             ),
         )
         if (detail.validity != CertificateValidity.Valid) {

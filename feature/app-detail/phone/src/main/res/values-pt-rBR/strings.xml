@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="manifest_share">Compartilhar manifesto</string>
+    <string name="manifest_share_failed">Não foi possível compartilhar o manifesto. Tente novamente.</string>
     <string name="content_description_back">Voltar</string>
     <string name="app_detail_title">Detalhes do Aplicativo</string>
     <string name="app_detail_ai_summary_title">Resumo de IA</string>

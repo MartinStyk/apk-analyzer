@@ -9,7 +9,7 @@ risk interpretation on the hub, which now has all its data (`EX-07` and `EX-08` 
 back the Components screen's filter and item sheet) but still needs a deliberate hub rule rather than
 more extraction — see `RI-03`.
 **Scope:** surface everything `AppDetail` holds inside `feature:app-detail`, provide a readable
-manifest, and finish base-APK and icon export.
+manifest with XML file sharing, and finish base-APK and icon export.
 
 ## Why
 
@@ -683,6 +683,9 @@ Screen work:
   keeps the component name and related attributes needed to interpret it. Installed packages read
   the base APK directly; when additional splits are installed, the screen states how many other
   manifest documents exist rather than presenting an arbitrary split or claiming a merged source.
+  The phone toolbar shares the complete readable XML as `AndroidManifest.xml` through Android's
+  share sheet, regardless of the current search filter. Sharing is available after loading for
+  installed packages and APK files; preparation failures leave the document visible for retry.
 - **Export APK**: `ACTION_CREATE_DOCUMENT` writes the installed base APK. When the app uses split
   APKs, a persistent bottom sheet explains that the saved base APK is not a complete install
   package. APK-file mode hides the redundant export action.

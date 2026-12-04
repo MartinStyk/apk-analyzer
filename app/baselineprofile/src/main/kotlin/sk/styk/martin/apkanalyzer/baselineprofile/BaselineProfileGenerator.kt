@@ -7,9 +7,10 @@ import androidx.test.uiautomator.Until
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.time.Duration.Companion.seconds
 
 private const val APP_LIST_ITEM_TAG = "app_list_item_row"
-private const val UI_TIMEOUT_MS = 10_000L
+private val UI_TIMEOUT = 10.seconds
 
 @RunWith(AndroidJUnit4::class)
 class BaselineProfileGenerator {
@@ -33,8 +34,8 @@ class BaselineProfileGenerator {
         pressHome()
         startActivityAndWait()
 
-        device.wait(Until.hasObject(By.res(APP_LIST_ITEM_TAG)), UI_TIMEOUT_MS)
+        device.wait(Until.hasObject(By.res(APP_LIST_ITEM_TAG)), UI_TIMEOUT.inWholeMilliseconds)
         device.findObject(By.res(APP_LIST_ITEM_TAG)).click()
-        device.wait(Until.gone(By.res(APP_LIST_ITEM_TAG)), UI_TIMEOUT_MS)
+        device.wait(Until.gone(By.res(APP_LIST_ITEM_TAG)), UI_TIMEOUT.inWholeMilliseconds)
     }
 }

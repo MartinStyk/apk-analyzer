@@ -3,6 +3,7 @@ package sk.styk.martin.apkanalyzer.core.designsystem.phone.format
 import android.content.Context
 import android.text.format.DateFormat
 import android.text.format.DateUtils
+import sk.styk.martin.apkanalyzer.core.designsystem.foundation.format.localizedDate
 import java.time.Instant
 import java.time.YearMonth
 import java.time.ZoneId
@@ -38,11 +39,7 @@ fun Instant.historyDateTime(): String {
         .format(this)
 }
 
-fun Instant.historyFullDate(): String = DateTimeFormatter
-    .ofLocalizedDate(FormatStyle.MEDIUM)
-    .withLocale(Locale.getDefault())
-    .withZone(ZoneId.systemDefault())
-    .format(this)
+fun Instant.historyFullDate(): String = localizedDate(FormatStyle.MEDIUM)
 
 fun Instant.isSameDayAs(other: Instant): Boolean {
     val zone = ZoneId.systemDefault()

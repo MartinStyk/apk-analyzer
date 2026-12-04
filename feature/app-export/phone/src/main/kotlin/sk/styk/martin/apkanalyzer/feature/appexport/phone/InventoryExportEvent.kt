@@ -25,5 +25,4 @@ sealed interface InventoryExportFeedback {
     data class SharedWithGaps(val incompleteAppCount: Int) : InventoryExportFeedback
     data object Failed : InventoryExportFeedback
     data object DocumentPickerUnavailable : InventoryExportFeedback
-    data object ShareUnavailable : InventoryExportFeedback
 }

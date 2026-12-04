@@ -6,25 +6,35 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import sk.styk.martin.apkanalyzer.core.apps.api.manifest.ManifestParser
 import sk.styk.martin.apkanalyzer.core.apps.api.manifest.ParsedManifest
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
+import sk.styk.martin.apkanalyzer.core.common.file.DocumentFileManager
+import sk.styk.martin.apkanalyzer.core.common.file.ShareFileManager
+import sk.styk.martin.apkanalyzer.core.common.logger.Logger
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.liveReference
+import java.util.UUID
+
+private const val TAG = "ManifestViewModel"
 
 @HiltViewModel(assistedFactory = ManifestViewModel.Factory::class)
 internal class ManifestViewModel @AssistedInject constructor(
     @Assisted private val appDetailInput: AppDetailInput,
     private val manifestParser: ManifestParser,
     private val dispatcherProvider: DispatcherProvider,
+    private val shareFileManager: ShareFileManager,
+    private val documentFileManager: DocumentFileManager,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -34,6 +44,8 @@ internal class ManifestViewModel @AssistedInject constructor(
 
     private val source = MutableStateFlow<ManifestSource>(ManifestSource.Loading)
     private val query = MutableStateFlow("")
+    private val eventChannel = Channel<ManifestEvent>(Channel.BUFFERED)
+    val events = eventChannel.receiveAsFlow()
 
     val state: StateFlow<ManifestState> = combine(source, query) { source, query ->
         when (source) {
@@ -52,7 +64,31 @@ internal class ManifestViewModel @AssistedInject constructor(
     fun onAction(action: ManifestAction) {
         when (action) {
             ManifestAction.Retry -> loadManifest()
+            ManifestAction.Share -> shareManifest()
             is ManifestAction.ChangeQuery -> query.value = action.query
+        }
+    }
+
+    private fun shareManifest() {
+        val manifest = source.value as? ManifestSource.Ready ?: return
+        viewModelScope.launch {
+            val result = shareFileManager.createShareFile("manifest/${UUID.randomUUID()}", "AndroidManifest.xml").fold(
+                onSuccess = { uri ->
+                    documentFileManager.writeOrDeleteOnFailure(uri) { stream ->
+                        stream.bufferedWriter(Charsets.UTF_8).use { it.write(manifest.xml) }
+                    }.map { uri }
+                },
+                onFailure = { Result.failure(it) },
+            )
+            eventChannel.send(
+                result.fold(
+                    onSuccess = { ManifestEvent.ShareFile(it) },
+                    onFailure = {
+                        Logger.e(TAG, it, "Can not share the manifest")
+                        ManifestEvent.ShareFailed
+                    },
+                ),
+            )
         }
     }
 
@@ -79,10 +115,15 @@ internal class ManifestViewModel @AssistedInject constructor(
 private sealed interface ManifestSource {
     data object Loading : ManifestSource
     data object Error : ManifestSource
-    data class Ready(val lines: List<String>, val additionalInstalledSplits: Int) : ManifestSource
+    data class Ready(
+        val xml: String,
+        val lines: List<String>,
+        val additionalInstalledSplits: Int,
+    ) : ManifestSource
 }
 
 private fun ParsedManifest.toSource() = ManifestSource.Ready(
+    xml = xml,
     lines = xml.lineSequence().toList(),
     additionalInstalledSplits = additionalInstalledSplits,
 )

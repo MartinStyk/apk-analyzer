@@ -11,6 +11,9 @@ import sk.styk.martin.apkanalyzer.core.apkfiles.api.ApkTooLargeException
 import sk.styk.martin.apkanalyzer.core.apkfiles.api.TemporaryApkManager
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.core.common.logger.Logger
+import sk.styk.martin.apkanalyzer.core.common.model.AppSize
+import sk.styk.martin.apkanalyzer.core.common.model.bytes
+import sk.styk.martin.apkanalyzer.core.common.model.gigabytes
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -70,7 +73,7 @@ internal class TemporaryApkManagerImpl @Inject constructor(
                 ?: throw FileNotFoundException("Content provider returned no stream")
             input.use {
                 destination.outputStream().use { output ->
-                    it.copyTo(output, MAX_APK_SIZE_BYTES)
+                    it.copyTo(output, MAX_APK_SIZE)
                 }
             }
             Result.success(destination).also {
@@ -144,7 +147,7 @@ internal class TemporaryApkManagerImpl @Inject constructor(
         }
     }
 
-    private suspend fun InputStream.copyTo(output: OutputStream, maxBytes: Long) {
+    private suspend fun InputStream.copyTo(output: OutputStream, maxSize: AppSize) {
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         var copiedBytes = 0L
         while (true) {
@@ -152,8 +155,8 @@ internal class TemporaryApkManagerImpl @Inject constructor(
             val bytesRead = read(buffer)
             if (bytesRead < 0) return
             copiedBytes += bytesRead
-            if (copiedBytes > maxBytes) {
-                throw ApkTooLargeException(copiedBytes, maxBytes)
+            if (copiedBytes > maxSize.bytes) {
+                throw ApkTooLargeException(copiedBytes.bytes, maxSize)
             }
             output.write(buffer, 0, bytesRead)
         }
@@ -165,6 +168,6 @@ internal class TemporaryApkManagerImpl @Inject constructor(
         const val FILE_PREFIX = "apk_"
         const val FILE_SUFFIX = ".apk"
         const val LEGACY_FILE_PREFIX = "temp_apk_"
-        const val MAX_APK_SIZE_BYTES = 2L * 1024L * 1024L * 1024L
+        val MAX_APK_SIZE = 2.gigabytes
     }
 }

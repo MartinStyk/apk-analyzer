@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="manifest_share">分享資訊清單</string>
+    <string name="manifest_share_failed">無法分享資訊清單。請再試一次。</string>
     <string name="content_description_back">返回</string>
     <string name="app_detail_title">應用程式詳細資料</string>
     <string name="app_detail_ai_summary_title">AI 摘要</string>

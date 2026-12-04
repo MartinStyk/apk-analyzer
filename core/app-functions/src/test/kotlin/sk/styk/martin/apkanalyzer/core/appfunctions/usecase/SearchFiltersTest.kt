@@ -31,4 +31,4 @@ private fun parse(
     query: String? = null,
     permission: String? = null,
     installSource: String? = null,
-) = SearchFilters.parse(query, permission, installSource, targetSdk = null, minTotalSizeMb = null, unusedForDays = null)
+) = SearchFilters.parse(query, permission, installSource, targetSdk = null, minTotalSize = null, unusedForDays = null)

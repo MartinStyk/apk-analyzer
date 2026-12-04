@@ -1,6 +1,7 @@
 package sk.styk.martin.apkanalyzer.core.appfunctions.usecase
 
 import androidx.appfunctions.AppFunctionInvalidArgumentException
+import sk.styk.martin.apkanalyzer.core.common.model.AppSize
 import sk.styk.martin.apkanalyzer.core.common.model.AppSource
 
 internal data class SearchFilters(
@@ -8,12 +9,12 @@ internal data class SearchFilters(
     val permission: String?,
     val installSource: AppSource?,
     val targetSdk: Int?,
-    val minTotalSizeMb: Int?,
+    val minTotalSize: AppSize?,
     val unusedForDays: Int?,
 ) {
     val isEmpty: Boolean
         get() = query == null && permission == null && installSource == null &&
-            targetSdk == null && minTotalSizeMb == null && unusedForDays == null
+            targetSdk == null && minTotalSize == null && unusedForDays == null
 
     companion object {
         fun parse(
@@ -21,18 +22,18 @@ internal data class SearchFilters(
             permission: String?,
             installSource: String?,
             targetSdk: Int?,
-            minTotalSizeMb: Int?,
+            minTotalSize: AppSize?,
             unusedForDays: Int?,
         ): SearchFilters {
             requirePositive(targetSdk, "targetSdk", "a positive Android API level")
-            requirePositive(minTotalSizeMb, "minTotalSizeMb", "a positive number of megabytes")
+            requirePositive(minTotalSize?.bytes, "minTotalSizeMb", "a positive number of megabytes")
             requirePositive(unusedForDays, "unusedForDays", "a positive number of days")
             return SearchFilters(
                 query = query?.takeIf(String::isNotBlank),
                 permission = permission?.takeIf(String::isNotBlank)?.toFullPermissionName(),
                 installSource = installSource?.takeIf(String::isNotBlank)?.toAppSource(),
                 targetSdk = targetSdk,
-                minTotalSizeMb = minTotalSizeMb,
+                minTotalSize = minTotalSize,
                 unusedForDays = unusedForDays,
             )
         }
@@ -40,11 +41,11 @@ internal data class SearchFilters(
 }
 
 private fun requirePositive(
-    value: Int?,
+    value: Number?,
     name: String,
     expected: String,
 ) {
-    if (value != null && value <= 0) {
+    if (value != null && value.toLong() <= 0) {
         throw AppFunctionInvalidArgumentException("$name must be $expected")
     }
 }

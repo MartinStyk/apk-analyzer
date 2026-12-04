@@ -1,7 +1,5 @@
 package sk.styk.martin.apkanalyzer.feature.appexport.phone
 
-import android.content.ActivityNotFoundException
-import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -39,6 +37,7 @@ import kotlinx.coroutines.withContext
 import sk.styk.martin.apkanalyzer.core.appexport.api.column.InventoryPreset
 import sk.styk.martin.apkanalyzer.core.appexport.api.format.InventoryFormat
 import sk.styk.martin.apkanalyzer.core.common.util.openBrowser
+import sk.styk.martin.apkanalyzer.core.common.util.shareFile
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.animation.NAV_DURATION_STANDARD
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
@@ -115,16 +114,8 @@ internal fun InventoryExportScreen(
                     }
                 }
 
-                is InventoryExportEvent.ShareFile -> try {
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = event.mimeType
-                        putExtra(Intent.EXTRA_STREAM, event.uri)
-                        clipData = ClipData.newRawUri(null, event.uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    context.startActivity(Intent.createChooser(shareIntent, null))
-                } catch (_: ActivityNotFoundException) {
-                    viewModel.onAction(InventoryExportAction.ShareUnavailable)
+                is InventoryExportEvent.ShareFile -> context.shareFile(event.uri, event.mimeType).onFailure {
+                    Toast.makeText(context, R.string.inventory_export_share_unavailable, Toast.LENGTH_LONG).show()
                 }
 
                 is InventoryExportEvent.ShowFeedback ->
@@ -254,8 +245,6 @@ private fun InventoryExportFeedback.message(context: Context): String {
         InventoryExportFeedback.Failed -> context.getString(R.string.inventory_export_failed)
 
         InventoryExportFeedback.DocumentPickerUnavailable -> context.getString(R.string.inventory_export_picker_unavailable)
-
-        InventoryExportFeedback.ShareUnavailable -> context.getString(R.string.inventory_export_share_unavailable)
     }
 }
 
