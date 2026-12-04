@@ -11,6 +11,7 @@ android {
 dependencies {
     api(projects.feature.appDetail.api)
     api(projects.core.apps.api)
+    api(projects.core.trackers.api)
     implementation(projects.core.appIndex.api)
     implementation(projects.core.appHistory.api)
     implementation(projects.core.common)

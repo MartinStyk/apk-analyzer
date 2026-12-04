@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">Iklan</string>
+    <string name="trackers_category_advertisement_explanation">Dibuat untuk menampilkan iklan, atau untuk mengukur dan menargetkannya.</string>
+    <string name="trackers_category_analytics">Analitik</string>
+    <string name="trackers_category_analytics_explanation">Dibuat untuk mengukur cara orang menggunakan aplikasi.</string>
+    <string name="trackers_category_crash_reporting">Pelaporan crash</string>
+    <string name="trackers_category_crash_reporting_explanation">Dibuat untuk mengirim laporan crash dan error ke developer.</string>
+    <string name="trackers_category_identification">Identifikasi</string>
+    <string name="trackers_category_identification_explanation">Dibuat untuk mengenali perangkat atau seseorang, sering kali di berbagai aplikasi.</string>
+    <string name="trackers_category_location">Lokasi</string>
+    <string name="trackers_category_location_explanation">Dibuat untuk bekerja dengan lokasi perangkat.</string>
+    <string name="trackers_category_profiling">Pembuatan profil</string>
+    <string name="trackers_category_profiling_explanation">Dibuat untuk mempelajari minat dan kebiasaan seseorang.</string>
+    <string name="trackers_category_none">Tanpa kategori</string>
+    <string name="trackers_category_none_explanation">Exodus Privacy belum menetapkan kategori untuk pelacak ini.</string>
+</resources>

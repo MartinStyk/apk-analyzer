@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">廣告</string>
+    <string name="trackers_category_advertisement_explanation">用於顯示廣告，或評估廣告成效並進行精準投放。</string>
+    <string name="trackers_category_analytics">分析</string>
+    <string name="trackers_category_analytics_explanation">用於評估使用者如何使用應用程式。</string>
+    <string name="trackers_category_crash_reporting">當機回報</string>
+    <string name="trackers_category_crash_reporting_explanation">用於將當機和錯誤報告傳送給開發人員。</string>
+    <string name="trackers_category_identification">身分識別</string>
+    <string name="trackers_category_identification_explanation">用於識別裝置或使用者，通常會跨應用程式進行。</string>
+    <string name="trackers_category_location">位置</string>
+    <string name="trackers_category_location_explanation">用於處理裝置的位置資訊。</string>
+    <string name="trackers_category_profiling">使用者剖析</string>
+    <string name="trackers_category_profiling_explanation">用於了解使用者的興趣和習慣。</string>
+    <string name="trackers_category_none">無類別</string>
+    <string name="trackers_category_none_explanation">Exodus Privacy 尚未為這個追蹤器指定類別。</string>
+</resources>

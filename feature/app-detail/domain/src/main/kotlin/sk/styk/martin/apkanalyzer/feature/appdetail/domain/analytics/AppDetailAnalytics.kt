@@ -94,6 +94,7 @@ private val AppDetailAnalyticsEvent.Section.analyticsValue: String
         AppDetailAnalyticsEvent.Section.Providers -> "providers"
         AppDetailAnalyticsEvent.Section.Certificates -> "certificates"
         AppDetailAnalyticsEvent.Section.Features -> "features"
+        AppDetailAnalyticsEvent.Section.Trackers -> "trackers"
     }
 
 private val AppDetailAnalyticsEvent.Action.analyticsValue: String

@@ -18,6 +18,7 @@ dependencies {
     implementation(projects.core.aiInsights.api)
     implementation(projects.core.appPermissions.api)
     implementation(projects.core.common)
+    implementation(projects.core.trackers.api)
     implementation(projects.core.userPreferences.api)
     implementation(libs.coil.compose)
 

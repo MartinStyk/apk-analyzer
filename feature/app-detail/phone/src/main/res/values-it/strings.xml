@@ -373,4 +373,32 @@
     <string name="app_history_signer_explanation">L\'organizzazione o la persona indicata in questo certificato di firma. Chiunque può scrivere qui qualsiasi nome, quindi a identificare la chiave è l\'impronta qui sotto.</string>
     <string name="app_history_not_recorded">Non rilevato per questa versione</string>
     <string name="app_history_not_recorded_explanation">Apk Analyzer non ha potuto rilevarlo per questa versione, quindi non possiamo dire cosa contenesse.</string>
+    <string name="trackers_title">Tracker</string>
+    <string name="trackers_scanning">Ricerca di tracker in corso…</string>
+    <string name="trackers_none_found">Nessun tracker noto trovato</string>
+    <string name="trackers_failed">Impossibile verificare la presenza di tracker in questa app</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="one">%1$s e altri %2$d</item>
+        <item quantity="many">%1$s e altri %2$d</item>
+        <item quantity="other">%1$s e altri %2$d</item>
+    </plurals>
+    <string name="trackers_explanation">Mostra i tracker noti il cui codice è presente in questa app. Trovarne uno non significa che l\'app lo usi o raccolga dati con esso. I tracker rinominati o nascosti non possono essere rilevati.</string>
+    <string name="trackers_filter_category">Categoria</string>
+    <plurals name="trackers_heading">
+        <item quantity="one">Contiene %d tracker noto</item>
+        <item quantity="many">Contiene %d tracker noti</item>
+        <item quantity="other">Contiene %d tracker noti</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="one">Visualizzati %1$d di %2$d tracker</item>
+        <item quantity="many">Visualizzati %1$d di %2$d tracker</item>
+        <item quantity="other">Visualizzati %1$d di %2$d tracker</item>
+    </plurals>
+    <string name="trackers_empty_explanation">Questa app potrebbe comunque contenere tracker rinominati o nascosti.</string>
+    <string name="trackers_credit">Elenco dei tracker di Exodus Privacy, con licenza Open Database License</string>
+    <string name="trackers_detail_categories">Categorie</string>
+    <string name="trackers_detail_code">Codice trovato in questa app</string>
+    <string name="trackers_detail_code_explanation">Nomi nel codice di questa app che corrispondono a questo tracker.</string>
+    <string name="trackers_detail_open_website">Apri %1$s</string>
+    <string name="trackers_detail_exodus">Visualizza su Exodus Privacy</string>
 </resources>

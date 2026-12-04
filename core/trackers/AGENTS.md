@@ -9,13 +9,14 @@ the [Exodus Privacy](https://exodus-privacy.eu.org) tracker list. It is split pe
 
 | Module | Package | Holds |
 |---|---|---|
-| `api` | `core.trackers.api` | `TrackersRepository`, `DetectedTracker`, `TrackerCategory`, and `TrackersRepositoryFake` in `testFixtures` |
+| `api` | `core.trackers.api` | `TrackersRepository`, `DetectedTracker`, `TrackerCategory` with its label and explanation strings (`TrackerCategoryText.kt`), and `TrackersRepositoryFake` in `testFixtures` |
 | `impl` | `core.trackers.impl` | The bundled tracker list, DEX class-name reading, signature matching, and the Hilt binding |
 
 This is its own module rather than a `core:apps` domain package because the tracker list is a
 separate data source with its own license and update cycle. An online refresh of the list belongs
-here. Only `app` depends on `impl` so far; add it to `tv` together with the first TV screen that
-shows trackers.
+here. App detail reads trackers through `feature:app-detail:domain`'s `AppDetailSectionRepository`,
+which phone and TV share, so both `app` and `tv` link `impl` for their Hilt graphs even though only
+the phone shows trackers so far.
 
 ## Tracker List
 
@@ -55,3 +56,7 @@ shows trackers.
   returning a partial list that reads as "no trackers".
 * Results are cached per `AppReferenceCacheKey` and cleared through
   `PackageChangesObserver.runBeforeNotifying`. Each uncached load records a `trackers_load` trace.
+* A second request for an app whose scan is still running waits for that scan and reads its cached
+  result, through a per-app `Mutex`, instead of scanning the same APK twice. The app detail hub card
+  and the Trackers screen it opens rely on this. The wait happens outside the trace, so a waiting
+  request records a fast cache hit.

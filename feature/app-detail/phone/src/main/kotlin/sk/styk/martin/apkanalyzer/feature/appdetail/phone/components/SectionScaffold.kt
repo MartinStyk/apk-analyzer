@@ -60,12 +60,24 @@ internal fun AppDetailSectionScaffold(
 }
 
 @Composable
-internal fun SectionLoading(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
+internal fun SectionLoading(modifier: Modifier = Modifier, message: String? = null) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
         LoadingSpinner()
+        message?.let {
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = it,
+                style = AppTheme.typography.bodyMedium,
+                color = AppTheme.colors.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
@@ -182,6 +194,14 @@ private fun RecordedVersionReadFailedPreview() {
 private fun SectionLoadingPreview() {
     ApkAnalyzerTheme {
         SectionLoading()
+    }
+}
+
+@Preview
+@Composable
+private fun SectionLoadingMessagePreview() {
+    ApkAnalyzerTheme {
+        SectionLoading(message = "Checking for trackers…")
     }
 }
 

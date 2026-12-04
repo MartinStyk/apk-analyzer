@@ -23,6 +23,7 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.phone.permissions.Permission
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.relatedapps.RelatedAppsScreen
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.requirements.RequirementsScreen
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.splitapks.SplitApksScreen
+import sk.styk.martin.apkanalyzer.feature.appdetail.phone.trackers.TrackersScreen
 import sk.styk.martin.apkanalyzer.feature.appexport.api.AppInventoryExportNavKey
 
 fun EntryProviderScope<NavKey>.appDetailEntries(navigator: Navigator) {
@@ -52,6 +53,7 @@ fun EntryProviderScope<NavKey>.appDetailEntries(navigator: Navigator) {
             },
             onNavigateToCertificates = { appName -> navigator.navigate(CertificatesNavKey(key.detailInput, appName)) },
             onNavigateToFeatures = { appName -> navigator.navigate(RequirementsNavKey(key.detailInput, appName)) },
+            onNavigateToTrackers = { appName -> navigator.navigate(TrackersNavKey(key.detailInput, appName)) },
             onNavigateToInventoryExport = { packageName -> navigator.navigate(AppInventoryExportNavKey(packageName.value)) },
             onNavigateToHistory = { packageName, appName -> navigator.navigate(AppHistoryTimelineNavKey(packageName.value, appName)) },
         )
@@ -169,6 +171,16 @@ fun EntryProviderScope<NavKey>.appDetailEntries(navigator: Navigator) {
         metadata = slideFromEndEntryMetadata(),
     ) { key ->
         RequirementsScreen(
+            appDetailInput = key.detailInput,
+            appName = key.appName,
+            onBack = { navigator.goBack() },
+        )
+    }
+
+    entry<TrackersNavKey>(
+        metadata = slideFromEndEntryMetadata(),
+    ) { key ->
+        TrackersScreen(
             appDetailInput = key.detailInput,
             appName = key.appName,
             onBack = { navigator.goBack() },

@@ -527,6 +527,54 @@ low-value (most apps declare zero `<uses-library>` entries, and the ones that do
 legacy trivia). Until that's revisited, the scope chip does not render and the screen stays
 hardware-only, exactly as it is today.
 
+### Trackers
+
+Known tracker SDKs whose code is in the app, from `core:trackers`, which matches the app's DEX class
+names against the bundled [Exodus Privacy](https://exodus-privacy.eu.org) tracker list. Free, for
+installed apps and APK files.
+
+```
+┌──────────────────────────────────────────┐
+│ Trackers                               › │  hub card, right after Permissions
+│ ◎ Facebook Analytics, Google AdMob,      │  first three names, then "and N more"
+│   Google Firebase Analytics and 4 more   │
+└──────────────────────────────────────────┘
+
+┌──────────────────────────────────────────┐
+│ ← Trackers                               │
+│   Spotify                                │
+├──────────────────────────────────────────┤
+│ ⓘ Shows known trackers whose code is in  │  what a result means and what it misses
+│   this app. Finding one doesn't mean …   │
+│ (Category ▾)                             │  only with two or more categories
+│ Contains 7 known trackers                │
+│ ◎ AppsFlyer                              │  tap = sheet, long-press = copy name
+│   [Advertising] [Analytics]              │
+│ ◎ Facebook Login                         │  no category: no tags
+│ …                                        │
+│ Tracker list by Exodus Privacy, under ↗  │  required ODbL credit
+│ the Open Database License                │
+└──────────────────────────────────────────┘
+```
+
+- **A result means the code is there, not that it runs.** Copy says an app *contains* a tracker,
+  never that it tracks the user. Renamed or obfuscated SDKs are missed, so "No known trackers found"
+  always comes with "This app might still contain trackers that are renamed or hidden."
+- **A failed scan never reads as "none".** The card says "Couldn't check this app for trackers" and
+  the screen offers Retry. Tapping a failed card also retries the card's scan.
+- **The scan never delays the hub.** It starts after the hub has loaded; the card shows a skeleton
+  line until it finishes (median about 0.3 s, up to several seconds for the largest apps). The screen
+  shares the card's in-flight scan rather than starting a second one, and results are cached per app.
+- **No "Worth knowing" line.** Most apps ship Firebase or Crashlytics, so it would fire for nearly
+  every app.
+- **Category filter, not sections.** One alphabetical list with category tags, plus a multi-choice
+  Category chip whose options are the categories present, in a fixed order, with "No category" last.
+  A tracker matches when any of its categories is selected.
+- **Item sheet:** each category with a one-line explanation, the code names found in the app as the
+  evidence, the tracker's website, and its Exodus Privacy page.
+- **Recorded versions** have no APK to scan. The card is hidden and the screen says the data was not
+  recorded until app history records trackers.
+
 ---
 
 ## Implementation steps

@@ -342,4 +342,29 @@
     <string name="app_history_signer_explanation">Bu imza sertifikasında adı geçen kuruluş veya kişi. Buraya herkes istediği adı yazabilir; bu yüzden anahtarı aşağıdaki parmak izi tanımlar.</string>
     <string name="app_history_not_recorded">Bu sürüm için kaydedilmedi</string>
     <string name="app_history_not_recorded_explanation">Apk Analyzer bunu bu sürüm için kaydedemedi, bu yüzden ne içerdiğini söyleyemiyoruz.</string>
+    <string name="trackers_title">İzleyiciler</string>
+    <string name="trackers_scanning">İzleyiciler aranıyor…</string>
+    <string name="trackers_none_found">Bilinen izleyici bulunamadı</string>
+    <string name="trackers_failed">Bu uygulama izleyiciler için kontrol edilemedi</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="one">%1$s ve %2$d tane daha</item>
+        <item quantity="other">%1$s ve %2$d tane daha</item>
+    </plurals>
+    <string name="trackers_explanation">Kodu bu uygulamada bulunan bilinen izleyicileri gösterir. Birinin bulunması, uygulamanın onu kullandığı veya onunla veri topladığı anlamına gelmez. Adı değiştirilmiş veya gizlenmiş izleyiciler tespit edilemez.</string>
+    <string name="trackers_filter_category">Kategori</string>
+    <plurals name="trackers_heading">
+        <item quantity="one">%d bilinen izleyici içeriyor</item>
+        <item quantity="other">%d bilinen izleyici içeriyor</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="one">%2$d izleyiciden %1$d tanesi gösteriliyor</item>
+        <item quantity="other">%2$d izleyiciden %1$d tanesi gösteriliyor</item>
+    </plurals>
+    <string name="trackers_empty_explanation">Bu uygulama yine de adı değiştirilmiş veya gizlenmiş izleyiciler içerebilir.</string>
+    <string name="trackers_credit">Exodus Privacy\'nin izleyici listesi, Open Database License kapsamında</string>
+    <string name="trackers_detail_categories">Kategoriler</string>
+    <string name="trackers_detail_code">Bu uygulamada bulunan kod</string>
+    <string name="trackers_detail_code_explanation">Bu uygulamanın kodunda bu izleyiciyle eşleşen adlar.</string>
+    <string name="trackers_detail_open_website">%1$s adresini aç</string>
+    <string name="trackers_detail_exodus">Exodus Privacy\'de görüntüle</string>
 </resources>

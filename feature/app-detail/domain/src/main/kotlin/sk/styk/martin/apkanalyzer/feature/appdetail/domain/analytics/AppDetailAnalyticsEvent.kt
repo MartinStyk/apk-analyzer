@@ -32,6 +32,7 @@ sealed interface AppDetailAnalyticsEvent {
         Providers,
         Certificates,
         Features,
+        Trackers,
     }
 
     enum class Action {

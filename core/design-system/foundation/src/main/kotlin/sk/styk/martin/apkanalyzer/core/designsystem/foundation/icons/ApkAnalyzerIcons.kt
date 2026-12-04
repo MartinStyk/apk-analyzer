@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Explore
@@ -72,6 +73,7 @@ import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.TableChart
 import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.Usb
@@ -163,6 +165,8 @@ data object ApkAnalyzerIcons {
     val FileUpload = Icons.Rounded.UploadFile
     val File = Icons.AutoMirrored.Rounded.InsertDriveFile
     val Storage = Icons.Rounded.Storage
+    val Tracker = Icons.Rounded.TrackChanges
+    val OpenInNew = Icons.AutoMirrored.Rounded.OpenInNew
     val Verified = Icons.Rounded.VerifiedUser
     val VerifiedShield = Icons.Rounded.GppGood
     val Warning = Icons.Rounded.Warning

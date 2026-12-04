@@ -43,6 +43,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -65,6 +67,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Icon
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.LabeledHashBox
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.LoadingSpinner
+import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.SkeletonBox
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Text
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Toolbar
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.format.historyDate
@@ -112,6 +115,7 @@ internal fun AppDetailScreen(
     onNavigateToProviders: (appName: String) -> Unit,
     onNavigateToCertificates: (appName: String) -> Unit,
     onNavigateToFeatures: (appName: String) -> Unit,
+    onNavigateToTrackers: (appName: String) -> Unit,
     onNavigateToInventoryExport: (PackageName) -> Unit,
     onNavigateToHistory: (PackageName, appName: String) -> Unit,
     modifier: Modifier = Modifier,
@@ -203,6 +207,8 @@ internal fun AppDetailScreen(
                 is AppDetailEvent.NavigateToCertificates -> onNavigateToCertificates(event.appName)
 
                 is AppDetailEvent.NavigateToFeatures -> onNavigateToFeatures(event.appName)
+
+                is AppDetailEvent.NavigateToTrackers -> onNavigateToTrackers(event.appName)
 
                 is AppDetailEvent.NavigateToInventoryExport -> onNavigateToInventoryExport(event.packageName)
 
@@ -344,6 +350,10 @@ private fun LoadedContent(
             CertificateSignatureSection(state = state, onAction = onAction)
             Spacer(modifier = Modifier.height(12.dp))
             PermissionsSection(state = state, onAction = onAction)
+            if (state.trackers != AppDetailTrackersStatus.Hidden) {
+                Spacer(modifier = Modifier.height(12.dp))
+                TrackersSection(status = state.trackers, onClick = { onAction(AppDetailAction.NavigateTrackers) })
+            }
             Spacer(modifier = Modifier.height(12.dp))
             ComponentsSection(state = state, onAction = onAction)
             Spacer(modifier = Modifier.height(12.dp))
@@ -417,6 +427,99 @@ private fun AppHistoryOverview.hubLine(): String = when (this) {
     is AppHistoryOverview.FirstRecordedOnly -> stringResource(R.string.app_history_hub_first_only, recordingSince.historyDate())
     is AppHistoryOverview.Changes -> pluralStringResource(R.plurals.app_history_hub_changes, count, count, latestAt.historyDate())
     is AppHistoryOverview.CertificateChanged -> stringResource(R.string.app_history_hub_certificate, changedAt.historyDate())
+}
+
+@Composable
+private fun TrackersSection(
+    status: AppDetailTrackersStatus,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .clip(Shapes.CardShape)
+            .background(AppTheme.colors.surface)
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SectionHeader(title = stringResource(R.string.trackers_title))
+            Icon(
+                imageVector = ApkAnalyzerIcons.ChevronRight,
+                tint = AppTheme.colors.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        when (status) {
+            AppDetailTrackersStatus.Hidden -> Unit
+
+            AppDetailTrackersStatus.Scanning -> {
+                val scanningDescription = stringResource(R.string.trackers_scanning)
+                SkeletonBox(
+                    modifier = Modifier
+                        .fillMaxWidth(0.7f)
+                        .height(16.dp)
+                        .semantics { contentDescription = scanningDescription },
+                )
+            }
+
+            AppDetailTrackersStatus.NoneFound -> TrackersStatusLine(
+                icon = ApkAnalyzerIcons.Check,
+                iconTint = AppTheme.colors.primary,
+                text = stringResource(R.string.trackers_none_found),
+            )
+
+            AppDetailTrackersStatus.Failed -> TrackersStatusLine(
+                icon = ApkAnalyzerIcons.Warning,
+                iconTint = AppTheme.colors.warning,
+                text = stringResource(R.string.trackers_failed),
+            )
+
+            is AppDetailTrackersStatus.Found -> {
+                val names = status.previewNames.joinToString()
+                TrackersStatusLine(
+                    icon = ApkAnalyzerIcons.Tracker,
+                    iconTint = AppTheme.colors.onSurfaceVariant,
+                    text = if (status.remainingCount > 0) {
+                        pluralStringResource(R.plurals.trackers_preview_more, status.remainingCount, names, status.remainingCount)
+                    } else {
+                        names
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrackersStatusLine(
+    icon: ImageVector,
+    iconTint: Color,
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(verticalAlignment = Alignment.Top, modifier = modifier) {
+        Icon(
+            imageVector = icon,
+            tint = iconTint,
+            modifier = Modifier
+                .padding(top = 1.dp)
+                .size(16.dp),
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = text,
+            style = AppTheme.typography.bodySmall,
+            color = AppTheme.colors.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable
@@ -1332,6 +1435,55 @@ private fun HistorySectionUnavailablePreview() {
 
 @Preview
 @Composable
+private fun TrackersSectionScanningPreview() {
+    ApkAnalyzerTheme {
+        TrackersSection(status = AppDetailTrackersStatus.Scanning, onClick = {})
+    }
+}
+
+@Preview
+@Composable
+private fun TrackersSectionFoundPreview() {
+    ApkAnalyzerTheme {
+        TrackersSection(
+            status = AppDetailTrackersStatus.Found(
+                previewNames = listOf("Facebook Analytics", "Google AdMob", "Google Firebase Analytics"),
+                remainingCount = 4,
+            ),
+            onClick = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun TrackersSectionFewFoundPreview() {
+    ApkAnalyzerTheme {
+        TrackersSection(
+            status = AppDetailTrackersStatus.Found(previewNames = listOf("Google CrashLytics"), remainingCount = 0),
+            onClick = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun TrackersSectionNoneFoundPreview() {
+    ApkAnalyzerTheme {
+        TrackersSection(status = AppDetailTrackersStatus.NoneFound, onClick = {})
+    }
+}
+
+@Preview
+@Composable
+private fun TrackersSectionFailedPreview() {
+    ApkAnalyzerTheme {
+        TrackersSection(status = AppDetailTrackersStatus.Failed, onClick = {})
+    }
+}
+
+@Preview
+@Composable
 private fun AppDetailLoadedPreview() {
     ApkAnalyzerTheme {
         AppDetailContent(
@@ -1438,5 +1590,9 @@ internal fun sampleLoadedState() = AppDetailState.Loaded(
             access = SensitiveAccess.BackgroundLocation,
             permissionName = "android.permission.ACCESS_BACKGROUND_LOCATION",
         ),
+    ),
+    trackers = AppDetailTrackersStatus.Found(
+        previewNames = listOf("Facebook Analytics", "Google AdMob", "Google Firebase Analytics"),
+        remainingCount = 4,
     ),
 )

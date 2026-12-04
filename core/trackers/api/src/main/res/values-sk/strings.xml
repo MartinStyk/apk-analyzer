@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">Reklama</string>
+    <string name="trackers_category_advertisement_explanation">Slúži na zobrazovanie reklám alebo na ich meranie a cielenie.</string>
+    <string name="trackers_category_analytics">Analytika</string>
+    <string name="trackers_category_analytics_explanation">Slúži na meranie toho, ako ľudia používajú aplikáciu.</string>
+    <string name="trackers_category_crash_reporting">Hlásenie pádov</string>
+    <string name="trackers_category_crash_reporting_explanation">Slúži na odosielanie hlásení o pádoch a chybách vývojárovi.</string>
+    <string name="trackers_category_identification">Identifikácia</string>
+    <string name="trackers_category_identification_explanation">Slúži na rozpoznanie zariadenia alebo osoby, často naprieč aplikáciami.</string>
+    <string name="trackers_category_location">Poloha</string>
+    <string name="trackers_category_location_explanation">Slúži na prácu s polohou zariadenia.</string>
+    <string name="trackers_category_profiling">Profilovanie</string>
+    <string name="trackers_category_profiling_explanation">Slúži na zisťovanie záujmov a zvykov človeka.</string>
+    <string name="trackers_category_none">Bez kategórie</string>
+    <string name="trackers_category_none_explanation">Exodus Privacy tomuto sledovaču nepriradil žiadnu kategóriu.</string>
+</resources>

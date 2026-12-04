@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">الإعلانات</string>
+    <string name="trackers_category_advertisement_explanation">مصمَّم لعرض الإعلانات أو لقياسها واستهدافها.</string>
+    <string name="trackers_category_analytics">التحليلات</string>
+    <string name="trackers_category_analytics_explanation">مصمَّم لقياس كيفية استخدام الأشخاص للتطبيق.</string>
+    <string name="trackers_category_crash_reporting">تقارير الأعطال</string>
+    <string name="trackers_category_crash_reporting_explanation">مصمَّم لإرسال تقارير الأعطال والأخطاء إلى المطوّر.</string>
+    <string name="trackers_category_identification">التعرّف على الهوية</string>
+    <string name="trackers_category_identification_explanation">مصمَّم للتعرّف على جهاز أو شخص، غالبًا عبر التطبيقات.</string>
+    <string name="trackers_category_location">الموقع الجغرافي</string>
+    <string name="trackers_category_location_explanation">مصمَّم للتعامل مع موقع الجهاز.</string>
+    <string name="trackers_category_profiling">التنميط</string>
+    <string name="trackers_category_profiling_explanation">مصمَّم لمعرفة اهتمامات الشخص وعاداته.</string>
+    <string name="trackers_category_none">بلا فئة</string>
+    <string name="trackers_category_none_explanation">لم تُعيّن Exodus Privacy فئة لأداة التتبّع هذه.</string>
+</resources>

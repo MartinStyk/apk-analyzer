@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">Реклама</string>
+    <string name="trackers_category_advertisement_explanation">Призначений для показу реклами, а також її вимірювання й таргетування.</string>
+    <string name="trackers_category_analytics">Аналітика</string>
+    <string name="trackers_category_analytics_explanation">Призначений для вимірювання того, як люди користуються програмою.</string>
+    <string name="trackers_category_crash_reporting">Звіти про збої</string>
+    <string name="trackers_category_crash_reporting_explanation">Призначений для надсилання розробникові звітів про збої та помилки.</string>
+    <string name="trackers_category_identification">Ідентифікація</string>
+    <string name="trackers_category_identification_explanation">Призначений для розпізнавання пристрою або людини, часто в різних програмах.</string>
+    <string name="trackers_category_location">Місцезнаходження</string>
+    <string name="trackers_category_location_explanation">Призначений для роботи з місцезнаходженням пристрою.</string>
+    <string name="trackers_category_profiling">Профілювання</string>
+    <string name="trackers_category_profiling_explanation">Призначений для вивчення інтересів і звичок людини.</string>
+    <string name="trackers_category_none">Без категорії</string>
+    <string name="trackers_category_none_explanation">Exodus Privacy не призначив цьому трекеру категорію.</string>
+</resources>

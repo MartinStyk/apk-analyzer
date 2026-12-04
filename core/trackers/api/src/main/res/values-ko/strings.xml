@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">광고</string>
+    <string name="trackers_category_advertisement_explanation">광고를 표시하거나 광고를 측정하고 타겟팅하기 위해 만들어졌습니다.</string>
+    <string name="trackers_category_analytics">분석</string>
+    <string name="trackers_category_analytics_explanation">사람들이 앱을 어떻게 사용하는지 측정하기 위해 만들어졌습니다.</string>
+    <string name="trackers_category_crash_reporting">비정상 종료 보고</string>
+    <string name="trackers_category_crash_reporting_explanation">비정상 종료 및 오류 보고서를 개발자에게 보내기 위해 만들어졌습니다.</string>
+    <string name="trackers_category_identification">식별</string>
+    <string name="trackers_category_identification_explanation">기기나 사람을 식별하기 위해 만들어졌으며, 여러 앱에 걸쳐 식별하는 경우가 많습니다.</string>
+    <string name="trackers_category_location">위치</string>
+    <string name="trackers_category_location_explanation">기기의 위치를 다루기 위해 만들어졌습니다.</string>
+    <string name="trackers_category_profiling">프로파일링</string>
+    <string name="trackers_category_profiling_explanation">사람의 관심사와 습관을 파악하기 위해 만들어졌습니다.</string>
+    <string name="trackers_category_none">카테고리 없음</string>
+    <string name="trackers_category_none_explanation">Exodus Privacy에서 이 트래커에 카테고리를 지정하지 않았습니다.</string>
+</resources>

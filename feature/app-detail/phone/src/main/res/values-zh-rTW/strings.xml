@@ -311,4 +311,26 @@
     <string name="app_history_signer_explanation">這份簽署憑證中填寫的組織或個人名稱。任何人都能在這裡填寫任意名稱，因此辨識金鑰時應以下方的憑證指紋為準。</string>
     <string name="app_history_not_recorded">此版本未記錄</string>
     <string name="app_history_not_recorded_explanation">Apk Analyzer 無法為這個版本記錄此項資訊，因此無法確定當時的內容。</string>
+    <string name="trackers_title">追蹤器</string>
+    <string name="trackers_scanning">正在檢查追蹤器…</string>
+    <string name="trackers_none_found">未發現已知的追蹤器</string>
+    <string name="trackers_failed">無法檢查這個應用程式中的追蹤器</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="other">%1$s 及另外 %2$d 個</item>
+    </plurals>
+    <string name="trackers_explanation">顯示程式碼包含在這個應用程式中的已知追蹤器。發現追蹤器不代表應用程式正在使用它，或透過它收集資料。已重新命名或隱藏的追蹤器無法偵測。</string>
+    <string name="trackers_filter_category">類別</string>
+    <plurals name="trackers_heading">
+        <item quantity="other">包含 %d 個已知的追蹤器</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="other">顯示 %2$d 個中的 %1$d 個追蹤器</item>
+    </plurals>
+    <string name="trackers_empty_explanation">這個應用程式仍可能包含已重新命名或隱藏的追蹤器。</string>
+    <string name="trackers_credit">追蹤器清單由 Exodus Privacy 提供，採用 Open Database License 授權</string>
+    <string name="trackers_detail_categories">類別</string>
+    <string name="trackers_detail_code">在這個應用程式中找到的程式碼</string>
+    <string name="trackers_detail_code_explanation">這個應用程式的程式碼中與這個追蹤器相符的名稱。</string>
+    <string name="trackers_detail_open_website">開啟 %1$s</string>
+    <string name="trackers_detail_exodus">在 Exodus Privacy 上查看</string>
 </resources>

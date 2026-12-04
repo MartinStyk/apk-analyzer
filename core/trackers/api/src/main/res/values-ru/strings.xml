@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">Реклама</string>
+    <string name="trackers_category_advertisement_explanation">Предназначен для показа рекламы, а также её измерения и таргетинга.</string>
+    <string name="trackers_category_analytics">Аналитика</string>
+    <string name="trackers_category_analytics_explanation">Предназначен для измерения того, как люди пользуются приложением.</string>
+    <string name="trackers_category_crash_reporting">Отчёты о сбоях</string>
+    <string name="trackers_category_crash_reporting_explanation">Предназначен для отправки разработчику отчётов о сбоях и ошибках.</string>
+    <string name="trackers_category_identification">Идентификация</string>
+    <string name="trackers_category_identification_explanation">Предназначен для распознавания устройства или человека, часто в разных приложениях.</string>
+    <string name="trackers_category_location">Местоположение</string>
+    <string name="trackers_category_location_explanation">Предназначен для работы с местоположением устройства.</string>
+    <string name="trackers_category_profiling">Профилирование</string>
+    <string name="trackers_category_profiling_explanation">Предназначен для изучения интересов и привычек человека.</string>
+    <string name="trackers_category_none">Без категории</string>
+    <string name="trackers_category_none_explanation">Exodus Privacy не присвоил этому трекеру категорию.</string>
+</resources>

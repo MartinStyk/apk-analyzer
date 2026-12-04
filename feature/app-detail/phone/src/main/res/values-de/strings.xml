@@ -342,4 +342,29 @@
     <string name="app_history_signer_explanation">Die in diesem Signaturzertifikat genannte Organisation oder Person. Hier kann jeder einen beliebigen Namen eintragen, daher identifiziert erst der Fingerabdruck unten den Schlüssel.</string>
     <string name="app_history_not_recorded">Für diese Version nicht erfasst</string>
     <string name="app_history_not_recorded_explanation">Apk Analyzer konnte das für diese Version nicht erfassen, daher lässt sich nicht sagen, was sie enthielt.</string>
+    <string name="trackers_title">Tracker</string>
+    <string name="trackers_scanning">Suche nach Trackern…</string>
+    <string name="trackers_none_found">Keine bekannten Tracker gefunden</string>
+    <string name="trackers_failed">Diese App konnte nicht auf Tracker geprüft werden</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="one">%1$s und %2$d weitere</item>
+        <item quantity="other">%1$s und %2$d weitere</item>
+    </plurals>
+    <string name="trackers_explanation">Zeigt bekannte Tracker, deren Code in dieser App enthalten ist. Ein Fund bedeutet nicht, dass die App den Tracker nutzt oder damit Daten sammelt. Umbenannte oder versteckte Tracker werden nicht erkannt.</string>
+    <string name="trackers_filter_category">Kategorie</string>
+    <plurals name="trackers_heading">
+        <item quantity="one">Enthält %d bekannten Tracker</item>
+        <item quantity="other">Enthält %d bekannte Tracker</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="one">%1$d von %2$d Tracker angezeigt</item>
+        <item quantity="other">%1$d von %2$d Trackern angezeigt</item>
+    </plurals>
+    <string name="trackers_empty_explanation">Die App kann trotzdem umbenannte oder versteckte Tracker enthalten.</string>
+    <string name="trackers_credit">Trackerliste von Exodus Privacy, unter der Open Database License</string>
+    <string name="trackers_detail_categories">Kategorien</string>
+    <string name="trackers_detail_code">In dieser App gefundener Code</string>
+    <string name="trackers_detail_code_explanation">Namen im Code dieser App, die zu diesem Tracker passen.</string>
+    <string name="trackers_detail_open_website">%1$s öffnen</string>
+    <string name="trackers_detail_exodus">Auf Exodus Privacy ansehen</string>
 </resources>
