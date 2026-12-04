@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">広告</string>
+    <string name="trackers_category_advertisement_explanation">広告を表示したり、広告の効果測定やターゲティングを行ったりするためのものです。</string>
+    <string name="trackers_category_analytics">アナリティクス</string>
+    <string name="trackers_category_analytics_explanation">アプリの使われ方を測定するためのものです。</string>
+    <string name="trackers_category_crash_reporting">クラッシュレポート</string>
+    <string name="trackers_category_crash_reporting_explanation">クラッシュやエラーのレポートをデベロッパーに送信するためのものです。</string>
+    <string name="trackers_category_identification">識別</string>
+    <string name="trackers_category_identification_explanation">デバイスや人物を識別するためのもので、多くの場合アプリをまたいで使われます。</string>
+    <string name="trackers_category_location">位置情報</string>
+    <string name="trackers_category_location_explanation">デバイスの位置情報を扱うためのものです。</string>
+    <string name="trackers_category_profiling">プロファイリング</string>
+    <string name="trackers_category_profiling_explanation">人の興味や習慣を把握するためのものです。</string>
+    <string name="trackers_category_none">カテゴリなし</string>
+    <string name="trackers_category_none_explanation">Exodus Privacy はこのトラッカーにカテゴリを割り当てていません。</string>
+</resources>

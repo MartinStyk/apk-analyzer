@@ -18,4 +18,7 @@ dependencies {
     implementation(projects.core.apps.api)
     implementation(projects.core.common)
     implementation(libs.kotlinx.serialization.json)
+
+    testImplementation(testFixtures(projects.core.apps.api))
+    testImplementation(testFixtures(projects.core.common))
 }

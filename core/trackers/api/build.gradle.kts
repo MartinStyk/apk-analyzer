@@ -4,10 +4,9 @@ plugins {
 
 android {
     namespace = "sk.styk.martin.apkanalyzer.core.trackers.api"
-
-    androidResources.enable = false
 }
 
 dependencies {
     api(projects.core.common)
+    implementation(libs.androidx.core.ktx)
 }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">Advertising</string>
+    <string name="trackers_category_advertisement_explanation">Built to show ads, or to measure and target them.</string>
+    <string name="trackers_category_analytics">Analytics</string>
+    <string name="trackers_category_analytics_explanation">Built to measure how people use an app.</string>
+    <string name="trackers_category_crash_reporting">Crash reporting</string>
+    <string name="trackers_category_crash_reporting_explanation">Built to send crash and error reports to the developer.</string>
+    <string name="trackers_category_identification">Identification</string>
+    <string name="trackers_category_identification_explanation">Built to recognize a device or a person, often across apps.</string>
+    <string name="trackers_category_location">Location</string>
+    <string name="trackers_category_location_explanation">Built to work with the device\'s location.</string>
+    <string name="trackers_category_profiling">Profiling</string>
+    <string name="trackers_category_profiling_explanation">Built to learn about a person\'s interests and habits.</string>
+    <string name="trackers_category_none">No category</string>
+    <string name="trackers_category_none_explanation">Exodus Privacy hasn\'t assigned this tracker a category.</string>
+</resources>

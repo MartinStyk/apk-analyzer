@@ -6,9 +6,14 @@ import sk.styk.martin.apkanalyzer.core.apps.api.components.DisabledComponents
 import sk.styk.martin.apkanalyzer.core.apps.api.model.AppDetail
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibraries
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
+import sk.styk.martin.apkanalyzer.core.trackers.api.DetectedTracker
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 
-class AppDetailSectionRepositoryFake(vararg details: AppDetail) : AppDetailSectionRepository {
+class AppDetailSectionRepositoryFake(
+    vararg details: AppDetail,
+    private val trackers: List<DetectedTracker> = emptyList(),
+    var trackersFailure: Throwable? = null,
+) : AppDetailSectionRepository {
 
     private val details: List<AppDetail> = details.toList()
 
@@ -25,6 +30,9 @@ class AppDetailSectionRepositoryFake(vararg details: AppDetail) : AppDetailSecti
         Result.success(AppDetailSection.Available(emptyMap()))
 
     override suspend fun disabledComponents(input: AppDetailInput): DisabledComponents = DisabledComponents.None
+
+    override suspend fun trackers(input: AppDetailInput): Result<AppDetailSection<List<DetectedTracker>>> =
+        trackersFailure?.let { Result.failure(it) } ?: Result.success(AppDetailSection.Available(trackers))
 }
 
 private fun AppDetailInput.matches(detail: AppDetail): Boolean = when (this) {

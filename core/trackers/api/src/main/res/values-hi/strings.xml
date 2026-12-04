@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">विज्ञापन</string>
+    <string name="trackers_category_advertisement_explanation">विज्ञापन दिखाने, या उन्हें मापने और लक्षित करने के लिए बनाया गया है।</string>
+    <string name="trackers_category_analytics">एनालिटिक्स</string>
+    <string name="trackers_category_analytics_explanation">यह मापने के लिए बनाया गया है कि लोग किसी ऐप का उपयोग कैसे करते हैं।</string>
+    <string name="trackers_category_crash_reporting">क्रैश रिपोर्टिंग</string>
+    <string name="trackers_category_crash_reporting_explanation">डेवलपर को क्रैश और त्रुटि रिपोर्ट भेजने के लिए बनाया गया है।</string>
+    <string name="trackers_category_identification">पहचान</string>
+    <string name="trackers_category_identification_explanation">किसी डिवाइस या व्यक्ति को पहचानने के लिए बनाया गया है, अक्सर कई ऐप में।</string>
+    <string name="trackers_category_location">स्थान</string>
+    <string name="trackers_category_location_explanation">डिवाइस के स्थान के साथ काम करने के लिए बनाया गया है।</string>
+    <string name="trackers_category_profiling">प्रोफ़ाइलिंग</string>
+    <string name="trackers_category_profiling_explanation">किसी व्यक्ति की रुचियों और आदतों के बारे में जानने के लिए बनाया गया है।</string>
+    <string name="trackers_category_none">कोई श्रेणी नहीं</string>
+    <string name="trackers_category_none_explanation">Exodus Privacy ने इस ट्रैकर को कोई श्रेणी नहीं दी है।</string>
+</resources>

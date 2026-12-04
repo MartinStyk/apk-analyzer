@@ -39,6 +39,7 @@ dependencies {
     implementation(projects.core.featureFlags.impl)
     implementation(projects.core.designSystem.tv)
     implementation(projects.core.navigation)
+    implementation(projects.core.trackers.impl)
 
     implementation(projects.feature.apps.tv)
     implementation(projects.feature.appDetail.tv)

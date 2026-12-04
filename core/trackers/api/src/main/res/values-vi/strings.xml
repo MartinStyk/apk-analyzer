@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">Quảng cáo</string>
+    <string name="trackers_category_advertisement_explanation">Dùng để hiển thị quảng cáo, hoặc đo lường và nhắm mục tiêu quảng cáo.</string>
+    <string name="trackers_category_analytics">Phân tích</string>
+    <string name="trackers_category_analytics_explanation">Dùng để đo lường cách mọi người sử dụng ứng dụng.</string>
+    <string name="trackers_category_crash_reporting">Báo cáo sự cố</string>
+    <string name="trackers_category_crash_reporting_explanation">Dùng để gửi báo cáo sự cố và lỗi cho nhà phát triển.</string>
+    <string name="trackers_category_identification">Nhận dạng</string>
+    <string name="trackers_category_identification_explanation">Dùng để nhận ra một thiết bị hoặc một người, thường là trên nhiều ứng dụng.</string>
+    <string name="trackers_category_location">Vị trí</string>
+    <string name="trackers_category_location_explanation">Dùng để làm việc với vị trí của thiết bị.</string>
+    <string name="trackers_category_profiling">Lập hồ sơ</string>
+    <string name="trackers_category_profiling_explanation">Dùng để tìm hiểu sở thích và thói quen của một người.</string>
+    <string name="trackers_category_none">Không có danh mục</string>
+    <string name="trackers_category_none_explanation">Exodus Privacy chưa gán danh mục cho trình theo dõi này.</string>
+</resources>

@@ -84,7 +84,8 @@ the price or the target has to move.
 2. **P2: History is the Pro v1 pillar.** Risk rules (`RI`), tracker detection (`TR`), the security
    report (`RP`) and the content backend (`CP`) are not needed to launch. They become later
    upgrades to the same unlock, at no extra charge to existing buyers. `CP-02`'s hosting cost
-   leaves v1 entirely.
+   leaves v1 entirely. Exception, decided by the user: an app's own trackers, on its app detail
+   screen, are free. Device-wide tracker views are still undecided.
 3. **P4: Supporter, not a lock.** The pitch is "support the open-source developer, get Pro".
    Gates stay honest (derived free sample, fail open, no ambush paywalls).
 4. **Added by the user: inventory export is Pro.** It is built (`feature:app-export`, #244) and

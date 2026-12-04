@@ -1,5 +1,7 @@
 package sk.styk.martin.apkanalyzer.core.trackers.impl
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import sk.styk.martin.apkanalyzer.core.apps.api.PackageChangesObserver
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.ApkFilesResolver
@@ -35,6 +37,7 @@ internal class TrackersRepositoryImpl @Inject constructor(
 ) : TrackersRepository {
 
     private val cache = ConcurrentHashMap<AppReferenceCacheKey, List<DetectedTracker>>()
+    private val scanLocks = ConcurrentHashMap<AppReferenceCacheKey, Mutex>()
 
     init {
         packageChangesObserver.runBeforeNotifying {
@@ -43,25 +46,30 @@ internal class TrackersRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun trackers(reference: AppReference): Result<List<DetectedTracker>> = performanceTracker.startCancellableTrace("trackers_load") {
-        analysisMode = reference.analysisModeAttribute
+    override suspend fun trackers(reference: AppReference): Result<List<DetectedTracker>> {
         val cacheKey = reference.toCacheKey()
-        cache[cacheKey]?.let {
-            this[CACHE_HIT_ATTRIBUTE] = true.toString()
-            outcome = TraceOutcome.Success
-            return@startCancellableTrace Result.success(it)
-        }
-        runCatchingCancellable {
-            withContext(dispatcherProvider.io()) { detectTrackers(reference) }
-        }.onSuccess {
-            cache[cacheKey] = it
-            outcome = TraceOutcome.Success
-            Logger.i(TAG, "Trackers loading finished: ${it.size} trackers in $reference")
-        }.onFailure {
-            outcome = TraceOutcome.Error
-            Logger.e(TAG, it, "Trackers loading failed: $reference")
-        }
+        return scanLocks.computeIfAbsent(cacheKey) { Mutex() }.withLock { cachedOrDetected(reference, cacheKey) }
     }
+
+    private suspend fun cachedOrDetected(reference: AppReference, cacheKey: AppReferenceCacheKey): Result<List<DetectedTracker>> =
+        performanceTracker.startCancellableTrace("trackers_load") {
+            analysisMode = reference.analysisModeAttribute
+            cache[cacheKey]?.let {
+                this[CACHE_HIT_ATTRIBUTE] = true.toString()
+                outcome = TraceOutcome.Success
+                return@startCancellableTrace Result.success(it)
+            }
+            runCatchingCancellable {
+                withContext(dispatcherProvider.io()) { detectTrackers(reference) }
+            }.onSuccess {
+                cache[cacheKey] = it
+                outcome = TraceOutcome.Success
+                Logger.i(TAG, "Trackers loading finished: ${it.size} trackers in $reference")
+            }.onFailure {
+                outcome = TraceOutcome.Error
+                Logger.e(TAG, it, "Trackers loading failed: $reference")
+            }
+        }
 
     private suspend fun detectTrackers(reference: AppReference): List<DetectedTracker> {
         val apkPaths = apkFilesResolver.apkFiles(reference).getOrThrow().all

@@ -36,6 +36,20 @@ internal sealed interface AppDetailHistoryStatus {
     data class Available(val overview: AppHistoryOverview) : AppDetailHistoryStatus
 }
 
+@Immutable
+internal sealed interface AppDetailTrackersStatus {
+    data object Hidden : AppDetailTrackersStatus
+
+    data object Scanning : AppDetailTrackersStatus
+
+    data object NoneFound : AppDetailTrackersStatus
+
+    data object Failed : AppDetailTrackersStatus
+
+    @Immutable
+    data class Found(val previewNames: List<String>, val remainingCount: Int) : AppDetailTrackersStatus
+}
+
 internal enum class OverviewHighlight {
     None,
     InstallDate,
@@ -96,6 +110,7 @@ internal sealed interface AppDetailState {
         val exportInProgress: AppDetailExport? = null,
         val isInventoryExportEnabled: Boolean = false,
         val history: AppDetailHistoryStatus = AppDetailHistoryStatus.Hidden,
+        val trackers: AppDetailTrackersStatus = AppDetailTrackersStatus.Hidden,
         val isNativeLibrariesRecorded: Boolean = true,
     ) : AppDetailState {
         val isHistorical: Boolean

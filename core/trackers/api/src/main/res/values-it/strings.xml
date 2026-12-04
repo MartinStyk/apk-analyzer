@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">Pubblicità</string>
+    <string name="trackers_category_advertisement_explanation">Pensato per mostrare annunci, oppure per misurarli e indirizzarli.</string>
+    <string name="trackers_category_analytics">Analisi</string>
+    <string name="trackers_category_analytics_explanation">Pensato per misurare come le persone usano un\'app.</string>
+    <string name="trackers_category_crash_reporting">Segnalazione arresti anomali</string>
+    <string name="trackers_category_crash_reporting_explanation">Pensato per inviare allo sviluppatore segnalazioni di arresti anomali ed errori.</string>
+    <string name="trackers_category_identification">Identificazione</string>
+    <string name="trackers_category_identification_explanation">Pensato per riconoscere un dispositivo o una persona, spesso tra app diverse.</string>
+    <string name="trackers_category_location">Posizione</string>
+    <string name="trackers_category_location_explanation">Pensato per lavorare con la posizione del dispositivo.</string>
+    <string name="trackers_category_profiling">Profilazione</string>
+    <string name="trackers_category_profiling_explanation">Pensato per conoscere gli interessi e le abitudini di una persona.</string>
+    <string name="trackers_category_none">Nessuna categoria</string>
+    <string name="trackers_category_none_explanation">Exodus Privacy non ha assegnato alcuna categoria a questo tracker.</string>
+</resources>

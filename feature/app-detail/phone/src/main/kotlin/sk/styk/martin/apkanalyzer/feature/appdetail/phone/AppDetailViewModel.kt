@@ -41,6 +41,7 @@ import sk.styk.martin.apkanalyzer.core.common.logger.Logger
 import sk.styk.martin.apkanalyzer.core.common.review.ReviewEligibilityTracker
 import sk.styk.martin.apkanalyzer.core.featureflags.api.FeatureFlag
 import sk.styk.martin.apkanalyzer.core.featureflags.api.FeatureFlagRepository
+import sk.styk.martin.apkanalyzer.core.trackers.api.DetectedTracker
 import sk.styk.martin.apkanalyzer.core.userpreferences.api.recentlyviewed.RecentlyViewedAppsRepository
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.ApkFileLifetime
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
@@ -60,6 +61,7 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.domain.toSectionErrorReason
 import java.time.Instant
 
 private const val TAG = "AppDetailViewModel"
+private const val TRACKER_PREVIEW_COUNT = 3
 
 @Suppress("TooManyFunctions")
 @HiltViewModel(assistedFactory = AppDetailViewModel.Factory::class)
@@ -90,6 +92,7 @@ internal class AppDetailViewModel @AssistedInject constructor(
 
     private val source = MutableStateFlow<AppDetailSource>(AppDetailSource.Loading)
     private val exportInProgress = MutableStateFlow<AppDetailExport?>(null)
+    private val trackersStatus = MutableStateFlow<AppDetailTrackersStatus>(AppDetailTrackersStatus.Scanning)
     private val liveReference = appDetailInput.liveReference
 
     private val historyStatus: StateFlow<AppDetailHistoryStatus> = appDetailInput.installedPackage
@@ -110,7 +113,8 @@ internal class AppDetailViewModel @AssistedInject constructor(
         exportInProgress,
         featureFlagRepository.observe(FeatureFlag.InventoryExport),
         historyStatus,
-    ) { source, exportInProgress, isInventoryExportEnabled, history ->
+        trackersStatus,
+    ) { source, exportInProgress, isInventoryExportEnabled, history, trackers ->
         when (source) {
             AppDetailSource.Loading -> AppDetailState.Loading
 
@@ -120,6 +124,7 @@ internal class AppDetailViewModel @AssistedInject constructor(
                 exportInProgress = exportInProgress,
                 isInventoryExportEnabled = isInventoryExportEnabled,
                 history = history,
+                trackers = trackers,
             )
         }
     }
@@ -187,6 +192,11 @@ internal class AppDetailViewModel @AssistedInject constructor(
             is AppDetailAction.NavigateCertificates -> sendSectionEvent(AppDetailEvent::NavigateToCertificates)
 
             is AppDetailAction.NavigateFeatures -> sendSectionEvent(AppDetailEvent::NavigateToFeatures)
+
+            is AppDetailAction.NavigateTrackers -> {
+                if (trackersStatus.value == AppDetailTrackersStatus.Failed) loadTrackers()
+                sendSectionEvent(AppDetailEvent::NavigateToTrackers)
+            }
 
             is AppDetailAction.NavigateHistory -> withLoadedState {
                 engaged = true
@@ -365,10 +375,28 @@ internal class AppDetailViewModel @AssistedInject constructor(
                 onFailure = { AppDetailSource.Error(it.toErrorReason()) },
             )
             val installedPackage = appDetailInput.installedPackage
-            if (detailResult.isSuccess && installedPackage != null) {
-                appHistoryCaptureRepository.requestCapture(installedPackage)
-                recentlyViewedAppsRepository.addRecent(installedPackage)
+            if (detailResult.isSuccess) {
+                loadTrackers()
+                if (installedPackage != null) {
+                    appHistoryCaptureRepository.requestCapture(installedPackage)
+                    recentlyViewedAppsRepository.addRecent(installedPackage)
+                }
             }
+        }
+    }
+
+    private fun loadTrackers() {
+        trackersStatus.value = AppDetailTrackersStatus.Scanning
+        viewModelScope.launch {
+            trackersStatus.value = sectionRepository.trackers(appDetailInput).fold(
+                onSuccess = { section ->
+                    when (section) {
+                        AppDetailSection.NotRecorded -> AppDetailTrackersStatus.Hidden
+                        is AppDetailSection.Available -> section.value.toTrackersStatus()
+                    }
+                },
+                onFailure = { AppDetailTrackersStatus.Failed },
+            )
         }
     }
 
@@ -494,6 +522,8 @@ private fun AppDetailEvent.toSection(): AppDetailAnalyticsEvent.Section = when (
 
     is AppDetailEvent.NavigateToFeatures -> AppDetailAnalyticsEvent.Section.Features
 
+    is AppDetailEvent.NavigateToTrackers -> AppDetailAnalyticsEvent.Section.Trackers
+
     is AppDetailEvent.OpenPlayStore,
     is AppDetailEvent.OpenAppInfo,
     is AppDetailEvent.CreateDocument,
@@ -503,4 +533,13 @@ private fun AppDetailEvent.toSection(): AppDetailAnalyticsEvent.Section = when (
     is AppDetailEvent.ShowFeedback,
     is AppDetailEvent.NavigateToHistory,
     -> error("Unexpected event type: $this")
+}
+
+private fun List<DetectedTracker>.toTrackersStatus(): AppDetailTrackersStatus = if (isEmpty()) {
+    AppDetailTrackersStatus.NoneFound
+} else {
+    AppDetailTrackersStatus.Found(
+        previewNames = take(TRACKER_PREVIEW_COUNT).map { it.name },
+        remainingCount = (size - TRACKER_PREVIEW_COUNT).coerceAtLeast(0),
+    )
 }

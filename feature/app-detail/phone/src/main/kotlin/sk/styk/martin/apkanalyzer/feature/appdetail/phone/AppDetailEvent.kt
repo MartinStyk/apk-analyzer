@@ -20,6 +20,7 @@ internal sealed interface AppDetailEvent {
     data class NavigateToProviders(val appName: String) : AppDetailEvent
     data class NavigateToCertificates(val appName: String) : AppDetailEvent
     data class NavigateToFeatures(val appName: String) : AppDetailEvent
+    data class NavigateToTrackers(val appName: String) : AppDetailEvent
     data class NavigateToHistory(val packageName: PackageName, val appName: String) : AppDetailEvent
 }
 

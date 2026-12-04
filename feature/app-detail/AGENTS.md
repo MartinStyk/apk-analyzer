@@ -3,7 +3,7 @@
 ## Purpose
 
 Displays detailed analysis for an installed package or APK file: general information, permissions,
-components, certificates, device requirements, manifest, split APKs, and native libraries.
+components, certificates, device requirements, manifest, split APKs, native libraries, and trackers.
 
 The API module owns the cross-feature navigation input and distinguishes three modes: installed
 packages, APK files, and a historical state recorded by `core:app-history`. The phone implementation uses the package
@@ -36,7 +36,9 @@ only, is described under [TV Module](#tv-module).
   evaluators take the `AppDetailInput`, so they judge a historical input at its capture date, without
   this device's SDK, and without recency badges.
 * `generalinfo/`, `permissions/`, `appcomponents/`, `certificates/`, `requirements/`, `manifest/`,
-  `splitapks/`, and `nativelibraries/` each own one detail destination.
+  `splitapks/`, `nativelibraries/`, and `trackers/` each own one detail destination. `trackers/` also
+  holds the stateless `TrackerRow`, `TrackerDetailBottomSheet`, and `ExodusPrivacyCredit` that other
+  screens, such as history change detail, reuse.
 * `history/` owns the per-app history screens: `timeline/` for the timeline, `change/` for change
   detail, and the date and version-tag helpers both share at its root. They live here rather than in
   their own feature because they reuse this module's internal rows and sheets.
@@ -90,7 +92,8 @@ a past state means nothing to them.
   meaning "no marks"; the sheets omit their availability and device-support fields.
 * **No side effects and no actions.** No recents entry, no review session, analytics tagged as historical.
   The hub has no Actions section, AI card, or History card. Manifest and intent filters are not recorded,
-  so nothing links to them.
+  so nothing links to them. Trackers are not recorded yet: `trackers()` returns `NotRecorded`, which
+  hides the hub's Trackers card.
 * **Not recorded is not empty.** A native-library section that failed capture says so; it never becomes
   `NativeLibraries.Empty`.
 * **A missing version is not a failed read.** Every section has one `Error(reason)` state, mapped with the
@@ -252,6 +255,22 @@ containing APKs in the detail sheet rather than flattening them into duplicate r
 
 Compare each library's shipped ABIs with `Build.SUPPORTED_ABIS` at the feature layer. Mark only
 incompatible libraries, following the requirements screen's "only misses are marked" convention.
+
+## Tracker Screen Semantics
+
+Trackers come from `core:trackers` through `AppDetailSectionRepository.trackers`. Read
+[`core/trackers/AGENTS.md`](../../core/trackers/AGENTS.md) for what a result means.
+
+* The hub starts the scan only after the hub itself has loaded, and holds the result as
+  `AppDetailTrackersStatus` beside the history status. The scan can take seconds, so the card shows
+  a skeleton line until it finishes. A failed scan says so on the card and never reads as "none";
+  opening the screen from a failed card scans again.
+* Copy says an app contains a tracker, never that it tracks the user. "No known trackers found"
+  always says renamed or hidden trackers are missed.
+* Trackers never feed "Worth knowing": nearly every app ships an analytics or crash-reporting SDK.
+* The Category filter offers only categories present in the app, in `TrackerCategory` order, with
+  "No category" last. A tracker matches when any of its categories is selected.
+* The screen credits Exodus Privacy, as the tracker list's Open Database License requires.
 
 ## Manifest and Export Semantics
 

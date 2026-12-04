@@ -17,6 +17,8 @@ import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibrariesReposit
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeRepository
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
 import sk.styk.martin.apkanalyzer.core.common.model.AppReference
+import sk.styk.martin.apkanalyzer.core.trackers.api.DetectedTracker
+import sk.styk.martin.apkanalyzer.core.trackers.api.TrackersRepository
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,6 +30,7 @@ internal class AppDetailSectionRepositoryImpl @Inject constructor(
     private val signingSchemeRepository: SigningSchemeRepository,
     private val intentFiltersRepository: IntentFiltersRepository,
     private val disabledComponentsRepository: DisabledComponentsRepository,
+    private val trackersRepository: TrackersRepository,
     private val appHistoryRepository: AppHistoryRepository,
 ) : AppDetailSectionRepository {
 
@@ -64,6 +67,14 @@ internal class AppDetailSectionRepositoryImpl @Inject constructor(
     override suspend fun disabledComponents(input: AppDetailInput): DisabledComponents = input.installedPackage
         ?.let { disabledComponentsRepository.disabledComponents(it).getOrNull() }
         ?: DisabledComponents.None
+
+    override suspend fun trackers(input: AppDetailInput): Result<AppDetailSection<List<DetectedTracker>>> = when (input) {
+        is AppDetailInput.Historical -> Result.success(AppDetailSection.NotRecorded)
+
+        is AppDetailInput.InstalledPackage, is AppDetailInput.ApkFile -> trackersRepository.trackers(input.live()).map {
+            AppDetailSection.Available(it)
+        }
+    }
 
     private fun AppDetailInput.live(): AppReference = checkNotNull(liveReference)
 

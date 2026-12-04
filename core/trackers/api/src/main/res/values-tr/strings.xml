@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trackers_category_advertisement">Reklam</string>
+    <string name="trackers_category_advertisement_explanation">Reklam göstermek veya reklamları ölçüp hedeflemek için tasarlanmıştır.</string>
+    <string name="trackers_category_analytics">Analiz</string>
+    <string name="trackers_category_analytics_explanation">İnsanların bir uygulamayı nasıl kullandığını ölçmek için tasarlanmıştır.</string>
+    <string name="trackers_category_crash_reporting">Kilitlenme raporlama</string>
+    <string name="trackers_category_crash_reporting_explanation">Kilitlenme ve hata raporlarını geliştiriciye göndermek için tasarlanmıştır.</string>
+    <string name="trackers_category_identification">Kimlik belirleme</string>
+    <string name="trackers_category_identification_explanation">Bir cihazı veya kişiyi, çoğu zaman uygulamalar arasında tanımak için tasarlanmıştır.</string>
+    <string name="trackers_category_location">Konum</string>
+    <string name="trackers_category_location_explanation">Cihazın konumuyla çalışmak için tasarlanmıştır.</string>
+    <string name="trackers_category_profiling">Profil oluşturma</string>
+    <string name="trackers_category_profiling_explanation">Bir kişinin ilgi alanlarını ve alışkanlıklarını öğrenmek için tasarlanmıştır.</string>
+    <string name="trackers_category_none">Kategori yok</string>
+    <string name="trackers_category_none_explanation">Exodus Privacy bu izleyiciye bir kategori atamamış.</string>
+</resources>
