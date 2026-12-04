@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sk.styk.martin.apkanalyzer.core.apps.api.sorting.AppSortType
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.core.common.model.megabytes
+import sk.styk.martin.apkanalyzer.core.designsystem.foundation.format.localizedDate
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.components.AppCard
@@ -57,9 +58,8 @@ import sk.styk.martin.apkanalyzer.core.designsystem.tv.modifier.bleedHorizontall
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.theme.ApkAnalyzerTvTheme
 import sk.styk.martin.apkanalyzer.feature.apps.tv.R
 import sk.styk.martin.apkanalyzer.feature.apps.tv.components.TvAppItem
-import java.text.DateFormat
 import java.time.Instant
-import java.util.Date
+import java.time.format.FormatStyle
 import sk.styk.martin.apkanalyzer.feature.apps.api.R as AppsApiR
 
 @Composable
@@ -348,9 +348,7 @@ private fun TvAppItem.sortValue(sortType: AppSortType): String? = when (sortType
 private fun Instant.isPreinstalled(): Boolean = this < PreinstalledCutoff
 
 @Composable
-private fun Instant.toMediumDate(): String = DateFormat
-    .getDateInstance(DateFormat.MEDIUM, LocaleList.current[0].platformLocale)
-    .format(Date(toEpochMilli()))
+private fun Instant.toMediumDate(): String = localizedDate(FormatStyle.MEDIUM, LocaleList.current[0].platformLocale)
 
 private fun installedCardKey(packageName: PackageName) = "installed:${packageName.value}"
 

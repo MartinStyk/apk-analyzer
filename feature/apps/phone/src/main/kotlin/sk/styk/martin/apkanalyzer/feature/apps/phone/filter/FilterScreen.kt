@@ -46,6 +46,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.filtering.PermissionPreset
 import sk.styk.martin.apkanalyzer.core.apps.api.filtering.UnusedAppsPeriod
 import sk.styk.martin.apkanalyzer.core.common.model.AppSource
 import sk.styk.martin.apkanalyzer.core.common.model.megabytes
+import sk.styk.martin.apkanalyzer.core.designsystem.foundation.format.localizedDate
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.BottomSheet
@@ -62,10 +63,8 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Toolbar
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.modifier.card
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.feature.apps.phone.R
-import java.text.DateFormat
 import java.time.Instant
-import java.util.Date
-import java.util.Locale
+import java.time.format.FormatStyle
 
 @Composable
 internal fun FilterScreen(
@@ -700,7 +699,7 @@ private fun UnusedAppsPeriod.label(): String = when (this) {
     UnusedAppsPeriod.ONE_YEAR -> stringResource(R.string.filter_unused_year)
 }
 
-private fun Instant.toShortDate(): String = DateFormat.getDateInstance(DateFormat.SHORT, Locale.getDefault()).format(Date.from(this))
+private fun Instant.toShortDate(): String = localizedDate(FormatStyle.SHORT)
 
 private val previewAvailableSdkVersions = listOf(
     SdkVersionEntry(35, "Android 15"),

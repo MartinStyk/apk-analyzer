@@ -45,9 +45,9 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionCard
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionLoading
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.relatedAppsSummary
-import java.text.SimpleDateFormat
 import java.time.Instant
-import java.util.Date
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import sk.styk.martin.apkanalyzer.core.apps.api.R as AppsR
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
@@ -554,10 +554,10 @@ private fun NativeLibrariesSection(
     }
 }
 
-private fun formatTimestamp(instant: Instant): String {
-    val dateFormat = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
-    return dateFormat.format(Date.from(instant))
-}
+private fun formatTimestamp(instant: Instant): String = DateTimeFormatter
+    .ofPattern("dd MMM yyyy, HH:mm", Locale.getDefault())
+    .withZone(ZoneId.systemDefault())
+    .format(instant)
 
 @Preview
 @Composable

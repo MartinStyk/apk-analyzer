@@ -258,6 +258,9 @@ Modules live under `app/`, `tv/`, `core/<name>/`, and `feature/<name>/{api,domai
   (e.g. `core:app-permissions`, `core:app-index`, `core:apk-files`) has no reason to do this yet —
   don't pre-split a module that hasn't earned it.
 * No wildcard imports.
+* Dates and times use `java.time` — never `java.util.Date`, `Calendar`, `TimeZone`, or the
+  `java.text` date formats. Format an `Instant` for display with `localizedDate`/`localizedDateTime`
+  from `core.designsystem.foundation.format`, which follow the user's locale and time zone.
 * Combine input flows in one `combine(...)` call, never `combine(...).combine(...)` or
   `flow.combine(...).combine(...)`, even with other operators between them. For six inputs, use
   the typed `combine` overload in `core.common.coroutines`.
