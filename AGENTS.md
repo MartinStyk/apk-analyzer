@@ -263,6 +263,9 @@ Modules live under `app/`, `tv/`, `core/<name>/`, and `feature/<name>/{api,domai
   `Double` whose name carries the unit (`timeoutMs`, `MAX_SIZE_BYTES`). Convert to a raw number only
   where an API needs one, such as Compose `tween(durationMillis = ...)`. App Functions schema
   declarations in `core:app-functions` stay primitive because the agent-facing schema needs them.
+* Dates and times use `java.time` — never `java.util.Date`, `Calendar`, `TimeZone`, or the
+  `java.text` date formats. Format an `Instant` for display with `localizedDate`/`localizedDateTime`
+  from `core.designsystem.foundation.format`, which follow the user's locale and time zone.
 * Combine input flows in one `combine(...)` call, never `combine(...).combine(...)` or
   `flow.combine(...).combine(...)`, even with other operators between them. For six inputs, use
   the typed `combine` overload in `core.common.coroutines`.

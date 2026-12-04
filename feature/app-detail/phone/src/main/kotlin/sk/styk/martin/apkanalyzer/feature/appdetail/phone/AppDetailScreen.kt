@@ -87,9 +87,9 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppSummaryB
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SplitApkExportBottomSheet
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.aisummary.AiSummaryCard
-import java.text.SimpleDateFormat
 import java.time.Instant
-import java.util.Date
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import sk.styk.martin.apkanalyzer.core.apps.api.R as AppsR
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
@@ -1170,10 +1170,10 @@ private fun AppDetailFeedback.message(context: Context): String = when (this) {
     AppDetailFeedback.ShareUnavailable -> context.getString(R.string.app_detail_share_unavailable)
 }
 
-private fun formatTimestamp(instant: Instant): String {
-    val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-    return dateFormat.format(Date.from(instant))
-}
+private fun formatTimestamp(instant: Instant): String = DateTimeFormatter
+    .ofPattern("dd MMM yyyy", Locale.getDefault())
+    .withZone(ZoneId.systemDefault())
+    .format(instant)
 
 @Preview
 @Composable
