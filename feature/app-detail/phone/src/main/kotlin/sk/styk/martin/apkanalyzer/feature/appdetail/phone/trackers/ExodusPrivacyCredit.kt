@@ -21,13 +21,7 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Icon
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Text
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.Shapes
-import sk.styk.martin.apkanalyzer.core.trackers.api.DetectedTracker
-import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
-
-internal const val EXODUS_PRIVACY_URL = "https://exodus-privacy.eu.org"
-
-internal val DetectedTracker.exodusReportUrl: String
-    get() = "https://reports.exodus-privacy.eu.org/en/trackers/$id/"
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
 
 @Composable
 internal fun ExodusPrivacyCredit(onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -40,7 +34,7 @@ internal fun ExodusPrivacyCredit(onClick: () -> Unit, modifier: Modifier = Modif
             .padding(horizontal = 4.dp, vertical = 12.dp),
     ) {
         Text(
-            text = stringResource(R.string.trackers_credit),
+            text = stringResource(DomainR.string.trackers_credit),
             style = AppTheme.typography.bodySmall,
             color = AppTheme.colors.onSurfaceVariant,
             modifier = Modifier.weight(1f),

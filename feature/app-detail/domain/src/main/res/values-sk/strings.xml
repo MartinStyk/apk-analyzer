@@ -204,4 +204,32 @@
         <item quantity="other">Zdieľaná s %1$d ďalšími nainštalovanými aplikáciami</item>
     </plurals>
     <string name="related_apps_empty">Žiadne ďalšie nainštalované aplikácie nezodpovedajú.</string>
+    <string name="trackers_title">Sledovače</string>
+    <string name="trackers_scanning">Hľadajú sa sledovače…</string>
+    <string name="trackers_none_found">Nenašli sa žiadne známe sledovače</string>
+    <string name="trackers_failed">Túto aplikáciu sa nepodarilo skontrolovať na sledovače</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="one">%1$s a ešte %2$d</item>
+        <item quantity="few">%1$s a ešte %2$d</item>
+        <item quantity="many">%1$s a ešte %2$d</item>
+        <item quantity="other">%1$s a ešte %2$d</item>
+    </plurals>
+    <string name="trackers_explanation">Zobrazuje známe sledovače, ktorých kód táto aplikácia obsahuje. Nájdený sledovač neznamená, že ho aplikácia používa alebo ním zbiera údaje. Premenované alebo skryté sledovače sa odhaliť nedajú.</string>
+    <plurals name="trackers_heading">
+        <item quantity="one">Obsahuje %d známy sledovač</item>
+        <item quantity="few">Obsahuje %d známe sledovače</item>
+        <item quantity="many">Obsahuje %d známeho sledovača</item>
+        <item quantity="other">Obsahuje %d známych sledovačov</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="one">Zobrazuje sa %1$d z %2$d sledovača</item>
+        <item quantity="few">Zobrazuje sa %1$d z %2$d sledovačov</item>
+        <item quantity="many">Zobrazuje sa %1$d z %2$d sledovača</item>
+        <item quantity="other">Zobrazuje sa %1$d z %2$d sledovačov</item>
+    </plurals>
+    <string name="trackers_empty_explanation">Aplikácia môže stále obsahovať premenované alebo skryté sledovače.</string>
+    <string name="trackers_credit">Zoznam sledovačov od Exodus Privacy, pod licenciou Open Database License</string>
+    <string name="trackers_detail_categories">Kategórie</string>
+    <string name="trackers_detail_code">Kód nájdený v tejto aplikácii</string>
+    <string name="trackers_detail_code_explanation">Názvy v kóde tejto aplikácie, ktoré zodpovedajú tomuto sledovaču.</string>
 </resources>

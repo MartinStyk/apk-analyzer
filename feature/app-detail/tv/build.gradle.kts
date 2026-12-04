@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.apkanalyzer.feature.tv)
+    alias(libs.plugins.apkanalyzer.tests.unit)
 }
 
 android {
@@ -12,5 +13,9 @@ dependencies {
     implementation(projects.core.appPermissions.api)
     implementation(projects.core.apps.api)
     implementation(projects.core.common)
+    implementation(projects.core.trackers.api)
     implementation(projects.core.userPreferences.api)
+
+    testImplementation(testFixtures(projects.feature.appDetail.domain))
+    testImplementation(testFixtures(projects.core.common))
 }

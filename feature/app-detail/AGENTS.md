@@ -19,9 +19,10 @@ only, is described under [TV Module](#tv-module).
   name. It holds the raw id because `api` depends on nothing; `phone` wraps it in `DeviceId`.
 * `domain` (`sk.styk.martin.apkanalyzer.feature.appdetail.domain`) is shared by `phone` and `tv`:
   `AppDetailSectionRepository`, which loads each section for an `AppDetailInput` from the live
-  repositories or from `core:app-history`; `SectionErrorReason` with `toSectionErrorReason()`; and the input helpers
+  repositories or from `core:app-history`; `SectionErrorReason` with `toSectionErrorReason()`; the input helpers
   `isHistorical`, `isOnDevice`, `liveReference`, `installedPackage`, `iconReference`, `recordedAt`,
-  and `historical`.
+  and `historical`; and `trackers/`, which holds the hub's `AppDetailTrackersStatus` (with the
+  three-name preview), the tracker category filter, and the Exodus Privacy addresses.
 
 ## Package Map
 
@@ -107,8 +108,8 @@ The timeline and change detail collect `timeline()` again on retry, because `cat
 
 `feature/app-detail/tv` (package `sk.styk.martin.apkanalyzer.feature.appdetail.tv`) presents the same
 data as the phone: a hub (header, App info and Play Store, "Worth knowing", and one card per section)
-plus General info, Permissions, Components, Certificates, Device requirements, Native libraries,
-Split APKs, and the manifest. It never depends on `phone`.
+plus General info, Permissions, Trackers, Components, Certificates, Device requirements, Native
+libraries, Split APKs, and the manifest. It never depends on `phone`.
 
 * Every rule and explanation both apps show lives in this feature's `domain` (`insight/`) or in core:
   `core:apps` (`signing/`,
@@ -117,8 +118,9 @@ Split APKs, and the manifest. It never depends on `phone`.
   lives in `domain`'s `res/`. Add a new explanation
   there, not in either feature module, so both apps stay translated and agree with each other.
 * The hub is a fixed profile column (icon, name, package, badges, App info and Play Store) beside a
-  three-column grid of section cards, with "Worth knowing" below; everything fits one screen. Cards
-  use stacked headers and label-value fact lines so they stay readable at grid width.
+  three-column grid of section cards (General, Permissions, Trackers / Components, Certificates,
+  Requirements / Manifest), with "Worth knowing" below; Down scrolls the grid past the first two rows.
+  Cards use stacked headers and label-value fact lines so they stay readable at grid width.
 * The hub and every section sit on an `AccentBackdrop` tinted by the app icon's color. Hub cards show
   data (stats, a protection-level bar, the fingerprint in a `CodeBox`) rather than sentences, and use
   the warning tone only when the card's own predicate flags a problem.
@@ -133,6 +135,11 @@ Split APKs, and the manifest. It never depends on `phone`.
 * Left out on TV: AI summary (no on-device model), APK/icon export (no document picker), copy/share,
   and text search inside sections. Launchable components start on OK (the row shows a play icon instead
   of a chevron), using the same `isLaunchable` predicates from `core:apps` as the phone.
+* TV opens no web pages: many TVs have no browser. Addresses (a tracker's website, its Exodus Privacy
+  page, the Exodus Privacy credit) show as plain text without the scheme, never as a button.
+* Section filters are one row of single-choice chips with counts (`FilterChipRow`), "All" first. The
+  Trackers screen offers a chip per category present, "No category" last, instead of the phone's
+  multi-choice Category chip; a tracker in two categories counts under both and once under All.
 * Empty and retry-less error states take focus themselves so the remote never falls through to the
   side menu.
 
@@ -259,18 +266,22 @@ incompatible libraries, following the requirements screen's "only misses are mar
 ## Tracker Screen Semantics
 
 Trackers come from `core:trackers` through `AppDetailSectionRepository.trackers`. Read
-[`core/trackers/AGENTS.md`](../../core/trackers/AGENTS.md) for what a result means.
+[`core/trackers/AGENTS.md`](../../core/trackers/AGENTS.md) for what a result means. Phone and TV share
+the hub status, the category filter, the Exodus Privacy addresses, and the screen copy through
+`domain`.
 
 * The hub starts the scan only after the hub itself has loaded, and holds the result as
-  `AppDetailTrackersStatus` beside the history status. The scan can take seconds, so the card shows
-  a skeleton line until it finishes. A failed scan says so on the card and never reads as "none";
-  opening the screen from a failed card scans again.
+  `AppDetailTrackersStatus` (from `domain`'s `trackersStatus`) beside the history status. The scan
+  can take seconds, so the card shows a skeleton line (on TV, "Checking for trackers…") until it
+  finishes. A failed scan says so on the card and never reads as "none"; opening the screen from a
+  failed card scans again.
 * Copy says an app contains a tracker, never that it tracks the user. "No known trackers found"
   always says renamed or hidden trackers are missed.
 * Trackers never feed "Worth knowing": nearly every app ships an analytics or crash-reporting SDK.
 * The Category filter offers only categories present in the app, in `TrackerCategory` order, with
   "No category" last. A tracker matches when any of its categories is selected.
-* The screen credits Exodus Privacy, as the tracker list's Open Database License requires.
+* The screen credits Exodus Privacy, as the tracker list's Open Database License requires. On TV the
+  credit is pinned below the list and the empty state, so it stays on screen while the list scrolls.
 
 ## Manifest and Export Semantics
 

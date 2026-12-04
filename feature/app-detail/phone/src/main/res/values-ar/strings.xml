@@ -466,41 +466,7 @@
     <string name="app_history_signer_explanation">المؤسسة أو الشخص المذكور في شهادة التوقيع هذه. يمكن لأي شخص كتابة أي اسم هنا، لذا فإن البصمة أدناه هي ما يحدد المفتاح.</string>
     <string name="app_history_not_recorded">لم يُرصد لهذا الإصدار</string>
     <string name="app_history_not_recorded_explanation">تعذّر على Apk Analyzer رصد هذا لهذا الإصدار، لذا لا يمكن معرفة ما كان يحتويه.</string>
-    <string name="trackers_title">أدوات التتبّع</string>
-    <string name="trackers_scanning">جارٍ البحث عن أدوات التتبّع…</string>
-    <string name="trackers_none_found">لم يتم العثور على أدوات تتبّع معروفة</string>
-    <string name="trackers_failed">تعذّر فحص هذا التطبيق بحثًا عن أدوات التتبّع</string>
-    <plurals name="trackers_preview_more">
-        <item quantity="zero">%1$s و%2$d أخرى</item>
-        <item quantity="one">%1$s و%2$d أخرى</item>
-        <item quantity="two">%1$s و%2$d أخرى</item>
-        <item quantity="few">%1$s و%2$d أخرى</item>
-        <item quantity="many">%1$s و%2$d أخرى</item>
-        <item quantity="other">%1$s و%2$d أخرى</item>
-    </plurals>
-    <string name="trackers_explanation">يعرض أدوات التتبّع المعروفة التي توجد تعليماتها البرمجية في هذا التطبيق. العثور على إحداها لا يعني أن التطبيق يستخدمها أو يجمع البيانات بها. لا يمكن اكتشاف أدوات التتبّع التي أُعيدت تسميتها أو أُخفيت.</string>
     <string name="trackers_filter_category">الفئة</string>
-    <plurals name="trackers_heading">
-        <item quantity="zero">يحتوي على %d أداة تتبّع معروفة</item>
-        <item quantity="one">يحتوي على %d أداة تتبّع معروفة</item>
-        <item quantity="two">يحتوي على %d أداتَي تتبّع معروفتين</item>
-        <item quantity="few">يحتوي على %d أدوات تتبّع معروفة</item>
-        <item quantity="many">يحتوي على %d أداة تتبّع معروفة</item>
-        <item quantity="other">يحتوي على %d أداة تتبّع معروفة</item>
-    </plurals>
-    <plurals name="trackers_heading_filtered">
-        <item quantity="zero">عرض %1$d من أصل %2$d</item>
-        <item quantity="one">عرض %1$d من أصل %2$d</item>
-        <item quantity="two">عرض %1$d من أصل %2$d</item>
-        <item quantity="few">عرض %1$d من أصل %2$d</item>
-        <item quantity="many">عرض %1$d من أصل %2$d</item>
-        <item quantity="other">عرض %1$d من أصل %2$d</item>
-    </plurals>
-    <string name="trackers_empty_explanation">قد يحتوي هذا التطبيق مع ذلك على أدوات تتبّع أُعيدت تسميتها أو أُخفيت.</string>
-    <string name="trackers_credit">قائمة أدوات التتبّع من Exodus Privacy، بموجب ترخيص Open Database License</string>
-    <string name="trackers_detail_categories">الفئات</string>
-    <string name="trackers_detail_code">التعليمات البرمجية الموجودة في هذا التطبيق</string>
-    <string name="trackers_detail_code_explanation">أسماء في التعليمات البرمجية لهذا التطبيق تطابق أداة التتبّع هذه.</string>
     <string name="trackers_detail_open_website">فتح %1$s</string>
     <string name="trackers_detail_exodus">العرض على Exodus Privacy</string>
 </resources>

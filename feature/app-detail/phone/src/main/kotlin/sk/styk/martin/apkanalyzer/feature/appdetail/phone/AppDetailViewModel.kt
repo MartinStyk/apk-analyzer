@@ -41,7 +41,6 @@ import sk.styk.martin.apkanalyzer.core.common.logger.Logger
 import sk.styk.martin.apkanalyzer.core.common.review.ReviewEligibilityTracker
 import sk.styk.martin.apkanalyzer.core.featureflags.api.FeatureFlag
 import sk.styk.martin.apkanalyzer.core.featureflags.api.FeatureFlagRepository
-import sk.styk.martin.apkanalyzer.core.trackers.api.DetectedTracker
 import sk.styk.martin.apkanalyzer.core.userpreferences.api.recentlyviewed.RecentlyViewedAppsRepository
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.ApkFileLifetime
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
@@ -58,10 +57,11 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.domain.isOnDevice
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.liveReference
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.nativeLibrariesOrFallback
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.toSectionErrorReason
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.AppDetailTrackersStatus
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.trackersStatus
 import java.time.Instant
 
 private const val TAG = "AppDetailViewModel"
-private const val TRACKER_PREVIEW_COUNT = 3
 
 @Suppress("TooManyFunctions")
 @HiltViewModel(assistedFactory = AppDetailViewModel.Factory::class)
@@ -388,15 +388,7 @@ internal class AppDetailViewModel @AssistedInject constructor(
     private fun loadTrackers() {
         trackersStatus.value = AppDetailTrackersStatus.Scanning
         viewModelScope.launch {
-            trackersStatus.value = sectionRepository.trackers(appDetailInput).fold(
-                onSuccess = { section ->
-                    when (section) {
-                        AppDetailSection.NotRecorded -> AppDetailTrackersStatus.Hidden
-                        is AppDetailSection.Available -> section.value.toTrackersStatus()
-                    }
-                },
-                onFailure = { AppDetailTrackersStatus.Failed },
-            )
+            trackersStatus.value = sectionRepository.trackersStatus(appDetailInput)
         }
     }
 
@@ -533,13 +525,4 @@ private fun AppDetailEvent.toSection(): AppDetailAnalyticsEvent.Section = when (
     is AppDetailEvent.ShowFeedback,
     is AppDetailEvent.NavigateToHistory,
     -> error("Unexpected event type: $this")
-}
-
-private fun List<DetectedTracker>.toTrackersStatus(): AppDetailTrackersStatus = if (isEmpty()) {
-    AppDetailTrackersStatus.NoneFound
-} else {
-    AppDetailTrackersStatus.Found(
-        previewNames = take(TRACKER_PREVIEW_COUNT).map { it.name },
-        remainingCount = (size - TRACKER_PREVIEW_COUNT).coerceAtLeast(0),
-    )
 }

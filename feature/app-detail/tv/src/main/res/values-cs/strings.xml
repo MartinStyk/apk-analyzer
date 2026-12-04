@@ -11,7 +11,7 @@
     <string name="tv_app_detail_permissions_none">Nežádá o žádná oprávnění</string>
     <string name="tv_label_count">%1$s · %2$d</string>
     <string name="tv_permissions_empty">Tato aplikace nežádá o žádná oprávnění.</string>
-    <string name="tv_components_scope_all">Všechny</string>
+    <string name="tv_scope_all">Všechny</string>
     <string name="tv_components_no_components">Tato aplikace nedeklaruje žádné komponenty.</string>
     <string name="tv_components_intent_filter_title">Žádost %1$d</string>
     <string name="tv_components_launch_hint">Stisknutím OK spustíte tuto komponentu</string>
@@ -49,4 +49,6 @@
         <item quantity="many">%1$d volitelné</item>
         <item quantity="other">%1$d volitelných</item>
     </plurals>
+    <string name="tv_trackers_website">Webová stránka</string>
+    <string name="tv_trackers_exodus_page">Stránka na Exodus Privacy</string>
 </resources>

@@ -11,7 +11,7 @@
     <string name="tv_app_detail_permissions_none">No permissions requested</string>
     <string name="tv_label_count">%1$s · %2$d</string>
     <string name="tv_permissions_empty">This app requests no permissions.</string>
-    <string name="tv_components_scope_all">All</string>
+    <string name="tv_scope_all">All</string>
     <string name="tv_components_no_components">This app declares no components.</string>
     <string name="tv_components_intent_filter_title">Request %1$d</string>
     <string name="tv_components_launch_hint">Press OK to start this component</string>
@@ -43,4 +43,6 @@
         <item quantity="one">%1$d optional</item>
         <item quantity="other">%1$d optional</item>
     </plurals>
+    <string name="tv_trackers_website">Website</string>
+    <string name="tv_trackers_exodus_page">Exodus Privacy page</string>
 </resources>

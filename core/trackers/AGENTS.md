@@ -15,8 +15,7 @@ the [Exodus Privacy](https://exodus-privacy.eu.org) tracker list. It is split pe
 This is its own module rather than a `core:apps` domain package because the tracker list is a
 separate data source with its own license and update cycle. An online refresh of the list belongs
 here. App detail reads trackers through `feature:app-detail:domain`'s `AppDetailSectionRepository`,
-which phone and TV share, so both `app` and `tv` link `impl` for their Hilt graphs even though only
-the phone shows trackers so far.
+which phone and TV share, so both `app` and `tv` link `impl` for their Hilt graphs.
 
 ## Tracker List
 

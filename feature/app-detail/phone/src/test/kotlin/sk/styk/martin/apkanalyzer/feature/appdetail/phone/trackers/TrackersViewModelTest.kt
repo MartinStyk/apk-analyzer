@@ -12,6 +12,7 @@ import sk.styk.martin.apkanalyzer.core.trackers.api.DetectedTracker
 import sk.styk.martin.apkanalyzer.core.trackers.api.TrackerCategory
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSectionRepositoryFake
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.TrackerCategoryFilter
 
 class TrackersViewModelTest {
 

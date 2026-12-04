@@ -10,6 +10,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import sk.styk.martin.apkanalyzer.core.apps.api.UnparsableApkFileException
 import sk.styk.martin.apkanalyzer.core.apps.api.components.ComponentKind
@@ -29,6 +30,8 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.AppDetailInsi
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.AppDetailInsightEvaluator
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.installedPackage
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.liveReference
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.AppDetailTrackersStatus
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.trackersStatus
 
 @HiltViewModel(assistedFactory = TvAppDetailViewModel.Factory::class)
 internal class TvAppDetailViewModel @AssistedInject constructor(
@@ -79,6 +82,11 @@ internal class TvAppDetailViewModel @AssistedInject constructor(
                 TvAppDetailEvent.NavigateToPermissions(it, permissionName = null)
             }
 
+            TvAppDetailAction.OpenTrackers -> withLoadedState { loaded ->
+                if (loaded.trackers == AppDetailTrackersStatus.Failed) loadTrackers()
+                sendSectionEvent(TvAppDetailEvent::NavigateToTrackers)
+            }
+
             TvAppDetailAction.OpenComponents -> sendSectionEvent(TvAppDetailEvent::NavigateToComponents)
 
             TvAppDetailAction.OpenCertificates -> sendSectionEvent(TvAppDetailEvent::NavigateToCertificates)
@@ -114,16 +122,31 @@ internal class TvAppDetailViewModel @AssistedInject constructor(
                 onFailure = { TvAppDetailState.Error(canRetry = it !is UnparsableApkFileException) },
             )
             val installedPackage = appDetailInput.installedPackage
-            if (detailResult.isSuccess && installedPackage != null) {
-                recentlyViewedAppsRepository.addRecent(installedPackage)
+            if (detailResult.isSuccess) {
+                loadTrackers()
+                if (installedPackage != null) recentlyViewedAppsRepository.addRecent(installedPackage)
             }
         }
+    }
+
+    private fun loadTrackers() {
+        updateLoadedState { it.copy(trackers = AppDetailTrackersStatus.Scanning) }
+        viewModelScope.launch(dispatcherProvider.default()) {
+            val status = sectionRepository.trackersStatus(appDetailInput)
+            updateLoadedState { it.copy(trackers = status) }
+        }
+    }
+
+    private fun updateLoadedState(transform: (TvAppDetailState.Loaded) -> TvAppDetailState.Loaded) {
+        state.update { current -> (current as? TvAppDetailState.Loaded)?.let(transform) ?: current }
     }
 
     private fun TvAppDetailEvent.toSection(): AppDetailAnalyticsEvent.Section = when (this) {
         is TvAppDetailEvent.NavigateToGeneralInfo -> AppDetailAnalyticsEvent.Section.General
 
         is TvAppDetailEvent.NavigateToPermissions -> AppDetailAnalyticsEvent.Section.Permissions
+
+        is TvAppDetailEvent.NavigateToTrackers -> AppDetailAnalyticsEvent.Section.Trackers
 
         is TvAppDetailEvent.NavigateToComponents -> AppDetailAnalyticsEvent.Section.Components
 
@@ -173,6 +196,7 @@ internal class TvAppDetailViewModel @AssistedInject constructor(
             requiredFeaturesCount = requirements.sections.firstOrNull { it.isRequired }?.requirements?.size ?: 0,
             optionalFeaturesCount = requirements.sections.firstOrNull { !it.isRequired }?.requirements?.size ?: 0,
             missingRequiredFeaturesCount = requirements.missingRequiredCount,
+            trackers = AppDetailTrackersStatus.Scanning,
         )
     }
 }

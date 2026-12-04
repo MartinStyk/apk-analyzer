@@ -11,7 +11,7 @@
     <string name="tv_app_detail_permissions_none">Разрешения не запрашиваются</string>
     <string name="tv_label_count">%1$s · %2$d</string>
     <string name="tv_permissions_empty">Это приложение не запрашивает разрешений.</string>
-    <string name="tv_components_scope_all">Все</string>
+    <string name="tv_scope_all">Все</string>
     <string name="tv_components_no_components">Это приложение не объявляет никаких компонентов.</string>
     <string name="tv_components_intent_filter_title">Запрос %1$d</string>
     <string name="tv_components_launch_hint">Нажмите OK, чтобы запустить этот компонент</string>
@@ -49,4 +49,6 @@
         <item quantity="many">%1$d необязательных</item>
         <item quantity="other">%1$d необязательной</item>
     </plurals>
+    <string name="tv_trackers_website">Сайт</string>
+    <string name="tv_trackers_exodus_page">Страница на Exodus Privacy</string>
 </resources>

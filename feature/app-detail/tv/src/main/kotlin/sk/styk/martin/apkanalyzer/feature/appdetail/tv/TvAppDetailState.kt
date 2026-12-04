@@ -9,6 +9,7 @@ import sk.styk.martin.apkanalyzer.core.common.model.AppSize
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.AppDetailBadge
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.insight.AppDetailInsight
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.AppDetailTrackersStatus
 import java.time.Instant
 
 @Immutable
@@ -43,6 +44,7 @@ internal sealed interface TvAppDetailState {
         val requiredFeaturesCount: Int,
         val optionalFeaturesCount: Int,
         val missingRequiredFeaturesCount: Int,
+        val trackers: AppDetailTrackersStatus,
     ) : TvAppDetailState {
         val isTargetSdkOutdated: Boolean
             get() = insights.any { it is AppDetailInsight.OutdatedTargetSdk }

@@ -204,4 +204,32 @@
         <item quantity="other">Общая с %1$d другими установленными приложениями</item>
     </plurals>
     <string name="related_apps_empty">Других подходящих установленных приложений нет.</string>
+    <string name="trackers_title">Трекеры</string>
+    <string name="trackers_scanning">Поиск трекеров…</string>
+    <string name="trackers_none_found">Известные трекеры не найдены</string>
+    <string name="trackers_failed">Не удалось проверить это приложение на трекеры</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="one">%1$s и ещё %2$d</item>
+        <item quantity="few">%1$s и ещё %2$d</item>
+        <item quantity="many">%1$s и ещё %2$d</item>
+        <item quantity="other">%1$s и ещё %2$d</item>
+    </plurals>
+    <string name="trackers_explanation">Показывает известные трекеры, код которых есть в этом приложении. Если трекер найден, это не значит, что приложение его использует или собирает с его помощью данные. Переименованные или скрытые трекеры обнаружить нельзя.</string>
+    <plurals name="trackers_heading">
+        <item quantity="one">Содержит %d известный трекер</item>
+        <item quantity="few">Содержит %d известных трекера</item>
+        <item quantity="many">Содержит %d известных трекеров</item>
+        <item quantity="other">Содержит %d известного трекера</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="one">Показано %1$d из %2$d трекера</item>
+        <item quantity="few">Показано %1$d из %2$d трекеров</item>
+        <item quantity="many">Показано %1$d из %2$d трекеров</item>
+        <item quantity="other">Показано %1$d из %2$d трекера</item>
+    </plurals>
+    <string name="trackers_empty_explanation">Приложение всё равно может содержать переименованные или скрытые трекеры.</string>
+    <string name="trackers_credit">Список трекеров от Exodus Privacy по лицензии Open Database License</string>
+    <string name="trackers_detail_categories">Категории</string>
+    <string name="trackers_detail_code">Код, найденный в этом приложении</string>
+    <string name="trackers_detail_code_explanation">Имена в коде этого приложения, совпадающие с этим трекером.</string>
 </resources>

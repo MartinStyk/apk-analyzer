@@ -25,6 +25,9 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSection
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSectionRepository
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.toSectionErrorReason
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.TrackerCategoryFilter
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.categoryFilterOptions
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.trackers.categoryFilters
 
 @HiltViewModel(assistedFactory = TrackersViewModel.Factory::class)
 internal class TrackersViewModel @AssistedInject constructor(
@@ -104,7 +107,7 @@ private sealed interface TrackersSource {
 }
 
 private fun TrackersSource.Ready.filteredBy(selectedCategories: Set<TrackerCategoryFilter>): TrackersState.Loaded {
-    val options = trackers.flatMap { it.categoryFilters }.distinct().sortedBy { it.sortOrder }
+    val options = trackers.categoryFilterOptions()
     val activeSelection = selectedCategories.intersect(options.toSet())
     return TrackersState.Loaded(
         totalCount = trackers.size,

@@ -194,4 +194,29 @@
         <item quantity="other">Compartilhada com outros %1$d apps instalados</item>
     </plurals>
     <string name="related_apps_empty">Nenhum outro app instalado corresponde.</string>
+    <string name="trackers_title">Rastreadores</string>
+    <string name="trackers_scanning">Procurando rastreadores…</string>
+    <string name="trackers_none_found">Nenhum rastreador conhecido encontrado</string>
+    <string name="trackers_failed">Não foi possível verificar rastreadores neste aplicativo</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="one">%1$s e mais %2$d</item>
+        <item quantity="many">%1$s e mais %2$d</item>
+        <item quantity="other">%1$s e mais %2$d</item>
+    </plurals>
+    <string name="trackers_explanation">Mostra rastreadores conhecidos cujo código está neste aplicativo. Encontrar um não significa que o aplicativo o use ou colete dados com ele. Rastreadores renomeados ou ocultos não podem ser detectados.</string>
+    <plurals name="trackers_heading">
+        <item quantity="one">Contém %d rastreador conhecido</item>
+        <item quantity="many">Contém %d rastreadores conhecidos</item>
+        <item quantity="other">Contém %d rastreadores conhecidos</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="one">Mostrando %1$d de %2$d rastreador</item>
+        <item quantity="many">Mostrando %1$d de %2$d rastreadores</item>
+        <item quantity="other">Mostrando %1$d de %2$d rastreadores</item>
+    </plurals>
+    <string name="trackers_empty_explanation">Este aplicativo ainda pode conter rastreadores renomeados ou ocultos.</string>
+    <string name="trackers_credit">Lista de rastreadores do Exodus Privacy, sob a licença Open Database License</string>
+    <string name="trackers_detail_categories">Categorias</string>
+    <string name="trackers_detail_code">Código encontrado neste aplicativo</string>
+    <string name="trackers_detail_code_explanation">Nomes no código deste aplicativo que correspondem a este rastreador.</string>
 </resources>

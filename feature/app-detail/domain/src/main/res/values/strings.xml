@@ -184,4 +184,26 @@
         <item quantity="other">Shared with %1$d other installed apps</item>
     </plurals>
     <string name="related_apps_empty">No other installed apps match.</string>
+    <string name="trackers_title">Trackers</string>
+    <string name="trackers_scanning">Checking for trackers…</string>
+    <string name="trackers_none_found">No known trackers found</string>
+    <string name="trackers_failed">Couldn\'t check this app for trackers</string>
+    <plurals name="trackers_preview_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+    <string name="trackers_explanation">Shows known trackers whose code is in this app. Finding one doesn\'t mean the app uses it or collects data with it. Renamed or hidden trackers can\'t be detected.</string>
+    <plurals name="trackers_heading">
+        <item quantity="one">Contains %d known tracker</item>
+        <item quantity="other">Contains %d known trackers</item>
+    </plurals>
+    <plurals name="trackers_heading_filtered">
+        <item quantity="one">Showing %1$d of %2$d tracker</item>
+        <item quantity="other">Showing %1$d of %2$d trackers</item>
+    </plurals>
+    <string name="trackers_empty_explanation">This app might still contain trackers that are renamed or hidden.</string>
+    <string name="trackers_credit">Tracker list by Exodus Privacy, under the Open Database License</string>
+    <string name="trackers_detail_categories">Categories</string>
+    <string name="trackers_detail_code">Code found in this app</string>
+    <string name="trackers_detail_code_explanation">Names in this app\'s code that match this tracker.</string>
 </resources>

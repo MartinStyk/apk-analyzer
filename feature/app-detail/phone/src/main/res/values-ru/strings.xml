@@ -404,35 +404,7 @@
     <string name="app_history_signer_explanation">Организация или человек, указанные в этом сертификате подписи. Здесь можно указать любое имя, поэтому ключ определяет отпечаток ниже.</string>
     <string name="app_history_not_recorded">Не зафиксировано для этой версии</string>
     <string name="app_history_not_recorded_explanation">Apk Analyzer не смог зафиксировать это для данной версии, поэтому нельзя сказать, что в ней было.</string>
-    <string name="trackers_title">Трекеры</string>
-    <string name="trackers_scanning">Поиск трекеров…</string>
-    <string name="trackers_none_found">Известные трекеры не найдены</string>
-    <string name="trackers_failed">Не удалось проверить это приложение на трекеры</string>
-    <plurals name="trackers_preview_more">
-        <item quantity="one">%1$s и ещё %2$d</item>
-        <item quantity="few">%1$s и ещё %2$d</item>
-        <item quantity="many">%1$s и ещё %2$d</item>
-        <item quantity="other">%1$s и ещё %2$d</item>
-    </plurals>
-    <string name="trackers_explanation">Показывает известные трекеры, код которых есть в этом приложении. Если трекер найден, это не значит, что приложение его использует или собирает с его помощью данные. Переименованные или скрытые трекеры обнаружить нельзя.</string>
     <string name="trackers_filter_category">Категория</string>
-    <plurals name="trackers_heading">
-        <item quantity="one">Содержит %d известный трекер</item>
-        <item quantity="few">Содержит %d известных трекера</item>
-        <item quantity="many">Содержит %d известных трекеров</item>
-        <item quantity="other">Содержит %d известного трекера</item>
-    </plurals>
-    <plurals name="trackers_heading_filtered">
-        <item quantity="one">Показано %1$d из %2$d трекера</item>
-        <item quantity="few">Показано %1$d из %2$d трекеров</item>
-        <item quantity="many">Показано %1$d из %2$d трекеров</item>
-        <item quantity="other">Показано %1$d из %2$d трекера</item>
-    </plurals>
-    <string name="trackers_empty_explanation">Приложение всё равно может содержать переименованные или скрытые трекеры.</string>
-    <string name="trackers_credit">Список трекеров от Exodus Privacy по лицензии Open Database License</string>
-    <string name="trackers_detail_categories">Категории</string>
-    <string name="trackers_detail_code">Код, найденный в этом приложении</string>
-    <string name="trackers_detail_code_explanation">Имена в коде этого приложения, совпадающие с этим трекером.</string>
     <string name="trackers_detail_open_website">Открыть %1$s</string>
     <string name="trackers_detail_exodus">Открыть на Exodus Privacy</string>
 </resources>
