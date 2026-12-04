@@ -25,6 +25,7 @@ build scripts.
 | `apkanalyzer.detekt` | Applies baseline-free, type-resolved static analysis plus the custom `apkanalyzer` rule set from `build-logic/detekt-rules`. |
 | `apkanalyzer.sarif-merge` | Merges module Detekt and Lint SARIF reports for CI upload. |
 | `apkanalyzer.appfunctions` | Applies KSP and the `androidx.appfunctions` runtime/compiler for App Functions declarations. |
+| `apkanalyzer.tracker-signatures` | Registers `updateTrackerSignatures`, which downloads the Exodus Privacy tracker list into the module's bundled assets. Applied only by `core:trackers:impl`; see [`core/trackers/AGENTS.md`](../core/trackers/AGENTS.md). |
 
 ## Non-Obvious Build Behavior
 

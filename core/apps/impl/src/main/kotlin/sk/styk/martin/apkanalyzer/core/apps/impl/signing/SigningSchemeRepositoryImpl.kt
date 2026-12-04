@@ -1,6 +1,5 @@
 package sk.styk.martin.apkanalyzer.core.apps.impl.signing
 
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import kotlinx.coroutines.withContext
 import sk.styk.martin.apkanalyzer.core.apps.api.PackageChangesObserver
@@ -11,6 +10,7 @@ import sk.styk.martin.apkanalyzer.core.common.coroutines.runCatchingCancellable
 import sk.styk.martin.apkanalyzer.core.common.logger.Logger
 import sk.styk.martin.apkanalyzer.core.common.model.AppReference
 import sk.styk.martin.apkanalyzer.core.common.model.AppReferenceCacheKey
+import sk.styk.martin.apkanalyzer.core.common.model.resolveApplicationInfo
 import sk.styk.martin.apkanalyzer.core.common.model.toCacheKey
 import sk.styk.martin.apkanalyzer.core.common.performance.PerformanceTrace
 import sk.styk.martin.apkanalyzer.core.common.performance.PerformanceTracker
@@ -54,7 +54,7 @@ internal class SigningSchemeRepositoryImpl @Inject constructor(
                 return@startCancellableTrace Result.success(it.versions)
             }
             runCatchingCancellable {
-                val applicationInfo = resolveApplicationInfo(reference)
+                val applicationInfo = packageManager.resolveApplicationInfo(reference)
                 withContext(dispatcherProvider.io()) {
                     applicationInfo.sourceDir?.let(apkSigningBlockAnalyzer::detectSchemeVersions)
                 }
@@ -65,18 +65,6 @@ internal class SigningSchemeRepositoryImpl @Inject constructor(
                 outcome = TraceOutcome.Error
             }
         }
-
-    private fun resolveApplicationInfo(reference: AppReference): ApplicationInfo = when (reference) {
-        is AppReference.InstalledPackage -> packageManager.getApplicationInfo(reference.packageName.value, 0)
-
-        is AppReference.ApkFile -> packageManager.getPackageArchiveInfo(reference.path, 0)
-            ?.applicationInfo
-            ?.apply {
-                sourceDir = reference.path
-                publicSourceDir = reference.path
-            }
-            ?: error("Cannot parse APK file: ${reference.path}")
-    }
 
     private fun PerformanceTrace.markCacheHit() {
         this[CACHE_HIT_ATTRIBUTE] = true.toString()

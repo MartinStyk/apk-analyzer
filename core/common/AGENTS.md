@@ -84,6 +84,8 @@ logic do not belong here.
   `PerformanceTrace.timedSection` (same, plus a paired DEBUG started/finished log) instead of calling
   `measureTimedValue` and setting the trace metric by hand at each call site.
 * `AppReference` is the shared type-safe distinction between an installed package and an APK file.
+  `PackageManager.resolveApplicationInfo(reference)` is the one way to get its `ApplicationInfo`; for
+  an APK file it points `sourceDir` at the file, so APK readers treat both kinds alike.
 * Pass a phone's identity as `DeviceId`, never a raw `String`. Only Room columns and feature
   navigation keys, whose `api` modules depend on nothing, keep the raw value.
 * `AppSource.isSideloaded` intentionally groups sideloaded, local-install, and unknown sources while

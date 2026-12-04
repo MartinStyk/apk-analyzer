@@ -16,6 +16,7 @@ import sk.styk.martin.apkanalyzer.core.common.logger.Logger
 import sk.styk.martin.apkanalyzer.core.common.model.AppReference
 import sk.styk.martin.apkanalyzer.core.common.model.AppReferenceCacheKey
 import sk.styk.martin.apkanalyzer.core.common.model.bytes
+import sk.styk.martin.apkanalyzer.core.common.model.resolveApplicationInfo
 import sk.styk.martin.apkanalyzer.core.common.model.toCacheKey
 import sk.styk.martin.apkanalyzer.core.common.performance.PerformanceTrace
 import sk.styk.martin.apkanalyzer.core.common.performance.PerformanceTracker
@@ -61,7 +62,7 @@ internal class NativeLibrariesRepositoryImpl @Inject constructor(
             return@startCancellableTrace Result.success(it)
         }
         runCatchingCancellable {
-            val applicationInfo = resolveApplicationInfo(reference)
+            val applicationInfo = packageManager.resolveApplicationInfo(reference)
             readNativeLibraries(applicationInfo, dispatcherProvider.io())
         }.onSuccess {
             cache[cacheKey] = it
@@ -69,18 +70,6 @@ internal class NativeLibrariesRepositoryImpl @Inject constructor(
         }.onFailure {
             outcome = TraceOutcome.Error
         }
-    }
-
-    private fun resolveApplicationInfo(reference: AppReference): ApplicationInfo = when (reference) {
-        is AppReference.InstalledPackage -> packageManager.getApplicationInfo(reference.packageName.value, 0)
-
-        is AppReference.ApkFile -> packageManager.getPackageArchiveInfo(reference.path, 0)
-            ?.applicationInfo
-            ?.apply {
-                sourceDir = reference.path
-                publicSourceDir = reference.path
-            }
-            ?: error("Cannot parse APK file: ${reference.path}")
     }
 
     private fun PerformanceTrace.markCacheHit() {

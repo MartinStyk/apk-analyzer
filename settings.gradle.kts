@@ -50,6 +50,8 @@ include(
     ":core:feature-flags:debug",
     ":core:entitlements:api",
     ":core:entitlements:impl",
+    ":core:trackers:api",
+    ":core:trackers:impl",
     ":core:user-preferences:api",
     ":core:user-preferences:impl",
     ":core:design-system:foundation",
