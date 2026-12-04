@@ -200,8 +200,6 @@ internal class InventoryExportViewModel @AssistedInject constructor(
 
             InventoryExportAction.DocumentPickerUnavailable -> showFeedback(InventoryExportFeedback.DocumentPickerUnavailable)
 
-            InventoryExportAction.ShareUnavailable -> showFeedback(InventoryExportFeedback.ShareUnavailable)
-
             InventoryExportAction.CancelExport -> exportJob?.cancel()
 
             InventoryExportAction.DismissStopConfirmation -> showStopConfirmation.value = false

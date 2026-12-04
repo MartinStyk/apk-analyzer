@@ -1,8 +1,5 @@
 package sk.styk.martin.apkanalyzer.feature.appdetail.phone.manifest
 
-import android.content.ActivityNotFoundException
-import android.content.ClipData
-import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -48,6 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import sk.styk.martin.apkanalyzer.core.common.util.shareFile
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.IconButton
@@ -78,21 +76,11 @@ internal fun ManifestScreen(
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                is ManifestEvent.ShareFile -> try {
-                    val intent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/xml"
-                        putExtra(Intent.EXTRA_STREAM, event.uri)
-                        clipData = ClipData.newRawUri(null, event.uri)
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
-                    context.startActivity(Intent.createChooser(intent, null))
-                } catch (_: ActivityNotFoundException) {
-                    viewModel.onAction(ManifestAction.ShareUnavailable)
+                is ManifestEvent.ShareFile -> context.shareFile(event.uri, "text/xml").onFailure {
+                    Toast.makeText(context, R.string.app_detail_share_unavailable, Toast.LENGTH_LONG).show()
                 }
 
                 ManifestEvent.ShareFailed -> Toast.makeText(context, R.string.manifest_share_failed, Toast.LENGTH_LONG).show()
-
-                ManifestEvent.ShareUnavailable -> Toast.makeText(context, R.string.app_detail_share_unavailable, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -143,7 +131,6 @@ private fun ManifestContent(
                 IconButton(
                     imageVector = ApkAnalyzerIcons.Share,
                     onClick = { onAction(ManifestAction.Share) },
-                    enabled = !loadedState.isSharing,
                     contentDescription = stringResource(R.string.manifest_share),
                 )
             }

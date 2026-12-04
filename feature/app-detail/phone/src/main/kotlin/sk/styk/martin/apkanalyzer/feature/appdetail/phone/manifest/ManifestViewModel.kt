@@ -44,15 +44,14 @@ internal class ManifestViewModel @AssistedInject constructor(
 
     private val source = MutableStateFlow<ManifestSource>(ManifestSource.Loading)
     private val query = MutableStateFlow("")
-    private val isSharing = MutableStateFlow(false)
     private val eventChannel = Channel<ManifestEvent>(Channel.BUFFERED)
     val events = eventChannel.receiveAsFlow()
 
-    val state: StateFlow<ManifestState> = combine(source, query, isSharing) { source, query, isSharing ->
+    val state: StateFlow<ManifestState> = combine(source, query) { source, query ->
         when (source) {
             ManifestSource.Loading -> ManifestState.Loading
             ManifestSource.Error -> ManifestState.Error
-            is ManifestSource.Ready -> source.filteredBy(query).copy(isSharing = isSharing)
+            is ManifestSource.Ready -> source.filteredBy(query)
         }
     }
         .flowOn(dispatcherProvider.default())
@@ -66,37 +65,30 @@ internal class ManifestViewModel @AssistedInject constructor(
         when (action) {
             ManifestAction.Retry -> loadManifest()
             ManifestAction.Share -> shareManifest()
-            ManifestAction.ShareUnavailable -> eventChannel.trySend(ManifestEvent.ShareUnavailable)
             is ManifestAction.ChangeQuery -> query.value = action.query
         }
     }
 
     private fun shareManifest() {
         val manifest = source.value as? ManifestSource.Ready ?: return
-        if (isSharing.value) return
-        isSharing.value = true
         viewModelScope.launch {
-            try {
-                val result = shareFileManager.createShareFile("manifest/${UUID.randomUUID()}", "AndroidManifest.xml").fold(
-                    onSuccess = { uri ->
-                        documentFileManager.writeOrDeleteOnFailure(uri) { stream ->
-                            stream.bufferedWriter(Charsets.UTF_8).use { it.write(manifest.xml) }
-                        }.map { uri }
+            val result = shareFileManager.createShareFile("manifest/${UUID.randomUUID()}", "AndroidManifest.xml").fold(
+                onSuccess = { uri ->
+                    documentFileManager.writeOrDeleteOnFailure(uri) { stream ->
+                        stream.bufferedWriter(Charsets.UTF_8).use { it.write(manifest.xml) }
+                    }.map { uri }
+                },
+                onFailure = { Result.failure(it) },
+            )
+            eventChannel.send(
+                result.fold(
+                    onSuccess = { ManifestEvent.ShareFile(it) },
+                    onFailure = {
+                        Logger.e(TAG, it, "Can not share the manifest")
+                        ManifestEvent.ShareFailed
                     },
-                    onFailure = { Result.failure(it) },
-                )
-                eventChannel.send(
-                    result.fold(
-                        onSuccess = { ManifestEvent.ShareFile(it) },
-                        onFailure = {
-                            Logger.e(TAG, it, "Can not share the manifest")
-                            ManifestEvent.ShareFailed
-                        },
-                    ),
-                )
-            } finally {
-                isSharing.value = false
-            }
+                ),
+            )
         }
     }
 

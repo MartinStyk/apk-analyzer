@@ -54,6 +54,9 @@ logic do not belong here.
 
 ## Durable Contracts
 
+* `Context.shareFile(uri, mimeType)` opens the system share sheet with temporary read access to a
+  content URI. Screens choose the MIME type and handle an unavailable share sheet from its `Result`.
+
 * `file/`'s `DocumentFileManager` writes destination URIs, reads source URIs, and reads document display names on the IO
   dispatcher. `writeOrDeleteOnFailure` closes the stream, empties the incomplete output, and then deletes it on
   failure, including cancellation, because some document providers report a delete as successful without

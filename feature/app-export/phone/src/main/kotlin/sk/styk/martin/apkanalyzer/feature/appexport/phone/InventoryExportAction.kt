@@ -39,7 +39,6 @@ sealed interface InventoryExportAction {
     data class SaveTo(val destination: Uri, val format: InventoryFormat) : InventoryExportAction
     data object Share : ExportRequestAction
     data object DocumentPickerUnavailable : InventoryExportAction
-    data object ShareUnavailable : InventoryExportAction
 
     data object CancelExport : InventoryExportAction
     data object DismissStopConfirmation : InventoryExportAction
