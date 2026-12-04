@@ -55,6 +55,8 @@ dependencies {
     implementation(projects.core.appPermissions.impl)
     implementation(projects.core.entitlements.api)
     implementation(projects.core.entitlements.impl)
+    implementation(projects.core.trackers.api)
+    implementation(projects.core.trackers.impl)
     implementation(projects.core.appFunctions)
     implementation(projects.core.common)
     implementation(projects.core.featureFlags.api)

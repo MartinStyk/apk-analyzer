@@ -206,6 +206,7 @@ apkanalyzer-baselineprofile = { id = "apkanalyzer.baselineprofile" }
 apkanalyzer-appfunctions = { id = "apkanalyzer.appfunctions" }
 apkanalyzer-work = { id = "apkanalyzer.work" }
 apkanalyzer-tests-unit = { id = "apkanalyzer.tests.unit" }
+apkanalyzer-tracker-signatures = { id = "apkanalyzer.tracker-signatures" }
 
 [bundles]
 compose = ["androidx-compose-ui", "androidx-compose-ui-tooling", "androidx-compose-foundation", "androidx-compose-foundation-layout"]

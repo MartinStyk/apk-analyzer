@@ -1,12 +1,11 @@
 package sk.styk.martin.apkanalyzer.core.apps.impl.packaging
 
-import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import sk.styk.martin.apkanalyzer.core.apps.api.PackageChangesObserver
+import sk.styk.martin.apkanalyzer.core.apps.api.packaging.ApkFilesResolver
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibraries
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibrariesRepository
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibraryFile
@@ -37,7 +36,7 @@ private val nativeLibraryEntryRegex = Regex("""^lib/([^/]+)/([^/]+\.so)$""")
 
 @Singleton
 internal class NativeLibrariesRepositoryImpl @Inject constructor(
-    private val packageManager: PackageManager,
+    private val apkFilesResolver: ApkFilesResolver,
     packageChangesObserver: PackageChangesObserver,
     private val dispatcherProvider: DispatcherProvider,
     private val performanceTracker: PerformanceTracker,
@@ -61,8 +60,8 @@ internal class NativeLibrariesRepositoryImpl @Inject constructor(
             return@startCancellableTrace Result.success(it)
         }
         runCatchingCancellable {
-            val applicationInfo = resolveApplicationInfo(reference)
-            readNativeLibraries(applicationInfo, dispatcherProvider.io())
+            val apkFiles = apkFilesResolver.apkFiles(reference).getOrThrow()
+            readNativeLibraries(apkFiles.all, dispatcherProvider.io())
         }.onSuccess {
             cache[cacheKey] = it
             outcome = TraceOutcome.Success
@@ -71,27 +70,14 @@ internal class NativeLibrariesRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun resolveApplicationInfo(reference: AppReference): ApplicationInfo = when (reference) {
-        is AppReference.InstalledPackage -> packageManager.getApplicationInfo(reference.packageName.value, 0)
-
-        is AppReference.ApkFile -> packageManager.getPackageArchiveInfo(reference.path, 0)
-            ?.applicationInfo
-            ?.apply {
-                sourceDir = reference.path
-                publicSourceDir = reference.path
-            }
-            ?: error("Cannot parse APK file: ${reference.path}")
-    }
-
     private fun PerformanceTrace.markCacheHit() {
         this[CACHE_HIT_ATTRIBUTE] = true.toString()
     }
 }
 
-private suspend fun readNativeLibraries(applicationInfo: ApplicationInfo?, ioDispatcher: CoroutineDispatcher): NativeLibraries {
-    val sourceDirs = listOfNotNull(applicationInfo?.sourceDir) + applicationInfo?.splitSourceDirs.orEmpty()
+private suspend fun readNativeLibraries(apkPaths: List<String>, ioDispatcher: CoroutineDispatcher): NativeLibraries {
     val files = coroutineScope {
-        sourceDirs.map { sourceDir -> async(ioDispatcher) { readNativeLibraryFiles(sourceDir) } }.awaitAll()
+        apkPaths.map { apkPath -> async(ioDispatcher) { readNativeLibraryFiles(apkPath) } }.awaitAll()
     }.flatten().distinctBy { it.name to it.abi }
     return if (files.isEmpty()) NativeLibraries.Empty else NativeLibraries(files)
 }

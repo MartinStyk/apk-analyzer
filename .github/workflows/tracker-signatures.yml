@@ -1,0 +1,46 @@
+name: Tracker signatures
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: tracker-signatures
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: develop
+
+      - name: Set up Gradle build environment
+        uses: ./.github/actions/setup-gradle-build
+
+      - name: Download the Exodus Privacy tracker list
+        run: ./gradlew :core:trackers:impl:updateTrackerSignatures
+
+      - name: Check the app reads the new list
+        run: ./gradlew :core:trackers:impl:testDebugUnitTest
+
+      - name: Commit and push tracker signatures
+        run: |
+          git add core/trackers/impl/src/main/assets/trackers/
+
+          if git diff --cached --quiet; then
+            echo "Tracker signatures unchanged, nothing to push."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update tracker signatures"
+          git push origin HEAD:develop

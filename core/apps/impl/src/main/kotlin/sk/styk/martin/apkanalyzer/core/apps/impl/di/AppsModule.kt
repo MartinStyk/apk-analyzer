@@ -24,6 +24,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.filtering.AppFilterRepositories
 import sk.styk.martin.apkanalyzer.core.apps.api.filtering.AppFilterRepository
 import sk.styk.martin.apkanalyzer.core.apps.api.intentfilters.IntentFiltersRepository
 import sk.styk.martin.apkanalyzer.core.apps.api.manifest.ManifestParser
+import sk.styk.martin.apkanalyzer.core.apps.api.packaging.ApkFilesResolver
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibrariesRepository
 import sk.styk.martin.apkanalyzer.core.apps.api.permissions.PermissionDefinitionResolver
 import sk.styk.martin.apkanalyzer.core.apps.api.sdkversion.SdkVersionResolver
@@ -47,6 +48,7 @@ import sk.styk.martin.apkanalyzer.core.apps.impl.manifest.ComponentManifestParse
 import sk.styk.martin.apkanalyzer.core.apps.impl.manifest.ManifestParserImpl
 import sk.styk.martin.apkanalyzer.core.apps.impl.manifest.ManifestXmlRenderer
 import sk.styk.martin.apkanalyzer.core.apps.impl.manifest.ManifestXmlRendererImpl
+import sk.styk.martin.apkanalyzer.core.apps.impl.packaging.ApkFilesResolverImpl
 import sk.styk.martin.apkanalyzer.core.apps.impl.packaging.NativeLibrariesRepositoryImpl
 import sk.styk.martin.apkanalyzer.core.apps.impl.permissions.PermissionDefinitionResolverImpl
 import sk.styk.martin.apkanalyzer.core.apps.impl.sdkversion.SdkVersionResolverImpl
@@ -128,6 +130,9 @@ internal interface AppsModule {
     @Binds
     @Singleton
     fun bindNativeLibrariesRepository(impl: NativeLibrariesRepositoryImpl): NativeLibrariesRepository
+
+    @Binds
+    fun bindApkFilesResolver(impl: ApkFilesResolverImpl): ApkFilesResolver
 
     @Binds
     @Singleton

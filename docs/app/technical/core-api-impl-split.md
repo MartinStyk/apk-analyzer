@@ -2,7 +2,7 @@
 
 **Status:** Implemented for the existing core domain modules (`apps`, `app-permissions`,
 `app-index`, `app-history`, `app-export`, `apk-files`, `ai-insights`, `user-preferences`,
-`entitlements`), with the convention plugins and `validateArchitecture` checks.
+`entitlements`, `trackers`), with the convention plugins and `validateArchitecture` checks.
 **Scope:** How a core domain module splits into an `api` and an implementation module, where models,
 resources, and top-level functions go, and how the split is enforced. Domain-specific contracts
 and wiring belong in each module's `AGENTS.md`.
@@ -27,8 +27,8 @@ Each module therefore has its own `R` class.
 ### Which modules split
 
 Domain modules with a contract that features consume split: `apps`, `app-permissions`, `app-index`,
-`app-history`, `app-export`, `apk-files`, `ai-insights`, `user-preferences`, and
-`entitlements`.
+`app-history`, `app-export`, `apk-files`, `ai-insights`, `user-preferences`,
+`entitlements`, and `trackers`.
 
 These stay single modules:
 

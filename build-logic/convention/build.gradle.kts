@@ -107,5 +107,9 @@ gradlePlugin {
             id = "apkanalyzer.tests.unit"
             implementationClass = "sk.styk.martin.apkanalyzer.UnitTestPlugin"
         }
+        register("apkanalyzer.tracker-signatures") {
+            id = "apkanalyzer.tracker-signatures"
+            implementationClass = "sk.styk.martin.apkanalyzer.TrackerSignaturesPlugin"
+        }
     }
 }
