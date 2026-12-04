@@ -15,6 +15,7 @@ import sk.styk.martin.apkanalyzer.core.common.model.AppReference
 import sk.styk.martin.apkanalyzer.core.common.model.AppSource
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.core.common.model.megabytes
+import sk.styk.martin.apkanalyzer.core.designsystem.foundation.format.localizedDateTime
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.theme.ApkAnalyzerTvTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
@@ -26,9 +27,9 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.InfoSection
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.InfoSectionList
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.SectionLoading
-import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.formatTimestamp
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.relatedAppsSummary
 import java.time.Instant
+import java.time.format.FormatStyle
 import sk.styk.martin.apkanalyzer.core.apps.api.R as AppsR
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
 
@@ -211,13 +212,28 @@ private fun installationSections(state: TvGeneralInfoState.Loaded): List<InfoSec
                 row("originator", AppsR.string.general_info_install_originator, it.value, DomainR.string.general_info_rationale_install_originator)
             },
             state.firstInstallTime?.let {
-                row("first-installed", AppsR.string.general_info_first_installed, formatTimestamp(it), DomainR.string.general_info_rationale_first_installed)
+                row(
+                    "first-installed",
+                    AppsR.string.general_info_first_installed,
+                    it.localizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT),
+                    DomainR.string.general_info_rationale_first_installed,
+                )
             },
             state.lastUpdateTime?.let {
-                row("last-updated", AppsR.string.general_info_last_updated, formatTimestamp(it), DomainR.string.general_info_rationale_last_updated)
+                row(
+                    "last-updated",
+                    AppsR.string.general_info_last_updated,
+                    it.localizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT),
+                    DomainR.string.general_info_rationale_last_updated,
+                )
             },
             state.lastUsedTime?.let {
-                row("last-used", AppsR.string.general_info_last_used, formatTimestamp(it), DomainR.string.general_info_rationale_last_used)
+                row(
+                    "last-used",
+                    AppsR.string.general_info_last_used,
+                    it.localizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT),
+                    DomainR.string.general_info_rationale_last_used,
+                )
             },
         ),
     ),

@@ -37,6 +37,8 @@ only exception, for shell-level `Scaffold` and theme plumbing.
 * `res/mipmap-*` - the launcher icon both apps reference as `@mipmap/ic_launcher`.
 * `animation/` - Navigation 3 transition metadata (`slideFromEndEntryMetadata`, `bottomEntryMetadata`)
   shared by both apps, so a screen pushed on phone and its TV counterpart move the same way.
+* `format/` - `localizedDate` and `localizedDateTime` format an `Instant` with `java.time` in the
+  user's locale and time zone, for phone and TV alike.
 
 ## phone
 

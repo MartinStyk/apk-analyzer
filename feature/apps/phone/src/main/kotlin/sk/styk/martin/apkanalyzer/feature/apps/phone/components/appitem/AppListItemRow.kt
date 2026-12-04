@@ -17,6 +17,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.sorting.AppSortType
 import sk.styk.martin.apkanalyzer.core.common.model.AppSource
 import sk.styk.martin.apkanalyzer.core.common.model.PackageName
 import sk.styk.martin.apkanalyzer.core.common.model.megabytes
+import sk.styk.martin.apkanalyzer.core.designsystem.foundation.format.localizedDate
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.AppRow
@@ -26,9 +27,8 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.lazylist.ListItemPosit
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.feature.apps.phone.R
 import sk.styk.martin.apkanalyzer.feature.apps.phone.list.AppListItem
-import java.text.DateFormat
 import java.time.Instant
-import java.util.Date
+import java.time.format.FormatStyle
 
 @Composable
 internal fun AppListItemRow(
@@ -102,7 +102,7 @@ private fun SortValueBadge(
 private fun Instant.toShortDate(ifEmpty: String): String = if (this < Instant.ofEpochMilli(631152000000L)) {
     ifEmpty
 } else {
-    DateFormat.getDateInstance(DateFormat.SHORT, LocalLocale.current.platformLocale).format(Date(this.toEpochMilli()))
+    localizedDate(FormatStyle.SHORT, LocalLocale.current.platformLocale)
 }
 
 private val previewApp = AppListItem(

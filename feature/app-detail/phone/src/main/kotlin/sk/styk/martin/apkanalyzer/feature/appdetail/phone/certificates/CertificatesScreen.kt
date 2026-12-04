@@ -46,6 +46,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.signing.explanationRes
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.labelRes
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.onRecordedDateExplanationRes
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.onRecordedDateLabelRes
+import sk.styk.martin.apkanalyzer.core.designsystem.foundation.format.localizedDate
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Chip
@@ -71,10 +72,7 @@ import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionCard
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionError
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.SectionLoading
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.util.Locale
 import sk.styk.martin.apkanalyzer.core.apps.api.R as AppsR
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.R as DomainR
 
@@ -419,16 +417,10 @@ private fun ValiditySection(
     val status = stringResource(if (isHistorical) certificate.validity.onRecordedDateLabelRes else certificate.validity.labelRes)
     val validityLabel = stringResource(AppsR.string.certificates_validity)
     val validityRationale = stringResource(if (isHistorical) certificate.validity.onRecordedDateExplanationRes else certificate.validity.explanationRes)
-    val dateFormatter = remember {
-        DateTimeFormatter
-            .ofLocalizedDate(FormatStyle.MEDIUM)
-            .withLocale(Locale.getDefault())
-            .withZone(ZoneId.systemDefault())
-    }
     val dateRange = stringResource(
         AppsR.string.certificates_date_range,
-        dateFormatter.format(certificate.validFrom),
-        dateFormatter.format(certificate.validUntil),
+        certificate.validFrom.localizedDate(FormatStyle.MEDIUM),
+        certificate.validUntil.localizedDate(FormatStyle.MEDIUM),
     )
     val validityInfo = InfoRow(validityLabel, status, validityRationale)
 
