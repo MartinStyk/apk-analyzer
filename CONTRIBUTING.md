@@ -54,7 +54,7 @@ These come from [`AGENTS.md`](AGENTS.md); they're the ones PRs most often trip o
   TV modules follow the same rule with `androidx.tv.material3` and `core:design-system:tv`.
 * **Never hardcode SDK levels or the JVM toolchain** in a module's `build.gradle.kts` — they come
   from `build-logic`.
-* **Unit tests cover `core` modules only, for now.** Follow the
+* **Unit tests run on the JVM and can live in any module.** Follow the
   [`write-unit-tests`](.claude/skills/write-unit-tests/SKILL.md) skill, and never declare test
   libraries in a module's build file.
 

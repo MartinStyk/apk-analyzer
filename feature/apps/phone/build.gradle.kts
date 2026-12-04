@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.apkanalyzer.feature.phone)
+    alias(libs.plugins.apkanalyzer.tests.unit)
 }
 
 android {
@@ -17,4 +18,7 @@ dependencies {
     implementation(projects.core.userPreferences.api)
     implementation(projects.core.appPermissions.api)
     implementation(libs.coil.compose)
+
+    testImplementation(testFixtures(projects.core.apps.api))
+    testImplementation(testFixtures(projects.core.common))
 }

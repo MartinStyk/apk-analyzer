@@ -1,6 +1,6 @@
 ---
 name: write-unit-tests
-description: Use when writing or changing unit tests, fakes, or test fixtures in a core module, or when a bug fix needs a regression test. Defines the one test style for this repo. Triggered by phrases like "add a test", "write unit tests", "test this class", "add a fake", "add a test fixture", "regression test".
+description: Use when writing or changing unit tests, fakes, or test fixtures in any module, including ViewModel tests, or when a bug fix needs a regression test. Defines the one test style for this repo. Triggered by phrases like "add a test", "write unit tests", "test this class", "add a fake", "add a test fixture", "regression test".
 ---
 
 # Write Unit Tests
@@ -58,7 +58,7 @@ that has nothing worth testing, say so instead of writing filler.
 
 ## Scope
 
-* Unit tests cover `core` modules, on the JVM, under `src/test/kotlin`.
+* Unit tests run on the JVM under `src/test/kotlin`, in any module.
 * **Always test through the class's public interface.** Never change production code to make it
   testable: no new `internal` functions, no widened visibility, no extraction into a new file.
 * When the public interface takes Android framework types, keep each test short by hiding them behind
@@ -90,10 +90,10 @@ plugins {
 ```
 
 `apkanalyzer.tests.unit` enables `testFixtures` and supplies JUnit 4, Kotest assertions, MockK,
-Robolectric, and `kotlinx-coroutines-test`. It also gives Robolectric the target SDK and exports the
+Robolectric, Turbine, and `kotlinx-coroutines-test`. It also gives Robolectric the target SDK and exports the
 JDK internal package Robolectric's Android runtime needs. A test library several modules need goes into the plugin. A library only
 one module's tests need goes in that module's build file, as `json-schema-validator` does in
-`core:app-export`. Turbine is the approved addition, added when the first test needs it. A fixtures source set can't compile
+`core:app-export`. A fixtures source set can't compile
 without coroutines because of the repo-wide opt-in flags, so the plugin adds them.
 
 A module uses another module's fakes and fixtures with
@@ -223,3 +223,30 @@ certificates.single().issuerOrganization shouldBe "Acme"
   everything on the test thread and skips delays. Forgetting `@get:Rule` fails with "Detected use of
   different schedulers".
 * No real delays.
+
+## ViewModels
+
+* Test a ViewModel only through its contract: `state`, `events`, and `onAction`. Never add a
+  test-only method or widen visibility; a test in the same module already sees `internal` types.
+* Test ViewModels that make decisions, such as narrowing with scope fallbacks, unsaved-change
+  prompts, gating, or merging duplicate rows. A ViewModel that only loads a section and maps it
+  doesn't need a test.
+* `TestDispatcherProvider` replaces `Dispatchers.Main` as soon as it is created, so declare it as the
+  first property and the ViewModel as a plain property after it. A ViewModel built before Main is
+  replaced falls back to a real background dispatcher, and its tests race.
+* Build the ViewModel once, as a class property; never build a second one in a test. `runTest` lets
+  the work a ViewModel starts in `init` run before the test body, so data it loads once goes into
+  the fakes' constructors there. A test varies what the ViewModel sees through actions, or through
+  fakes it observes as flows. A behavior reachable only through different loaded data or a different
+  assisted parameter belongs in a test class of its own.
+* Pass `TestDispatcherProvider(StandardTestDispatcher())`, so collection starts in a known order:
+  the first item Turbine sees is the initial value `stateIn` starts with.
+* Assert flows with Turbine, never by collecting into a list or reading `state.value`. Assert every
+  item, including the initial value, instead of skipping it:
+  `viewModel.state.test { awaitItem() shouldBe ComponentsState.Loading; awaitItem() shouldBe ... }`.
+  Never use `skipItems`: it hides which item was dropped, so a new in-between state silently shifts
+  the assertion onto the wrong item. Detekt's `ForbiddenMethodCall` rejects it. Events use the same
+  `test { }`, with the action sent inside it.
+
+[`ComponentsViewModelTest`](../../../feature/app-detail/phone/src/test/kotlin/sk/styk/martin/apkanalyzer/feature/appdetail/phone/appcomponents/ComponentsViewModelTest.kt)
+is the reference.

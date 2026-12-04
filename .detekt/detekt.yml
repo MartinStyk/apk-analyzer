@@ -158,6 +158,8 @@ style:
         reason: 'Use coroutines, never a Thread (AGENTS.md > Non-Negotiables).'
       - value: 'java.lang.Thread.sleep'
         reason: 'Use delay() in a coroutine (AGENTS.md > Non-Negotiables).'
+      - value: 'app.cash.turbine.ReceiveTurbine.skipItems'
+        reason: 'Assert each item with awaitItem() shouldBe ..., including the initial state, instead of skipping it (write-unit-tests skill > ViewModels).'
       - value: 'java.util.Date.<init>'
         reason: 'Use java.time.Instant (AGENTS.md > Conventions).'
       - value: 'java.util.Date.from'

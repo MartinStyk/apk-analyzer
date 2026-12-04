@@ -42,7 +42,7 @@ unit-test and test-fixture sources.
 |---|---|
 | detekt `ForbiddenImport` | No `android.util.Log`, `runBlocking`, `Executor`s, `collectAsState`, or legacy date APIs (`java.util.Date`, `Calendar`, `GregorianCalendar`, `TimeZone`, `java.text.DateFormat`, `SimpleDateFormat`) |
 | detekt `ForbiddenImport/CoreApiPlatformAccess` | Core `api` main and test-fixture sources import no `android.*` or `androidx.*` except `android.net.Uri`, `android.app.Activity`, `android.content.res.Resources`, and `androidx.annotation.*`. Hilt, Room, WorkManager, and Compose are already absent from the `api` classpath; the Android framework is not, so this is what keeps platform access in `impl` |
-| detekt `ForbiddenMethodCall` | No `print`/`println`, `Thread`, `thread { }`, or `Thread.sleep`; no `Date`/`SimpleDateFormat` constructors, `Date.from`, `Calendar.getInstance`, or `java.text.DateFormat` factories, even fully qualified |
+| detekt `ForbiddenMethodCall` | No `print`/`println`, `Thread`, `thread { }`, or `Thread.sleep`; no `Date`/`SimpleDateFormat` constructors, `Date.from`, `Calendar.getInstance`, or `java.text.DateFormat` factories, even fully qualified; no Turbine `skipItems` in tests |
 | detekt `ForbiddenSuppress` | No `@Suppress` of a guardrail |
 | detekt `UnusedImport` | No unused imports (ktlint doesn't report them) |
 | detekt `InjectDispatcher`, `GlobalCoroutineUsage`, `SuspendFunSwallowedCancellation` | Injected dispatchers, structured scopes, no swallowed cancellation |
@@ -74,7 +74,6 @@ reads module build files as text. It covers what detekt can't see: the module gr
 | B5 | Material3 (`core:design-system:phone`, `app`), TV Material (`core:design-system:tv`), and Material icons (`core:design-system:foundation`) are dependencies of those modules only. The compiler then rejects their imports everywhere else. |
 | B6 | A core `api` module applies `apkanalyzer.core.api` and never Hilt, Compose, or `apkanalyzer.core.impl`. |
 | B7 | A core implementation module applies `apkanalyzer.core.impl` and never `apkanalyzer.core.api`. |
-| S1 | `src/test` and `src/testFixtures` only in `core/**` and `feature/*/domain`. |
 | S2 | A declared `namespace` matches the module path with hyphens removed. |
 
 ## Not checked

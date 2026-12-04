@@ -213,7 +213,7 @@ constructors of `AppsViewModel` and `FilterViewModel`.
 * **No new dependencies without asking.**
   [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml) is the only source of coordinates
   and versions.
-* **Unit tests cover `core` modules only, for now.** They follow the
+* **Unit tests run on the JVM and can live in any module.** They follow the
   [`write-unit-tests`](../../.claude/skills/write-unit-tests/SKILL.md) skill, and test libraries
   come from the `apkanalyzer.tests.unit` plugin. A library only one module's tests need goes in that
   module's build file.

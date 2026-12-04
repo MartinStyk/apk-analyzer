@@ -13,8 +13,8 @@ document is for anyone who wants to know what those commands are checking and wh
 | Detekt | Static analysis of Kotlin, including `build-logic` itself, plus the custom `apkanalyzer` guardrail rules | [`.detekt/detekt.yml`](../../.detekt/detekt.yml), [`DetektPlugin.kt`](../../build-logic/convention/src/main/kotlin/sk/styk/martin/apkanalyzer/DetektPlugin.kt) | Yes — at **warning** severity |
 | Android Lint | Android/API correctness, resources, translations, manifest, accessibility | [`Lint.kt`](../../build-logic/convention/src/main/kotlin/sk/styk/martin/apkanalyzer/utils/Lint.kt) | Yes — every warning, via `lintDebug` |
 | `validateAgentContext` | Structure of the shared AI context files | [`ValidateAgentContextTask.kt`](../../build-logic/convention/src/main/kotlin/sk/styk/martin/apkanalyzer/ValidateAgentContextTask.kt) | Yes — in its own workflow |
-| `validateArchitecture` | Module graph, build file hygiene, source set structure | [`ValidateArchitectureTask.kt`](../../build-logic/convention/src/main/kotlin/sk/styk/martin/apkanalyzer/ValidateArchitectureTask.kt) | Yes — `verify` job |
-| Unit tests | Behavior of `core` classes, on the JVM | [`UnitTestPlugin.kt`](../../build-logic/convention/src/main/kotlin/sk/styk/martin/apkanalyzer/UnitTestPlugin.kt) | Yes — `testDebugUnitTest` |
+| `validateArchitecture` | Module graph, build file hygiene, namespaces | [`ValidateArchitectureTask.kt`](../../build-logic/convention/src/main/kotlin/sk/styk/martin/apkanalyzer/ValidateArchitectureTask.kt) | Yes — `verify` job |
+| Unit tests | Behavior of classes and ViewModels, on the JVM | [`UnitTestPlugin.kt`](../../build-logic/convention/src/main/kotlin/sk/styk/martin/apkanalyzer/UnitTestPlugin.kt) | Yes — `testDebugUnitTest` |
 | LeakCanary | Activity/Fragment/ViewModel leaks at runtime | `debugImplementation` in [`app/build.gradle.kts`](../../app/build.gradle.kts) — phone app only | No — advisory, debug builds only |
 
 There is no instrumentation test suite. See
