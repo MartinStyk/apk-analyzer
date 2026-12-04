@@ -1,8 +1,8 @@
 package sk.styk.martin.apkanalyzer.core.apps.impl.signing
 
-import android.content.pm.PackageManager
 import kotlinx.coroutines.withContext
 import sk.styk.martin.apkanalyzer.core.apps.api.PackageChangesObserver
+import sk.styk.martin.apkanalyzer.core.apps.api.packaging.ApkFilesResolver
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeRepository
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
@@ -10,7 +10,6 @@ import sk.styk.martin.apkanalyzer.core.common.coroutines.runCatchingCancellable
 import sk.styk.martin.apkanalyzer.core.common.logger.Logger
 import sk.styk.martin.apkanalyzer.core.common.model.AppReference
 import sk.styk.martin.apkanalyzer.core.common.model.AppReferenceCacheKey
-import sk.styk.martin.apkanalyzer.core.common.model.resolveApplicationInfo
 import sk.styk.martin.apkanalyzer.core.common.model.toCacheKey
 import sk.styk.martin.apkanalyzer.core.common.performance.PerformanceTrace
 import sk.styk.martin.apkanalyzer.core.common.performance.PerformanceTracker
@@ -28,7 +27,7 @@ private const val CACHE_HIT_ATTRIBUTE = "cache_hit"
 
 @Singleton
 internal class SigningSchemeRepositoryImpl @Inject constructor(
-    private val packageManager: PackageManager,
+    private val apkFilesResolver: ApkFilesResolver,
     private val apkSigningBlockAnalyzer: ApkSigningBlockAnalyzer,
     packageChangesObserver: PackageChangesObserver,
     private val dispatcherProvider: DispatcherProvider,
@@ -54,9 +53,9 @@ internal class SigningSchemeRepositoryImpl @Inject constructor(
                 return@startCancellableTrace Result.success(it.versions)
             }
             runCatchingCancellable {
-                val applicationInfo = packageManager.resolveApplicationInfo(reference)
+                val baseApk = apkFilesResolver.apkFiles(reference).getOrThrow().base
                 withContext(dispatcherProvider.io()) {
-                    applicationInfo.sourceDir?.let(apkSigningBlockAnalyzer::detectSchemeVersions)
+                    apkSigningBlockAnalyzer.detectSchemeVersions(baseApk)
                 }
             }.onSuccess {
                 cache[cacheKey] = SigningSchemeResult(it)

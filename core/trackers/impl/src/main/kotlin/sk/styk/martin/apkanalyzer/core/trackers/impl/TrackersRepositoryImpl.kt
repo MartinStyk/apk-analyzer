@@ -1,14 +1,13 @@
 package sk.styk.martin.apkanalyzer.core.trackers.impl
 
-import android.content.pm.PackageManager
 import kotlinx.coroutines.withContext
 import sk.styk.martin.apkanalyzer.core.apps.api.PackageChangesObserver
+import sk.styk.martin.apkanalyzer.core.apps.api.packaging.ApkFilesResolver
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.core.common.coroutines.runCatchingCancellable
 import sk.styk.martin.apkanalyzer.core.common.logger.Logger
 import sk.styk.martin.apkanalyzer.core.common.model.AppReference
 import sk.styk.martin.apkanalyzer.core.common.model.AppReferenceCacheKey
-import sk.styk.martin.apkanalyzer.core.common.model.resolveApplicationInfo
 import sk.styk.martin.apkanalyzer.core.common.model.toCacheKey
 import sk.styk.martin.apkanalyzer.core.common.performance.PerformanceTracker
 import sk.styk.martin.apkanalyzer.core.common.performance.TraceOutcome
@@ -27,7 +26,7 @@ private const val CACHE_HIT_ATTRIBUTE = "cache_hit"
 
 @Singleton
 internal class TrackersRepositoryImpl @Inject constructor(
-    private val packageManager: PackageManager,
+    private val apkFilesResolver: ApkFilesResolver,
     private val trackerCatalog: TrackerCatalog,
     private val apkClassNameReader: ApkClassNameReader,
     packageChangesObserver: PackageChangesObserver,
@@ -65,8 +64,7 @@ internal class TrackersRepositoryImpl @Inject constructor(
     }
 
     private suspend fun detectTrackers(reference: AppReference): List<DetectedTracker> {
-        val applicationInfo = packageManager.resolveApplicationInfo(reference)
-        val apkPaths = listOfNotNull(applicationInfo.sourceDir) + applicationInfo.splitSourceDirs.orEmpty()
+        val apkPaths = apkFilesResolver.apkFiles(reference).getOrThrow().all
         val matcher = trackerCatalog.matcher
         val matchedSignatures = HashSet<String>()
         apkPaths.forEach { apkPath ->

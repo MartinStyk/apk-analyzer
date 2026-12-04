@@ -37,9 +37,10 @@ shows trackers.
 
 ## Detection Semantics
 
-* Class names come from the class definitions of every root `classes*.dex` in the base APK and
-  every installed split: classes the app ships, not types it only references. DEX files inside
-  nested APKs or assets are not scanned.
+* Class names come from the class definitions of every root `classes*.dex` in the APK files
+  `core:apps`'s `ApkFilesResolver` reports: the base APK and every installed split. These are
+  classes the app ships, not types it only references. DEX files inside nested APKs or assets are
+  not scanned.
 * A signature matches anywhere in the dotted class name, like the Exodus regular-expression search,
   with `.` as a literal dot. One Aho–Corasick automaton over all signatures matches each class name in
   a single pass. `DetectedTracker.matchedSignatures` is the evidence for each result.

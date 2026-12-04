@@ -37,7 +37,8 @@ analysis helpers.
   `manifest/`'s `ManifestParser`.
 * `installsource/` - raw installer chain and source classification.
 * `devicefeatures/` - device capabilities and app/device requirement comparison.
-* `packaging/` - installed splits, native-library existence and breakdown, and APK size.
+* `packaging/` - installed splits, the APK files behind an app reference, native-library existence
+  and breakdown, and APK size.
 * `usagestats/` and `storagestats/` - permission-gated device statistics.
 * `export/` - single-app APK and icon export. Multi-app inventory export lives in
   [`core:app-export`](../app-export/AGENTS.md).
@@ -229,6 +230,13 @@ Path permissions can add exposure but cannot prove an otherwise open provider is
 paths remain subject to the top-level permission.
 
 ## Packaging Semantics
+
+`ApkFilesResolver` is the one way to find the APK files behind an `AppReference`: the base APK and
+installed splits of an installed package, or the file itself for an APK file, which must parse as an
+APK. Code that reads APK contents directly, such as native libraries, signing schemes, and
+`core:trackers`, goes through it so installed apps and APK files are read alike. Callers that need a
+full `ApplicationInfo` or `PackageInfo` for resources, icons, or flags query `PackageManager`
+themselves.
 
 Compute installed APK size from the same split list exposed to consumers so totals and breakdowns
 cannot diverge. Split-APK size and classification live as private helpers in
