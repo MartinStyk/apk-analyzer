@@ -266,9 +266,9 @@ Modules live under `app/`, `tv/`, `core/<name>/`, and `feature/<name>/{api,domai
   `Logger.e("Tag", throwable, "msg")`. Declare `private const val TAG` at file level.
 * `@Serializable` for nav keys and new models. Parcelize only for existing Android-specific data
   already passed through intents/bundles.
-* Unit tests cover `core` and `feature/*/domain` modules only, for now (plus the detekt rules in
-  `build-logic/detekt-rules`). Read the `write-unit-tests` skill before writing
-  one: it defines the one test style. Write a test only if you can name the realistic bug it would
+* Any module can have JVM unit tests, including ViewModels in feature `phone` and `tv` modules,
+  tested only through `state`, `events`, and `onAction`. Read the `write-unit-tests` skill before
+  writing one: it defines the one test style. Write a test only if you can name the realistic bug it would
   catch; no coverage targets, no filler. Test libraries come from the `apkanalyzer.tests.unit`
   plugin; a library only one module's tests need goes in that module's build file. Don't add
   instrumentation or UI tests unless asked.

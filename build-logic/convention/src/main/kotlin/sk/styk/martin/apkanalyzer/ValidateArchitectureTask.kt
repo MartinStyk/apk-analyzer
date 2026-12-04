@@ -8,7 +8,6 @@ import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
-import java.io.File
 
 private const val ROOT_NAMESPACE = "sk.styk.martin.apkanalyzer"
 
@@ -40,7 +39,7 @@ abstract class ValidateArchitectureTask : DefaultTask() {
 
     init {
         group = "verification"
-        description = "Validates the module graph, build file hygiene, and source set structure."
+        description = "Validates the module graph, build file hygiene, and namespaces."
     }
 
     @TaskAction
@@ -67,9 +66,6 @@ abstract class ValidateArchitectureTask : DefaultTask() {
 
             buildHygieneViolations(buildScript, moduleDirectory).forEach { violation ->
                 errors += "$displayPath: $violation"
-            }
-            structureViolations(rootDirectory.resolve(moduleDirectory), moduleDirectory).forEach { violation ->
-                errors += "$moduleDirectory: $violation"
             }
         }
 
@@ -167,10 +163,6 @@ private fun expectedNamespace(moduleDirectory: String): String {
     return (listOf(ROOT_NAMESPACE) + segments.map { segment -> segment.replace("-", "") }).joinToString(".")
 }
 
-private fun structureViolations(moduleRoot: File, moduleDirectory: String): List<String> = listOf("test", "testFixtures")
-    .filter { sourceSet -> moduleRoot.resolve("src/$sourceSet").isDirectory && !moduleDirectory.mayHaveUnitTests() }
-    .map { sourceSet -> "S1: src/$sourceSet is allowed only in core and feature domain modules." }
-
 private fun String.featureName(): String? = split('/').takeIf { segments ->
     segments.size == 3 && segments[0] == "feature"
 }?.get(1)
@@ -182,8 +174,6 @@ private fun String.featureLayer(): String? = split('/').takeIf { segments ->
 private fun String.isTvModule(): Boolean = this == "tv" || this == "core/design-system/tv" || featureLayer() == "tv"
 
 private fun String.isPhoneModule(): Boolean = this == "app" || this == "core/design-system/phone" || featureLayer() == "phone"
-
-private fun String.mayHaveUnitTests(): Boolean = startsWith("core/") || featureLayer() == "domain"
 
 private fun String.coreSubmodule(): String? = split('/').takeIf { segments ->
     segments.size == 3 && segments[0] == "core" && segments[1] !in unsplitCoreModules

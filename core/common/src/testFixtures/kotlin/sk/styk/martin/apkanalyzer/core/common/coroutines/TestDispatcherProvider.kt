@@ -13,7 +13,7 @@ class TestDispatcherProvider(private val dispatcher: TestDispatcher = Unconfined
     TestWatcher(),
     DispatcherProvider {
 
-    override fun starting(description: Description) {
+    init {
         Dispatchers.setMain(dispatcher)
     }
 

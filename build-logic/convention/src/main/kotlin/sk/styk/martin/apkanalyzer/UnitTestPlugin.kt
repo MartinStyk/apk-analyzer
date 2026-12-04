@@ -27,6 +27,7 @@ class UnitTestPlugin : Plugin<Project> {
             testImplementation(libs.findLibrary("kotlinx-coroutines-test").get())
             testImplementation(libs.findLibrary("mockk").get())
             testImplementation(libs.findLibrary("robolectric").get())
+            testImplementation(libs.findLibrary("turbine").get())
             testFixturesImplementation(libs.findLibrary("junit").get())
             testFixturesImplementation(libs.findLibrary("kotlinx-coroutines-test").get())
         }
