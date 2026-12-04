@@ -1,5 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
+    <string name="manifest_share">매니페스트 공유</string>
+    <string name="manifest_share_failed">매니페스트를 공유할 수 없습니다. 다시 시도해 주세요.</string>
     <string name="content_description_back">뒤로</string>
     <string name="app_detail_title">앱 세부정보</string>
     <string name="app_detail_ai_summary_title">AI 요약</string>
