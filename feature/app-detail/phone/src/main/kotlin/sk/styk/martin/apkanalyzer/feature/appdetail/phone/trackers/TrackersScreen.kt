@@ -28,9 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import sk.styk.martin.apkanalyzer.core.common.util.openBrowser
-import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzerIcons
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.AppTheme
-import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.InfoCard
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.MultiSelectorChip
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.components.Text
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
@@ -129,31 +127,14 @@ private fun TrackersLoadedContent(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = modifier.fillMaxWidth(),
     ) {
-        item(key = "explanation") {
-            InfoCard(
-                icon = ApkAnalyzerIcons.Info,
-                title = null,
-                body = stringResource(DomainR.string.trackers_explanation),
-                modifier = Modifier.padding(bottom = 6.dp),
-            )
-        }
-        if (state.hasCategoryChoice) {
-            item(key = "category_filter") {
-                CategoryFilterChip(state = state, onAction = onAction)
-            }
-        }
         if (state.totalCount > 0) {
             item(key = "heading") {
-                Text(
-                    text = if (state.isFiltered) {
-                        pluralStringResource(DomainR.plurals.trackers_heading_filtered, state.totalCount, state.trackers.size, state.totalCount)
-                    } else {
-                        pluralStringResource(DomainR.plurals.trackers_heading, state.totalCount, state.totalCount)
-                    },
-                    style = AppTheme.typography.titleSmall,
-                    color = AppTheme.colors.onBackground,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
-                )
+                TrackersHeading(state = state)
+            }
+            if (state.hasCategoryChoice) {
+                item(key = "category_filter") {
+                    CategoryFilterChip(state = state, onAction = onAction)
+                }
             }
         } else {
             item(key = "empty") {
@@ -181,6 +162,28 @@ private fun TrackersLoadedContent(
             onOpenLink = { onAction(TrackersAction.OpenLink(it)) },
             onCopy = onCopy,
             onDismiss = { detailId = null },
+        )
+    }
+}
+
+@Composable
+private fun TrackersHeading(state: TrackersState.Loaded, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = if (state.isFiltered) {
+                pluralStringResource(DomainR.plurals.trackers_heading_filtered, state.totalCount, state.trackers.size, state.totalCount)
+            } else {
+                pluralStringResource(DomainR.plurals.trackers_heading, state.totalCount, state.totalCount)
+            },
+            style = AppTheme.typography.titleSmall,
+            color = AppTheme.colors.onBackground,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+        )
+        Text(
+            text = stringResource(DomainR.string.trackers_explanation),
+            style = AppTheme.typography.bodySmall,
+            color = AppTheme.colors.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
         )
     }
 }
