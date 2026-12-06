@@ -143,7 +143,7 @@ internal class AppHistoryCaptureRepositoryImpl @Inject constructor(
         val reference = AppReference.InstalledPackage(app.packageName)
         val detailDeferred = async(dispatcherProvider.io()) { appDetailRepository.details(reference) }
         val nativeLibrariesDeferred = async(dispatcherProvider.io()) { nativeLibrariesRepository.nativeLibraries(reference) }
-        val signingSchemeDeferred = async(dispatcherProvider.io()) { signingSchemeRepository.signingSchemeVersions(reference) }
+        val signingSchemeDeferred = async(dispatcherProvider.io()) { signingSchemeRepository.signingSchemes(reference) }
 
         val detail = detailDeferred.await().getOrElse {
             if (installedAppsRepository.app(app.packageName) == null) {
@@ -154,13 +154,15 @@ internal class AppHistoryCaptureRepositoryImpl @Inject constructor(
             return@coroutineScope CaptureOutcome.Aborted(it)
         }
 
+        val signingSchemes = signingSchemeDeferred.await()
         val record = AppHistoryRecord(
             packageName = app.packageName,
             capturedAt = Instant.now(),
             captureKey = app.captureKey,
             detail = detail,
             nativeLibraries = nativeLibrariesDeferred.await().toCapturedSection(app.packageName, "Native libraries"),
-            signingScheme = signingSchemeDeferred.await().toCapturedSection(app.packageName, "Signing scheme"),
+            signingScheme = signingSchemes.map { it?.versions }.toCapturedSection(app.packageName, "Signing scheme"),
+            hybridSignerCertificateHashesSha256 = signingSchemes.getOrNull()?.hybridSignerCertificateHashesSha256.orEmpty(),
         )
         persistenceRepository.save(record, device).fold(
             onSuccess = {

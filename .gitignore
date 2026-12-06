@@ -1,5 +1,6 @@
 # Built application files
 *.apk
+!core/apps/impl/src/test/resources/signing/*.apk
 *.aar
 *.ap_
 *.aab

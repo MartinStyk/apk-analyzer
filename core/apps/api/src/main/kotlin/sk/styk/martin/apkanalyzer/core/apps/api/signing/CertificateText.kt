@@ -77,4 +77,5 @@ val SigningSchemeVersion.labelRes: Int
         SigningSchemeVersion.V2 -> R.string.certificates_scheme_v2
         SigningSchemeVersion.V3 -> R.string.certificates_scheme_v3
         SigningSchemeVersion.V3_1 -> R.string.certificates_scheme_v3_1
+        SigningSchemeVersion.V3_2 -> R.string.certificates_scheme_v3_2
     }

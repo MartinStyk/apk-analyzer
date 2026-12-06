@@ -91,10 +91,11 @@ internal class AppHistoryRecordDecoder @Inject constructor(private val sdkVersio
                 splits.map { it.toDomain() }
             },
         )
+        val signing = sections.required<SigningSnapshot, SigningSnapshot>("signing", signingHash) { it }
         val detail = AppDetail(
             analysisMode = AppDetail.AnalysisMode.Historical,
             info = info,
-            signing = sections.required<SigningSnapshot, _>("signing", signingHash) { it.toDomain() },
+            signing = signing.toDomain(),
             activities = sections.required<List<ActivitySnapshot>, _>("activities", activitiesHash) { activities ->
                 activities.map { it.toDomain() }
             },
@@ -132,6 +133,7 @@ internal class AppHistoryRecordDecoder @Inject constructor(private val sdkVersio
                 packageName,
                 signingSchemeHash,
             ) { schemes -> schemes?.map { SigningSchemeVersion.valueOf(it) } },
+            hybridSignerCertificateHashesSha256 = signing.hybridSignerCertificateHashes.orEmpty().toSet(),
         )
         return StoredAppHistoryRecord(id = id, record = record)
     }

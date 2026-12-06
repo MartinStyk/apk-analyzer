@@ -19,6 +19,7 @@ data class AppHistorySnapshot(
     val detail: AppDetail,
     val nativeLibraries: AppHistorySection<NativeLibraries>,
     val signingSchemes: AppHistorySection<List<SigningSchemeVersion>?>,
+    val hybridSignerCertificateHashesSha256: Set<String>,
 )
 
 sealed interface AppHistorySection<out T> {

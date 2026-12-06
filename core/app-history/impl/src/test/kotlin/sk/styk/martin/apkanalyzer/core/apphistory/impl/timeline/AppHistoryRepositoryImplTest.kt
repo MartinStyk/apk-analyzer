@@ -366,5 +366,6 @@ private fun aStoredRecord(
         detail = detail,
         nativeLibraries = nativeLibraries,
         signingScheme = signingScheme,
+        hybridSignerCertificateHashesSha256 = emptySet(),
     ),
 )

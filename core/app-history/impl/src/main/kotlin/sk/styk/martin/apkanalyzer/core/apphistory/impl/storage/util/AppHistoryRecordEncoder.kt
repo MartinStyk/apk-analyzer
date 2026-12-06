@@ -31,7 +31,7 @@ internal class AppHistoryRecordEncoder @Inject constructor(private val digestMan
             receivers = hashSection(detail.receivers.map { it.toSnapshot() }.sortedBy { it.name }),
             providers = hashSection(detail.contentProviders.map { it.toSnapshot() }.sortedBy { it.name }),
             features = hashSection(detail.features.map { it.toSnapshot() }.sortedBy { snapshotJson.encodeToString(it) }),
-            signing = hashSection(detail.signing.toSnapshot()),
+            signing = hashSection(detail.signing.toSnapshot(record.hybridSignerCertificateHashesSha256)),
             installedSplits = hashSection(detail.info.installedSplits.map { it.toSnapshot() }.sortedBy { it.fileName }),
             nativeLibraries = record.nativeLibraries.valueOrNull()?.let { libraries ->
                 val sorted = libraries.files.map { it.toSnapshot() }.sortedWith(compareBy({ it.name }, { it.abi }, { it.containingApkFileName }))

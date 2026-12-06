@@ -191,5 +191,6 @@ private fun anOlderRecord() = StoredAppHistoryRecord(
         detail = WhatsApp.copy(info = WhatsApp.info.copy(versionCode = 1, versionName = "1.0")),
         nativeLibraries = CapturedSection.Captured(NativeLibraries.Empty),
         signingScheme = CapturedSection.Captured(emptyList()),
+        hybridSignerCertificateHashesSha256 = emptySet(),
     ),
 )

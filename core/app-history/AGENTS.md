@@ -129,7 +129,10 @@ value is computed.
 
 **Bump `BLOB_FORMAT_VERSION` (`storage/database/util/SnapshotJson.kt`) whenever the serialized form
 changes** — a DTO field added, removed, renamed or retyped, an enum name stored differently, or a
-`snapshotJson` setting changed. Every snapshot row records the version its sections were encoded
+`snapshotJson` setting changed. Format 2 added `SigningSnapshot.hybridSignerCertificateHashes`, the
+confirmed v3.2 hybrid classical signers the Certificates screen keeps out of signing history; it is
+left out when empty, so a
+non-hybrid app's signing blob is byte-identical to format 1 and still deduplicates against older rows. Every snapshot row records the version its sections were encoded
 with in `blobFormatVersion`, so old content stays identifiable: a decoder that has to treat a past
 format differently, or a one-off job that rewrites old blobs, can select exactly those rows. Room
 cannot see this change — the blob columns stay `BLOB` — so the constant is the only record of it.

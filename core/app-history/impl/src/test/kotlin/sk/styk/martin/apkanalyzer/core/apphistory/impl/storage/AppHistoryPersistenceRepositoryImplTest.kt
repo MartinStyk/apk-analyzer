@@ -108,7 +108,21 @@ class AppHistoryPersistenceRepositoryImplTest {
 
         names shouldBe listOf("OnePlus 9", "Samsung SM-S918B")
     }
+
+    @Test
+    fun `Given a record with hybrid signers When reading it back Then the hybrid signers are kept`() = runTest {
+        repository.save(aRecord(phone = THIS_PHONE, versionCode = 1, capturedAt = 1_000, hybridSignerCertificateHashesSha256 = HybridSigners), Pixel8)
+
+        val read = repository.records(WhatsApp.info.packageName, THIS_PHONE).getOrThrow().single()
+
+        read.record.hybridSignerCertificateHashesSha256 shouldBe HybridSigners
+    }
 }
+
+private val HybridSigners = setOf(
+    "e5f2cbcfd921c68a65c78f9ac0fbfa54ac1af1d3102b1c0c6df15d4b82f15777",
+    "9db49c1beca214230b76dc23f767dcca9bb6fe550e7b2f3c0fa627654487a44d",
+)
 
 private val THIS_PHONE = DeviceId("this-phone")
 private val OTHER_PHONE = DeviceId("other-phone")
@@ -129,6 +143,7 @@ private fun aRecord(
     versionCode: Long,
     capturedAt: Long,
     packageName: PackageName = WhatsApp.info.packageName,
+    hybridSignerCertificateHashesSha256: Set<String> = emptySet(),
 ) = AppHistoryRecord(
     packageName = packageName,
     capturedAt = Instant.ofEpochMilli(capturedAt),
@@ -141,4 +156,5 @@ private fun aRecord(
     detail = WhatsApp.copy(info = WhatsApp.info.copy(packageName = packageName, versionCode = versionCode, versionName = "$versionCode.0")),
     nativeLibraries = CapturedSection.Captured(NativeLibraries.Empty),
     signingScheme = CapturedSection.Captured(emptyList()),
+    hybridSignerCertificateHashesSha256 = hybridSignerCertificateHashesSha256,
 )

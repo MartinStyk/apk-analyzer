@@ -422,11 +422,19 @@ between the two rows, which is the entire reason to show them adjacent.
 Scheme is **not a field read** — the public `SigningInfo` API does not expose it, so it requires
 parsing the APK signing block, which `FR-36` has now landed: the `ApkSigningBlockAnalyzer` interface
 in `core:apps` is backed by an injected implementation that reads the APK Signing Block directly for
-v2/v3/v3.1 and cryptographically verifies the signed manifest for legacy v1. `SigningInfo` provides
+v2/v3/v3.1/v3.2 and cryptographically verifies the signed manifest for legacy v1. `SigningInfo` provides
 `hasMultipleSigners()` directly, which backs the "Current signers" fact next to the SCHEME row.
 Version detection is defensive: anything structurally
 unexpected about the signing block yields `null` rather than a guessed version, and the row is
 omitted entirely in that case rather than blocking the screen.
+
+A v3.2 hybrid signature adds a "Post-quantum signature: Present" fact that explains which key
+Android 17+ checks and which key older versions check. On Android 17+, the hybrid's classical key
+gets its own "Classical key of the hybrid signature" group instead of appearing in signing history.
+A source stamp adds a "Source stamp" fact only after the app checks the stamp's signatures: "Google
+Play" with a Verified badge when Google Play's stamp key made it, the name from the stamp's
+certificate with an Unverified badge for any other key (anyone can put any name in a certificate),
+and "Doesn't match this APK" when the check fails.
 
 "Self-signed" carries an ⓘ because it looks alarming and is completely normal on Android. Same for
 an expired signing certificate on an already-installed app, which is harmless. Multiple
@@ -623,7 +631,7 @@ Screen work:
   it once in the extractor as uppercase colon-separated hex, matching `keytool` and the fingerprint
   convention. Do this before rendering the row — the display is what exposes the defect.
 - Signing scheme: `signingInfo.hasMultipleSigners()` and `hasPastSigningCertificates()` back the
-  "Current signers" fact, and the `v1 … v3.1` version list comes from `FR-36`'s
+  "Current signers" fact, and the `v1 … v3.2` version list comes from `FR-36`'s
   `ApkSigningBlockAnalyzer`. The version list is modeled as nullable and the SCHEME row is omitted
   when it is absent, so a signing block that can't be parsed confidently never blocks the screen.
 - `CertificatesNavKey`, ViewModel, state carrying all 13 certificate fields.

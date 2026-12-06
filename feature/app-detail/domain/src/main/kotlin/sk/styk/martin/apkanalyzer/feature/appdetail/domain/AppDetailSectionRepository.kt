@@ -5,7 +5,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.components.ComponentIntentFilter
 import sk.styk.martin.apkanalyzer.core.apps.api.components.DisabledComponents
 import sk.styk.martin.apkanalyzer.core.apps.api.model.AppDetail
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibraries
-import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
+import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemes
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 
 interface AppDetailSectionRepository {
@@ -13,7 +13,7 @@ interface AppDetailSectionRepository {
 
     suspend fun nativeLibraries(input: AppDetailInput): Result<AppDetailSection<NativeLibraries>>
 
-    suspend fun signingSchemes(input: AppDetailInput): Result<List<SigningSchemeVersion>?>
+    suspend fun signingSchemes(input: AppDetailInput): Result<SigningSchemes?>
 
     suspend fun intentFilters(input: AppDetailInput): Result<AppDetailSection<Map<ComponentIntentFilterKey, List<ComponentIntentFilter>>>>
 

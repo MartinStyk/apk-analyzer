@@ -92,6 +92,7 @@ internal val SigningSchemeVersion.token: String
         SigningSchemeVersion.V2 -> "v2"
         SigningSchemeVersion.V3 -> "v3"
         SigningSchemeVersion.V3_1 -> "v3.1"
+        SigningSchemeVersion.V3_2 -> "v3.2"
     }
 
 internal val ComponentKind.token: String

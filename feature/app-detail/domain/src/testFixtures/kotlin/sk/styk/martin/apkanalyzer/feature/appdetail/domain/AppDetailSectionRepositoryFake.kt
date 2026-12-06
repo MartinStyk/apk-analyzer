@@ -5,7 +5,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.components.ComponentIntentFilter
 import sk.styk.martin.apkanalyzer.core.apps.api.components.DisabledComponents
 import sk.styk.martin.apkanalyzer.core.apps.api.model.AppDetail
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibraries
-import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
+import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemes
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 
 class AppDetailSectionRepositoryFake(vararg details: AppDetail) : AppDetailSectionRepository {
@@ -19,7 +19,7 @@ class AppDetailSectionRepositoryFake(vararg details: AppDetail) : AppDetailSecti
     override suspend fun nativeLibraries(input: AppDetailInput): Result<AppDetailSection<NativeLibraries>> =
         Result.success(AppDetailSection.Available(NativeLibraries.Empty))
 
-    override suspend fun signingSchemes(input: AppDetailInput): Result<List<SigningSchemeVersion>?> = Result.success(null)
+    override suspend fun signingSchemes(input: AppDetailInput): Result<SigningSchemes?> = Result.success(null)
 
     override suspend fun intentFilters(input: AppDetailInput): Result<AppDetailSection<Map<ComponentIntentFilterKey, List<ComponentIntentFilter>>>> =
         Result.success(AppDetailSection.Available(emptyMap()))

@@ -4,7 +4,7 @@ import kotlinx.coroutines.withContext
 import sk.styk.martin.apkanalyzer.core.apps.api.PackageChangesObserver
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.ApkFilesResolver
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeRepository
-import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
+import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemes
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.core.common.coroutines.runCatchingCancellable
 import sk.styk.martin.apkanalyzer.core.common.logger.Logger
@@ -43,31 +43,30 @@ internal class SigningSchemeRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun signingSchemeVersions(reference: AppReference): Result<List<SigningSchemeVersion>?> =
-        performanceTracker.startCancellableTrace("signing_scheme_load") {
-            analysisMode = reference.analysisModeAttribute
-            val cacheKey = reference.toCacheKey()
-            cache[cacheKey]?.let {
-                markCacheHit()
-                outcome = TraceOutcome.Success
-                return@startCancellableTrace Result.success(it.versions)
-            }
-            runCatchingCancellable {
-                val baseApk = apkFilesResolver.apkFiles(reference).getOrThrow().base
-                withContext(dispatcherProvider.io()) {
-                    apkSigningBlockAnalyzer.detectSchemeVersions(baseApk)
-                }
-            }.onSuccess {
-                cache[cacheKey] = SigningSchemeResult(it)
-                outcome = TraceOutcome.Success
-            }.onFailure {
-                outcome = TraceOutcome.Error
-            }
+    override suspend fun signingSchemes(reference: AppReference): Result<SigningSchemes?> = performanceTracker.startCancellableTrace("signing_scheme_load") {
+        analysisMode = reference.analysisModeAttribute
+        val cacheKey = reference.toCacheKey()
+        cache[cacheKey]?.let {
+            markCacheHit()
+            outcome = TraceOutcome.Success
+            return@startCancellableTrace Result.success(it.schemes)
         }
+        runCatchingCancellable {
+            val baseApk = apkFilesResolver.apkFiles(reference).getOrThrow().base
+            withContext(dispatcherProvider.io()) {
+                apkSigningBlockAnalyzer.detectSigningSchemes(baseApk)
+            }
+        }.onSuccess {
+            cache[cacheKey] = SigningSchemeResult(it)
+            outcome = TraceOutcome.Success
+        }.onFailure {
+            outcome = TraceOutcome.Error
+        }
+    }
 
     private fun PerformanceTrace.markCacheHit() {
         this[CACHE_HIT_ATTRIBUTE] = true.toString()
     }
 }
 
-private data class SigningSchemeResult(val versions: List<SigningSchemeVersion>?)
+private data class SigningSchemeResult(val schemes: SigningSchemes?)

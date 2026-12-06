@@ -1,7 +1,7 @@
 package sk.styk.martin.apkanalyzer.core.apps.impl.signing
 
-import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
+import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemes
 
 internal interface ApkSigningBlockAnalyzer {
-    fun detectSchemeVersions(apkPath: String): List<SigningSchemeVersion>?
+    fun detectSigningSchemes(apkPath: String): SigningSchemes?
 }

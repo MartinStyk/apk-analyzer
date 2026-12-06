@@ -8,7 +8,11 @@ import sk.styk.martin.apkanalyzer.core.apps.api.signing.resolveCertificateTrustL
 import java.time.Instant
 
 @Serializable
-internal data class SigningSnapshot(val currentCertificates: List<CertificateSnapshot>, val pastCertificates: List<CertificateSnapshot>)
+internal data class SigningSnapshot(
+    val currentCertificates: List<CertificateSnapshot>,
+    val pastCertificates: List<CertificateSnapshot>,
+    val hybridSignerCertificateHashes: List<String>? = null,
+)
 
 @Serializable
 internal data class CertificateSnapshot(
@@ -34,9 +38,10 @@ internal data class CertificatePrincipalSnapshot(
     val country: String?,
 )
 
-internal fun AppSigning.toSnapshot() = SigningSnapshot(
+internal fun AppSigning.toSnapshot(hybridSignerCertificateHashesSha256: Set<String>) = SigningSnapshot(
     currentCertificates = currentCertificates.map { it.toSnapshot() }.sortedBy { it.certificateHashSha256 },
     pastCertificates = pastCertificates.map { it.toSnapshot() }.sortedBy { it.certificateHashSha256 },
+    hybridSignerCertificateHashes = hybridSignerCertificateHashesSha256.sorted().takeIf { it.isNotEmpty() },
 )
 
 internal fun Certificate.toSnapshot() = CertificateSnapshot(

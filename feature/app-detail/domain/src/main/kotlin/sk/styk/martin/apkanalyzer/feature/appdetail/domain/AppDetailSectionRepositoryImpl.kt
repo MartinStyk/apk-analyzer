@@ -15,7 +15,8 @@ import sk.styk.martin.apkanalyzer.core.apps.api.model.AppDetail
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibraries
 import sk.styk.martin.apkanalyzer.core.apps.api.packaging.NativeLibrariesRepository
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeRepository
-import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
+import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemes
+import sk.styk.martin.apkanalyzer.core.apps.api.signing.SourceStamp
 import sk.styk.martin.apkanalyzer.core.common.model.AppReference
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import javax.inject.Inject
@@ -47,9 +48,18 @@ internal class AppDetailSectionRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun signingSchemes(input: AppDetailInput): Result<List<SigningSchemeVersion>?> = when (input) {
-        is AppDetailInput.Historical -> snapshot(input).map { (it.signingSchemes as? AppHistorySection.Recorded)?.value }
-        is AppDetailInput.InstalledPackage, is AppDetailInput.ApkFile -> signingSchemeRepository.signingSchemeVersions(input.live())
+    override suspend fun signingSchemes(input: AppDetailInput): Result<SigningSchemes?> = when (input) {
+        is AppDetailInput.Historical -> snapshot(input).map { snapshot ->
+            (snapshot.signingSchemes as? AppHistorySection.Recorded)?.value?.let { versions ->
+                SigningSchemes(
+                    versions = versions,
+                    sourceStamp = SourceStamp.Absent,
+                    hybridSignerCertificateHashesSha256 = snapshot.hybridSignerCertificateHashesSha256,
+                )
+            }
+        }
+
+        is AppDetailInput.InstalledPackage, is AppDetailInput.ApkFile -> signingSchemeRepository.signingSchemes(input.live())
     }
 
     override suspend fun intentFilters(input: AppDetailInput): Result<AppDetailSection<Map<ComponentIntentFilterKey, List<ComponentIntentFilter>>>> =

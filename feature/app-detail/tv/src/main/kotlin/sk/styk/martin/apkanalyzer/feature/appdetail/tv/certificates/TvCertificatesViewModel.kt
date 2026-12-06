@@ -10,11 +10,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import sk.styk.martin.apkanalyzer.core.apps.api.model.AppDetail
-import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
+import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemes
+import sk.styk.martin.apkanalyzer.core.apps.api.signing.SourceStamp
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.validityAt
 import sk.styk.martin.apkanalyzer.core.common.coroutines.DispatcherProvider
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.AppDetailSectionRepository
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.pastSigningKeys
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedApps
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsRepository
 import java.time.Instant
@@ -51,9 +53,9 @@ internal class TvCertificatesViewModel @AssistedInject constructor(
             val asOf = Instant.now()
             sectionRepository.detail(appDetailInput)
                 .onSuccess { detail ->
-                    state.value = detail.toState(signingSchemeVersions = null, asOf = asOf)
-                    val signingSchemeVersions = sectionRepository.signingSchemes(appDetailInput).getOrNull()
-                    val loaded = detail.toState(signingSchemeVersions = signingSchemeVersions, asOf = asOf)
+                    state.value = detail.toState(signingSchemes = null, asOf = asOf)
+                    val signingSchemes = sectionRepository.signingSchemes(appDetailInput).getOrNull()
+                    val loaded = detail.toState(signingSchemes = signingSchemes, asOf = asOf)
                     state.value = loaded
                     if (detail.signing.currentCertificates.isNotEmpty()) {
                         state.value = loaded.copy(relatedApps = relatedAppsRepository.relatedApps(appDetailInput, detail).getOrDefault(RelatedApps()))
@@ -64,9 +66,14 @@ internal class TvCertificatesViewModel @AssistedInject constructor(
     }
 }
 
-private fun AppDetail.toState(signingSchemeVersions: List<SigningSchemeVersion>?, asOf: Instant): TvCertificatesState.Loaded = TvCertificatesState.Loaded(
-    currentCertificates = signing.currentCertificates.map { TvCertificate(it, it.validityAt(asOf)) },
-    pastCertificates = signing.pastCertificates.reversed().map { TvCertificate(it, it.validityAt(asOf)) },
-    hasMultipleSigners = signing.hasMultipleSigners,
-    signingSchemeVersions = signingSchemeVersions,
-)
+private fun AppDetail.toState(signingSchemes: SigningSchemes?, asOf: Instant): TvCertificatesState.Loaded {
+    val pastSigningKeys = signing.pastSigningKeys(signingSchemes)
+    return TvCertificatesState.Loaded(
+        currentCertificates = signing.currentCertificates.map { TvCertificate(it, it.validityAt(asOf)) },
+        pastCertificates = pastSigningKeys.history.map { TvCertificate(it, it.validityAt(asOf)) },
+        hasMultipleSigners = signing.hasMultipleSigners,
+        signingSchemeVersions = signingSchemes?.versions,
+        sourceStamp = signingSchemes?.sourceStamp ?: SourceStamp.Absent,
+        hybridClassicalCertificates = pastSigningKeys.hybridClassicalCertificates.map { TvCertificate(it, it.validityAt(asOf)) },
+    )
+}

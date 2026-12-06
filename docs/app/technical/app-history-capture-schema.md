@@ -364,7 +364,7 @@ Both are captured; only `used`'s per-entry `isGranted` is dropped.
 | `permissions` | Both of `Permissions`' lists: `defined` (custom permissions this app declares for others) and `used.map { it.permissionData }` (permissions this app requests — `name`, `PermissionDetails`) with `isGranted` stripped | — | `UsedPermission.isGranted` (grant state); `PermissionDetails.description` in both lists (localized text owned by the declaring package — 46% of the permissions section when measured, and it changed this app's hash on a language change or a declaring-package update) |
 | `activities` / `services` / `providers` / `receivers` | Every field on `Activity`, `Service`, `ContentProvider` (incl. `ProviderPathPermission`), `BroadcastReceiver`, except `Activity.label` | — | `Activity.label` (localized text: a device language change would rewrite every app's activities blob on its next update; 9% of the activities section when measured) |
 | `features` | `Feature.Hardware`, `Feature.OpenGlEs` in full | `OpenGlEs.versionName` (already a computed getter, never a stored field) | — |
-| `signing` | `Certificate`: `signAlgorithm`, all six MD5/SHA1/SHA256 hashes, `validFrom`, `validUntil`, `serialNumber`, `issuer`/`subject`, `isSelfSigned` (a genuine verification result, not recomputable without the raw cert) | `AppSigning.hasMultipleSigners` (`= currentCertificates.size > 1`), `Certificate.trustLevel` (recomputed from the stored issuer by `resolveCertificateTrustLevel`, the same predicate the live extractor uses), `signatureAlgorithmAssessment`, `formattedSha256Fingerprint` (already computed getters) | — |
+| `signing` | `Certificate`: `signAlgorithm`, all six MD5/SHA1/SHA256 hashes, `validFrom`, `validUntil`, `serialNumber`, `issuer`/`subject`, `isSelfSigned` (a genuine verification result, not recomputable without the raw cert); since blob format 2, `hybridSignerCertificateHashes` — the SHA-256 of each confirmed v3.2 hybrid signer certificate (the classical one; see `core/apps` signing semantics), left out when there are none so a non-hybrid app's blob stays byte-identical to format 1 | `AppSigning.hasMultipleSigners` (`= currentCertificates.size > 1`), `Certificate.trustLevel` (recomputed from the stored issuer by `resolveCertificateTrustLevel`, the same predicate the live extractor uses), `signatureAlgorithmAssessment`, `formattedSha256Fingerprint` (already computed getters) | — |
 | `nativeLibraries` | `NativeLibraryFile` (`name`, `abi`, `size`, `containingApkFileName`) | `abis`, `libraryNames`, `hasNativeCode` (already computed getters on `NativeLibraries`) | — |
 | `signingScheme` | `List<SigningSchemeVersion>`, or `null` for unknown (never a guessed list) | — | — |
 | `installedSplits` | `InstalledSplitApk`: `fileName`, `size`, `kind`, `qualifier` | — | `filePath` (filesystem path) |
@@ -539,7 +539,8 @@ needs naming or storing.
 
 The one thing that has to be correct for that to hold: **a hash column is `null` if and only if that
 section's `Result` failed — never for a legitimate result, including "unknown."** This matters for
-exactly one section. `SigningSchemeRepository` returns `Result<List<SigningSchemeVersion>?>`, where
+exactly one section. `SigningSchemeRepository` returns `Result<SigningSchemes?>`, and capture stores
+only its `versions` as `List<SigningSchemeVersion>?`, where
 the *inner* `null` is a legitimate, successfully-determined "structurally ambiguous, never guess"
 answer (`core:apps/AGENTS.md`), not a failure — left as a bare `null` it would be indistinguishable
 from a failed capture. Capture must hash that legitimate-unknown result too (a canonical sentinel,

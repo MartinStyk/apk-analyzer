@@ -51,6 +51,7 @@ internal data class AppHistoryRecord(
     val detail: AppDetail,
     val nativeLibraries: CapturedSection<NativeLibraries>,
     val signingScheme: CapturedSection<List<SigningSchemeVersion>?>,
+    val hybridSignerCertificateHashesSha256: Set<String>,
 )
 
 internal data class StoredAppHistoryRecord(val id: Long, val record: AppHistoryRecord)

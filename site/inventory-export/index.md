@@ -112,7 +112,7 @@ The file is one object:
 | `signing_public_key_md5` | MD5 fingerprint of each current signer's public key. | list of fingerprints, or empty | Yes |
 | `signing_certificate_subject` | Organization, or name when there is none, of each current signer. | list of text, or empty | Yes |
 | `has_multiple_signers` | Whether the app is signed by more than one certificate. | true / false, or empty | Yes |
-| `signing_schemes` | APK signature schemes the app is signed with. | list of `v1`, `v2`, `v3`, `v3.1`, or empty | Yes |
+| `signing_schemes` | APK signature schemes the app is signed with. | list of `v1`, `v2`, `v3`, `v3.1`, `v3.2`, or empty | Yes |
 | `signing_certificates` | Full records of the current signing certificates. | list of [certificate](#certificate) records, or empty | No |
 | `signing_certificate_history` | Full records of past certificates from key rotation. | list of [certificate](#certificate) records, or empty | No |
 | `requested_permissions` | Permissions the app requests. | list of text | Yes |

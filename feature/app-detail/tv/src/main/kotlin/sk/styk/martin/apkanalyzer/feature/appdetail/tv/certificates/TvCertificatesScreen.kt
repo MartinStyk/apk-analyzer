@@ -2,6 +2,7 @@ package sk.styk.martin.apkanalyzer.feature.appdetail.tv.certificates
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
@@ -12,6 +13,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.signing.CertificatePrincipal
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.CertificateTrustLevel
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.CertificateValidity
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
+import sk.styk.martin.apkanalyzer.core.apps.api.signing.SourceStamp
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.displayLine
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.explanationRes
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.isWeak
@@ -24,8 +26,13 @@ import sk.styk.martin.apkanalyzer.core.designsystem.foundation.icons.ApkAnalyzer
 import sk.styk.martin.apkanalyzer.core.designsystem.foundation.theme.LocalFingerprintFormat
 import sk.styk.martin.apkanalyzer.core.designsystem.tv.theme.ApkAnalyzerTvTheme
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SourceStampStatus
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.explanationRes
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.hasHybridSignature
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.iconReference
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsGroup
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.status
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.value
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.InfoRow
 import sk.styk.martin.apkanalyzer.feature.appdetail.tv.components.InfoSection
@@ -82,7 +89,9 @@ private fun TvCertificatesContent(
             onRetry = { onAction(TvCertificatesAction.Retry) },
         )
 
-        is TvCertificatesState.Loaded -> if (state.currentCertificates.isEmpty() && state.pastCertificates.isEmpty()) {
+        is TvCertificatesState.Loaded -> if (state.currentCertificates.isEmpty() && state.hybridClassicalCertificates.isEmpty() &&
+            state.pastCertificates.isEmpty()
+        ) {
             SectionEmpty(
                 title = title,
                 appName = appName,
@@ -124,6 +133,19 @@ private fun certificateSections(state: TvCertificatesState.Loaded): List<InfoSec
                         relatedApps = state.relatedApps,
                         group = RelatedAppsGroup.Certificate(item.certificate.certificateHashSha256),
                     ),
+                ),
+            ),
+        )
+    }
+    state.hybridClassicalCertificates.forEachIndexed { index, item ->
+        add(
+            InfoSection(
+                icon = ApkAnalyzerIcons.VerifiedShield,
+                title = stringResource(DomainR.string.certificates_hybrid_classical_key),
+                rows = certificateRows(
+                    keyPrefix = "hybrid-classical-$index",
+                    item = item,
+                    signingFacts = listOf(),
                 ),
             ),
         )
@@ -177,7 +199,28 @@ private fun TvCertificatesState.Loaded.signingFacts(): List<InfoRow> = listOfNot
             explanation = stringResource(DomainR.string.certificates_scheme_explanation),
         )
     },
+    InfoRow(
+        key = "hybrid-signature",
+        label = stringResource(DomainR.string.certificates_hybrid_signature),
+        value = stringResource(DomainR.string.certificates_present),
+        explanation = stringResource(DomainR.string.certificates_hybrid_signature_explanation),
+    ).takeIf { signingSchemeVersions.hasHybridSignature },
+    sourceStampRow(sourceStamp),
 )
+
+@Composable
+private fun sourceStampRow(sourceStamp: SourceStamp): InfoRow? {
+    val value = sourceStamp.value(LocalResources.current) ?: return null
+    val explanation = sourceStamp.explanationRes ?: return null
+    return InfoRow(
+        key = "source-stamp",
+        label = stringResource(DomainR.string.certificates_source_stamp),
+        value = value,
+        explanation = stringResource(explanation),
+        highlighted = sourceStamp.status == SourceStampStatus.Invalid,
+        status = sourceStamp.status?.let { stringResource(it.labelRes) },
+    )
+}
 
 @Composable
 private fun certificateRows(
@@ -317,26 +360,12 @@ private fun plainRow(
 @Preview(device = Devices.TV_1080p, showBackground = true, backgroundColor = 0xFF000000)
 @Composable
 private fun TvCertificatesContentPreview() {
-    val certificate = Certificate(
-        signAlgorithm = "SHA256withRSA",
-        certificateHashMd5 = "a1b2c3d4e5f60718293a4b5c6d7e8f90",
-        certificateHashSha1 = "0123456789abcdef0123456789abcdef01234567",
-        certificateHashSha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
-        publicKeyMd5 = "f0e1d2c3b4a5968778695a4b3c2d1e0f",
-        publicKeySha1 = "76543210fedcba9876543210fedcba9876543210",
-        publicKeySha256 = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
-        validFrom = Instant.parse("2015-04-01T00:00:00Z"),
-        validUntil = Instant.parse("2045-04-01T00:00:00Z"),
-        serialNumber = "1234567890",
-        subject = CertificatePrincipal(name = "Android", organization = "Google Inc.", country = "US"),
-        isSelfSigned = true,
-    )
     ApkAnalyzerTvTheme {
         TvCertificatesContent(
             appName = "YouTube",
             appReference = AppReference.InstalledPackage(PackageName("com.google.android.youtube.tv")),
             state = TvCertificatesState.Loaded(
-                currentCertificates = listOf(TvCertificate(certificate, CertificateValidity.Valid)),
+                currentCertificates = listOf(TvCertificate(sampleCertificate(), CertificateValidity.Valid)),
                 pastCertificates = listOf(),
                 hasMultipleSigners = false,
                 signingSchemeVersions = listOf(SigningSchemeVersion.V2, SigningSchemeVersion.V3),
@@ -345,3 +374,46 @@ private fun TvCertificatesContentPreview() {
         )
     }
 }
+
+@Preview(device = Devices.TV_1080p, showBackground = true, backgroundColor = 0xFF000000)
+@Composable
+private fun TvCertificatesHybridSignaturePreview() {
+    ApkAnalyzerTvTheme {
+        TvCertificatesContent(
+            appName = "YouTube",
+            appReference = AppReference.InstalledPackage(PackageName("com.google.android.youtube.tv")),
+            state = TvCertificatesState.Loaded(
+                currentCertificates = listOf(
+                    TvCertificate(
+                        sampleCertificate().copy(
+                            signAlgorithm = "ML-DSA-65",
+                            certificateHashSha256 = "9db49c1beca214230b76dc23f767dcca9bb6fe550e7b2f3c0fa627654487a44d",
+                        ),
+                        CertificateValidity.Valid,
+                    ),
+                ),
+                pastCertificates = listOf(),
+                hasMultipleSigners = false,
+                signingSchemeVersions = listOf(SigningSchemeVersion.V2, SigningSchemeVersion.V3, SigningSchemeVersion.V3_2),
+                sourceStamp = SourceStamp.GooglePlay,
+                hybridClassicalCertificates = listOf(TvCertificate(sampleCertificate(), CertificateValidity.Valid)),
+            ),
+            onAction = {},
+        )
+    }
+}
+
+private fun sampleCertificate() = Certificate(
+    signAlgorithm = "SHA256withRSA",
+    certificateHashMd5 = "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    certificateHashSha1 = "0123456789abcdef0123456789abcdef01234567",
+    certificateHashSha256 = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    publicKeyMd5 = "f0e1d2c3b4a5968778695a4b3c2d1e0f",
+    publicKeySha1 = "76543210fedcba9876543210fedcba9876543210",
+    publicKeySha256 = "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+    validFrom = Instant.parse("2015-04-01T00:00:00Z"),
+    validUntil = Instant.parse("2045-04-01T00:00:00Z"),
+    serialNumber = "1234567890",
+    subject = CertificatePrincipal(name = "Android", organization = "Google Inc.", country = "US"),
+    isSelfSigned = true,
+)

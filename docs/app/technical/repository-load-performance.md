@@ -179,7 +179,8 @@ AppDetailRepositoryImpl.details(reference)
   certificate extraction and assessment
   APK signing-scheme detection
     verify v1 JAR signature
-    parse v2/v3/v3.1 APK Signing Block IDs
+    parse v2/v3/v3.1/v3.2 and source-stamp APK Signing Block IDs
+    verify the source stamp signature when the APK carries one
   launcher activity query for installed packages
   activity, service, provider, and receiver mapping
   permission mapping and resolution

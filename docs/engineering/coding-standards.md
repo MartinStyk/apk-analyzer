@@ -62,7 +62,7 @@ with the same shape in
 [`AppExportManager`](../../core/apps/api/src/main/kotlin/sk/styk/martin/apkanalyzer/core/apps/api/export/AppExportManager.kt)
 and
 [`SigningSchemeRepository`](../../core/apps/api/src/main/kotlin/sk/styk/martin/apkanalyzer/core/apps/api/signing/SigningSchemeRepository.kt),
-where a `Result<List<SigningSchemeVersion>?>` distinguishes "failed to read" from "nothing to read".
+where a `Result<SigningSchemes?>` distinguishes "failed to read" from "nothing to read".
 
 Wrap the failing work with
 [`runCatchingCancellable`](../../core/common/src/main/kotlin/sk/styk/martin/apkanalyzer/core/common/coroutines/RunCatching.kt),

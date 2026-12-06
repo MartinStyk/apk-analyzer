@@ -156,8 +156,30 @@ must not be promoted into guessed telemetry outcomes.
 * Signature-algorithm assessment describes the digest only. Unsupported names stay unknown, and
   overall security also depends on key type and size.
 * `SigningInfo` does not expose APK signing schemes. Scheme detection reads the APK directly,
-  verifies v1 through the JAR verifier, and parses recognized v2/v3/v3.1 signing-block IDs.
+  verifies v1 through the JAR verifier, and parses recognized v2/v3/v3.1/v3.2 signing-block IDs.
 * Structural ambiguity or verification failure yields unknown scheme data, never a guessed list.
+* v3.2 is a hybrid signature: a classical and a post-quantum signer. Android 17+ makes the
+  post-quantum key the current signer and inserts the hybrid classical key into
+  `signingCertificateHistory` just before it. Signing-block pairs are not covered by any signature,
+  so anyone can add one; like Android, read only the first block per ID. `ApkSignatureChecker`
+  confirms a v3.2 signer only when its signature checks out and its declared content digests equal
+  the ones every v2/v3/v3.1/v3.2 signer agrees on. Only confirmed signers become
+  `SigningSchemes.isHybridSigner`, so screens never present the classical partner as a past key and
+  a planted block cannot relabel a real past key. The post-quantum signer cannot be checked on the
+  JVM, so it is never confirmed; Android reports it as the current key anyway. Say the hybrid
+  signature is present, never verified.
+* `SourceStampVerifier` mirrors the platform's hidden `SourceStampVerifier`: no `stamp-cert-sha256`
+  entry or no stamp block is `Absent`; otherwise it checks the stamp's signatures over the digests
+  the APK's own v3/v2 signers declare and over the JAR manifest's SHA-256. It relies on Android
+  having verified the APK's signers against its contents, at install or when parsing an APK file,
+  and Android may have verified a different scheme than the stamp covers. So every v2/v3/v3.1/v3.2
+  signer must declare the same content digests, and an APK with any v2+ block needs a v2 or v3
+  block for the stamp to cover; JAR-only coverage counts only for v1-only APKs. Zip entries are read
+  with size caps. Anything that fails to check is `Mismatch`. `GooglePlay` needs the verified stamp
+  certificate to match Google Play's stamp key, which Google does not publish; its SHA-256 was taken
+  from Play-installed apps, where `apksigner` verifies the stamp. Any other verified key is
+  `Unrecognized`, carrying the stamp certificate's subject, which its maker chose freely — show it
+  as unverified, never as an identity.
 
 ## Device Requirement Semantics
 

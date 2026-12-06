@@ -41,7 +41,7 @@ internal class InventoryAppDataLoader @Inject constructor(
                         nativeLibrariesRepository.nativeLibraries(reference).toSourceResult()
                     },
                     signingSchemes = sourceResult(InventoryDataSource.SigningSchemes in sources) {
-                        signingSchemeRepository.signingSchemeVersions(reference).toAvailableSourceResult()
+                        signingSchemeRepository.signingSchemes(reference).map { it?.versions }.toAvailableSourceResult()
                     },
                     intentFilters = sourceResult(InventoryDataSource.IntentFilters in sources) {
                         intentFiltersRepository.componentIntentFilters(reference).toSourceResult()

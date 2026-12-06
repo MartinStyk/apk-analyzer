@@ -164,4 +164,5 @@ private fun aRecord(
     detail = WhatsApp.copy(activities = activities, features = features),
     nativeLibraries = CapturedSection.Captured(NativeLibraries(libraries)),
     signingScheme = CapturedSection.Captured(emptyList()),
+    hybridSignerCertificateHashesSha256 = emptySet(),
 )

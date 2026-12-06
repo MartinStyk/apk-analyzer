@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,6 +42,7 @@ import sk.styk.martin.apkanalyzer.core.apps.api.signing.CertificateTrustLevel
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.CertificateValidity
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SignatureAlgorithmAssessment
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.SigningSchemeVersion
+import sk.styk.martin.apkanalyzer.core.apps.api.signing.SourceStamp
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.displayLine
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.explanationRes
 import sk.styk.martin.apkanalyzer.core.apps.api.signing.labelRes
@@ -60,8 +62,13 @@ import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.ApkAnalyzerTheme
 import sk.styk.martin.apkanalyzer.core.designsystem.phone.theme.Shapes
 import sk.styk.martin.apkanalyzer.feature.appdetail.api.AppDetailInput
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SectionErrorReason
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.SourceStampStatus
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.explanationRes
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.hasHybridSignature
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.historical
 import sk.styk.martin.apkanalyzer.feature.appdetail.domain.relatedapps.RelatedAppsGroup
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.status
+import sk.styk.martin.apkanalyzer.feature.appdetail.domain.value
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.R
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.AppDetailSectionScaffold
 import sk.styk.martin.apkanalyzer.feature.appdetail.phone.components.InfoRow
@@ -153,7 +160,7 @@ private fun LoadedContent(
 ) {
     var rationaleRow by remember { mutableStateOf<InfoRow?>(null) }
 
-    if (state.currentCertificates.isEmpty() && state.pastCertificates.isEmpty()) {
+    if (state.currentCertificates.isEmpty() && state.hybridClassicalCertificates.isEmpty() && state.pastCertificates.isEmpty()) {
         EmptyContent(modifier = modifier)
     } else {
         LazyColumn(
@@ -181,6 +188,7 @@ private fun LoadedContent(
                     showSigningFacts = index == 0,
                     hasMultipleSigners = state.hasMultipleSigners,
                     signingSchemeVersions = state.signingSchemeVersions,
+                    sourceStamp = state.sourceStamp,
                     isHistorical = state.isHistorical,
                     label = if (state.currentCertificates.size > 1) {
                         stringResource(DomainR.string.certificates_signer_position, index + 1, state.currentCertificates.size)
@@ -197,6 +205,27 @@ private fun LoadedContent(
                             onCopy = { label, value -> onAction(CertificatesAction.CopyValue(label, value)) },
                         )
                     },
+                )
+            }
+            if (state.hybridClassicalCertificates.isNotEmpty()) {
+                item(key = "hybrid-classical-header") {
+                    CertificateGroupHeader(
+                        title = stringResource(DomainR.string.certificates_hybrid_classical_key),
+                        description = stringResource(DomainR.string.certificates_hybrid_classical_key_description),
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                }
+            }
+            itemsIndexed(
+                items = state.hybridClassicalCertificates,
+                key = { _, certificate -> certificate.certificateHashSha256 },
+            ) { _, certificate ->
+                CertificateCard(
+                    certificate = certificate,
+                    showSigningFacts = false,
+                    label = null,
+                    onCopy = { label, value -> onAction(CertificatesAction.CopyValue(label, value)) },
+                    onShowRationale = { rationaleRow = it },
                 )
             }
             if (state.pastCertificates.isNotEmpty()) {
@@ -254,6 +283,7 @@ private fun CertificateCard(
     modifier: Modifier = Modifier,
     hasMultipleSigners: Boolean = false,
     signingSchemeVersions: List<SigningSchemeVersion>? = null,
+    sourceStamp: SourceStamp = SourceStamp.Absent,
     isHistorical: Boolean = false,
     relatedApps: @Composable () -> Unit = {},
 ) {
@@ -307,6 +337,7 @@ private fun CertificateCard(
                 SigningSection(
                     hasMultipleSigners = hasMultipleSigners,
                     signingSchemeVersions = signingSchemeVersions,
+                    sourceStamp = sourceStamp,
                     algorithm = certificate.signAlgorithm,
                     algorithmAssessment = certificate.signatureAlgorithmAssessment,
                     onShowRationale = onShowRationale,
@@ -498,6 +529,7 @@ private fun SigningSection(
     algorithm: String,
     algorithmAssessment: SignatureAlgorithmAssessment,
     signingSchemeVersions: List<SigningSchemeVersion>?,
+    sourceStamp: SourceStamp,
     onShowRationale: (InfoRow) -> Unit,
     onCopy: (label: String, value: String) -> Unit,
     modifier: Modifier = Modifier,
@@ -526,6 +558,28 @@ private fun SigningSection(
                 versions = signingSchemeVersions,
                 onShowRationale = onShowRationale,
                 onCopy = onCopy,
+            )
+        }
+        if (signingSchemeVersions.hasHybridSignature) {
+            InfoFact(
+                label = stringResource(DomainR.string.certificates_hybrid_signature),
+                value = stringResource(DomainR.string.certificates_present),
+                rationale = stringResource(DomainR.string.certificates_hybrid_signature_explanation),
+                onShowRationale = onShowRationale,
+                onCopy = onCopy,
+            )
+        }
+        val sourceStampValue = sourceStamp.value(LocalResources.current)
+        val sourceStampExplanation = sourceStamp.explanationRes
+        if (sourceStampValue != null && sourceStampExplanation != null) {
+            InfoFact(
+                label = stringResource(DomainR.string.certificates_source_stamp),
+                value = sourceStampValue,
+                rationale = stringResource(sourceStampExplanation),
+                onShowRationale = onShowRationale,
+                onCopy = onCopy,
+                status = sourceStamp.status?.let { stringResource(it.labelRes) },
+                statusVariant = sourceStamp.status?.chipVariant() ?: ChipVariant.Default,
             )
         }
         AlgorithmFact(
@@ -565,7 +619,16 @@ private fun InfoFact(
     modifier: Modifier = Modifier,
     rationale: String? = null,
     onShowRationale: ((InfoRow) -> Unit)? = null,
+    status: String? = null,
+    statusVariant: ChipVariant = ChipVariant.Default,
 ) {
+    val onClick = {
+        if (rationale != null && onShowRationale != null) {
+            onShowRationale(InfoRow(label, value, rationale))
+        } else {
+            onCopy(label, value)
+        }
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -573,13 +636,7 @@ private fun InfoFact(
             .padding(horizontal = 2.dp)
             .clip(Shapes.CardShape)
             .combinedClickable(
-                onClick = {
-                    if (rationale != null && onShowRationale != null) {
-                        onShowRationale(InfoRow(label, value, rationale))
-                    } else {
-                        onCopy(label, value)
-                    }
-                },
+                onClick = onClick,
                 onLongClick = { onCopy(label, value) },
             )
             .padding(horizontal = 14.dp, vertical = 10.dp),
@@ -595,6 +652,14 @@ private fun InfoFact(
                 text = value,
                 style = AppTheme.typography.titleSmall,
                 color = AppTheme.colors.onSurface,
+            )
+        }
+        if (status != null) {
+            Chip(
+                label = status,
+                variant = statusVariant,
+                onClick = onClick,
+                onLongClick = { onCopy(label, status) },
             )
         }
     }
@@ -662,6 +727,12 @@ private fun CertificateValidity.chipVariant() = when (this) {
     CertificateValidity.Valid -> ChipVariant.Positive
     CertificateValidity.Expired -> ChipVariant.Default
     CertificateValidity.NotYetValid -> ChipVariant.Negative
+}
+
+private fun SourceStampStatus.chipVariant() = when (this) {
+    SourceStampStatus.Verified -> ChipVariant.Positive
+    SourceStampStatus.Unverified -> ChipVariant.Default
+    SourceStampStatus.Invalid -> ChipVariant.Warning
 }
 
 @Composable
@@ -843,6 +914,36 @@ private fun CertificatesRotationHistoryPreview() {
                 pastCertificates = listOf(sampleCertificate()),
                 hasMultipleSigners = false,
                 signingSchemeVersions = listOf(SigningSchemeVersion.V2, SigningSchemeVersion.V3),
+            ),
+            appName = "Spotify",
+            onAction = {},
+            onBack = {},
+        )
+    }
+}
+
+@Preview(heightDp = 2600)
+@Composable
+private fun CertificatesHybridSignaturePreview() {
+    ApkAnalyzerTheme {
+        CertificatesContent(
+            state = CertificatesState.Loaded(
+                currentCertificates = listOf(
+                    sampleCertificate().copy(
+                        signAlgorithm = "ML-DSA-65",
+                        signatureAlgorithmAssessment = SignatureAlgorithmAssessment.Unknown,
+                        certificateHashSha256 = "9D:B4:9C:1B:EC:A2:14:23:0B:76:DC:23:F7:67:DC:CA:9B:B6:FE:55:0E:7B:2F:3C:0F:A6:27:65:44:87:A4:4D",
+                    ),
+                ),
+                hybridClassicalCertificates = listOf(
+                    sampleCertificate().copy(
+                        certificateHashSha256 = "E5:F2:CB:CF:D9:21:C6:8A:65:C7:8F:9A:C0:FB:FA:54:AC:1A:F1:D3:10:2B:1C:0C:6D:F1:5D:4B:82:F1:57:77",
+                    ),
+                ),
+                pastCertificates = listOf(sampleCertificate()),
+                hasMultipleSigners = false,
+                signingSchemeVersions = listOf(SigningSchemeVersion.V2, SigningSchemeVersion.V3, SigningSchemeVersion.V3_2),
+                sourceStamp = SourceStamp.GooglePlay,
             ),
             appName = "Spotify",
             onAction = {},

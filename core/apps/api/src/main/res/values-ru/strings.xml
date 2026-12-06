@@ -138,6 +138,7 @@
     <string name="certificates_scheme_v2">v2</string>
     <string name="certificates_scheme_v3">v3</string>
     <string name="certificates_scheme_v3_1">v3.1</string>
+    <string name="certificates_scheme_v3_2">v3.2</string>
     <string name="certificates_algorithm_strong">Сильный</string>
     <string name="certificates_algorithm_weak">Слабый</string>
     <string name="certificates_algorithm_unknown">Неизвестная сила</string>

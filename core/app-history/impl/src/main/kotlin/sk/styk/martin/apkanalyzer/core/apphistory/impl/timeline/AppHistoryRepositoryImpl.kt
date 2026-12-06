@@ -177,6 +177,7 @@ private fun StoredAppHistoryRecord.toSnapshot() = AppHistorySnapshot(
     detail = record.detail,
     nativeLibraries = record.nativeLibraries.toSection(),
     signingSchemes = record.signingScheme.toSection(),
+    hybridSignerCertificateHashesSha256 = record.hybridSignerCertificateHashesSha256,
 )
 
 private fun <T> CapturedSection<T>.toSection(): AppHistorySection<T> = when (this) {
