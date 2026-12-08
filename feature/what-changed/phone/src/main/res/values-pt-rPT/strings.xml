@@ -1,0 +1,95 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="what_changed_title">O que mudou</string>
+    <string name="what_changed_full_history">Histórico completo</string>
+    <string name="what_changed_range_since_last_visit">Desde a última visita</string>
+    <string name="what_changed_range_7_days">7 dias</string>
+    <string name="what_changed_range_30_days">30 dias</string>
+    <string name="what_changed_range_90_days">90 dias</string>
+    <string name="what_changed_range_all_time">Todo o período</string>
+    <string name="what_changed_since">Desde %1$s</string>
+    <string name="what_changed_nothing_since">Nenhuma alteração desde %1$s</string>
+    <string name="what_changed_last_change_hint">A última alteração foi em %1$s. Escolha um período maior para a ver.</string>
+    <string name="what_changed_section_attention">Requer atenção</string>
+    <string name="what_changed_section_changed_apps">Apps alteradas</string>
+    <string name="what_changed_section_uninstalled">Já não estão instaladas</string>
+    <string name="what_changed_section_other_devices">Outros dispositivos</string>
+    <string name="what_changed_new_app">App nova</string>
+    <string name="what_changed_no_net_change">Sem diferença no final</string>
+    <string name="what_changed_reverted">Revertido em %1$s</string>
+    <string name="what_changed_no_changes_recorded">Nenhuma alteração registada</string>
+    <string name="what_changed_empty_title">Nada registado ainda</string>
+    <string name="what_changed_empty_body">O Apk Analyzer regista as suas apps em segundo plano. Quando uma app é atualizada, o que mudou nela aparece aqui.</string>
+    <string name="what_changed_history_started_title">O seu histórico de apps começou</string>
+    <plurals name="what_changed_history_started_body">
+        <item quantity="one">O Apk Analyzer registou %1$d app desde %2$s. Verifica alterações periodicamente em segundo plano.</item>
+        <item quantity="many">O Apk Analyzer registou %1$d apps desde %2$s. Verifica alterações periodicamente em segundo plano.</item>
+        <item quantity="other">O Apk Analyzer registou %1$d apps desde %2$s. Verifica alterações periodicamente em segundo plano.</item>
+    </plurals>
+    <string name="what_changed_example">Exemplo</string>
+    <string name="what_changed_example_explanation">Quando uma app é atualizada, aparece aqui assim.</string>
+    <string name="what_changed_example_app">App de exemplo</string>
+    <string name="what_changed_attention_explanation">Atualizações que adicionam uma permissão sensível, mudam quem assinou a app ou que loja a instalou, ativam a depuração ou aumentam muito o seu tamanho.</string>
+    <string name="what_changed_how_it_works">Como funciona</string>
+    <string name="what_changed_how_it_works_title">Como funciona o histórico de apps</string>
+    <string name="what_changed_how_recorded_title">O que é registado</string>
+    <string name="what_changed_how_recorded_body">Um retrato de cada app deste telemóvel: a sua versão, permissões, certificado de assinatura, a loja que a instalou, o seu tamanho e mais.</string>
+    <string name="what_changed_how_checks_title">Quando verifica</string>
+    <string name="what_changed_how_checks_body">Sempre que abre o Apk Analyzer e cerca de uma vez por semana. Uma alteração pode demorar alguns dias a aparecer aqui.</string>
+    <string name="what_changed_how_changed_apps_body">O que mudou em cada app no período escolhido. Uma permissão adicionada e depois removida aparece como “Sem diferença no final”.</string>
+    <string name="what_changed_error">Não foi possível carregar o histórico de alterações</string>
+    <string name="what_changed_retry">Tente novamente</string>
+    <string name="what_changed_row_click_label">Ver o que mudou</string>
+    <string name="what_changed_row_first_click_label">Ver todos os detalhes</string>
+    <string name="what_changed_copied">Copiado</string>
+    <string name="what_changed_row_long_click_label">Copiar</string>
+    <string name="what_changed_app_click_label">Ver o histórico desta app</string>
+    <string name="what_changed_filter_attention">Requer atenção</string>
+    <string name="what_changed_filter_requirements">Requisitos do dispositivo</string>
+    <string name="what_changed_log_no_match">Nenhuma alteração corresponde a estes filtros</string>
+    <plurals name="what_changed_updates">
+        <item quantity="one">%d atualização</item>
+        <item quantity="many">%d atualizações</item>
+        <item quantity="other">%d atualizações</item>
+    </plurals>
+    <plurals name="what_changed_new_apps">
+        <item quantity="one">%d app nova</item>
+        <item quantity="many">%d apps novas</item>
+        <item quantity="other">%d apps novas</item>
+    </plurals>
+    <plurals name="what_changed_attention_count">
+        <item quantity="one">%d requer atenção</item>
+        <item quantity="many">%d requerem atenção</item>
+        <item quantity="other">%d requerem atenção</item>
+    </plurals>
+    <plurals name="what_changed_change_count">
+        <item quantity="one">%d alteração</item>
+        <item quantity="many">%d alterações</item>
+        <item quantity="other">%d alterações</item>
+    </plurals>
+    <string name="what_changed_category_android_versions">Versões do Android</string>
+    <string name="what_changed_category_components">Componentes</string>
+    <string name="what_changed_category_install_source">Origem de instalação</string>
+    <string name="what_changed_category_native">Bibliotecas nativas</string>
+    <string name="what_changed_category_permissions">Permissões</string>
+    <string name="what_changed_category_settings">Definições da app</string>
+    <string name="what_changed_category_signing">Assinatura</string>
+    <string name="what_changed_category_size">Tamanho</string>
+    <string name="what_changed_certificate_changed">Certificado de assinatura alterado</string>
+    <string name="what_changed_first_recorded">Primeiro registo</string>
+    <string name="what_changed_uncomparable_only">Não foi possível comparar alguns detalhes</string>
+    <string name="what_changed_locked_row">Alteração de app bloqueada, incluída no Pro</string>
+    <string name="what_changed_locked_click_label">Desbloquear com o Pro</string>
+    <plurals name="what_changed_pro_title">
+        <item quantity="one">Veja o que mudou em mais %d app</item>
+        <item quantity="many">Veja o que mudou em mais %d apps</item>
+        <item quantity="other">Veja o que mudou em mais %d apps</item>
+    </plurals>
+    <string name="what_changed_pro_card_body">Cada permissão, componente e alteração de tamanho adicionados.</string>
+    <string name="what_changed_pro_bar_body">Permissões, componentes, tamanhos</string>
+    <string name="what_changed_pro_unlock">Desbloquear</string>
+    <string name="what_changed_settings">Definições do histórico</string>
+    <string name="what_changed_recording_off_title">O registo está desativado</string>
+    <string name="what_changed_recording_off_body">As novas instalações e atualizações não estão a ser registadas.</string>
+    <string name="what_changed_recording_turn_on">Ativar</string>
+</resources>

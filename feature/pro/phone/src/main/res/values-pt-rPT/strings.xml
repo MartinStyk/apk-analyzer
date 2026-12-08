@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_continue_free">Continuar grátis</string>
+    <string name="pro_restore">Restaurar compra</string>
+    <string name="pro_unavailable">As compras exigem o Google Play neste dispositivo.</string>
+    <string name="pro_failed">Não foi possível aceder ao Google Play. Tente novamente.</string>
+    <string name="pro_pending">Compra pendente</string>
+    <string name="pro_pending_body">O Google Play está a aguardar o seu pagamento. O Pro é desbloqueado assim que este for aprovado.</string>
+    <string name="pro_restore_nothing">Não foi encontrada nenhuma compra do Pro para esta Conta Google.</string>
+    <string name="pro_unlock_lifetime">Desbloquear Pro vitalício · %s</string>
+    <string name="pro_support_unlock">Apoiar e obter Pro vitalício · %s</string>
+    <string name="pro_one_payment">Um único pagamento. Sem subscrição.</string>
+    <string name="pro_support_title">Feito em código aberto. Apoiado por si.</string>
+    <string name="pro_author">Martin, autor do Apk Analyzer</string>
+    <plurals name="pro_history_headline">
+        <item quantity="one">%1$d alteração registada no seu telemóvel desde %2$s</item>
+        <item quantity="many">%1$d alterações registadas no seu telemóvel desde %2$s</item>
+        <item quantity="other">%1$d alterações registadas no seu telemóvel desde %2$s</item>
+    </plurals>
+    <plurals name="pro_history_free">
+        <item quantity="one">%d app pode ser lida de graça.</item>
+        <item quantity="many">%d apps podem ser lidas de graça.</item>
+        <item quantity="other">%d apps podem ser lidas de graça.</item>
+    </plurals>
+    <plurals name="pro_history_locked">
+        <item quantity="one">O Pro desbloqueia mais %d app.</item>
+        <item quantity="many">O Pro desbloqueia mais %d apps.</item>
+        <item quantity="other">O Pro desbloqueia mais %d apps.</item>
+    </plurals>
+    <string name="pro_history_fallback">Leia cada alteração registada no seu telemóvel</string>
+    <plurals name="pro_benefit_permissions">
+        <item quantity="one">%d permissão adicionada às suas apps, e que app a recebeu</item>
+        <item quantity="many">%d permissões adicionadas às suas apps, e que apps as receberam</item>
+        <item quantity="other">%d permissões adicionadas às suas apps, e que apps as receberam</item>
+    </plurals>
+    <plurals name="pro_benefit_components">
+        <item quantity="one">%d alteração de componente, como um novo serviço ou recetor</item>
+        <item quantity="many">%d alterações de componentes, como novos serviços e recetores</item>
+        <item quantity="other">%d alterações de componentes, como novos serviços e recetores</item>
+    </plurals>
+    <plurals name="pro_benefit_sizes">
+        <item quantity="one">%d alteração de tamanho, atualização a atualização</item>
+        <item quantity="many">%d alterações de tamanho, atualização a atualização</item>
+        <item quantity="other">%d alterações de tamanho, atualização a atualização</item>
+    </plurals>
+    <string name="pro_benefit_plus_export">E mais: exporte todos os detalhes das suas apps</string>
+    <plurals name="pro_card_permissions">
+        <item quantity="one">%d permissão adicionada</item>
+        <item quantity="many">%d permissões adicionadas</item>
+        <item quantity="other">%d permissões adicionadas</item>
+    </plurals>
+    <plurals name="pro_card_components">
+        <item quantity="one">%d componente alterado</item>
+        <item quantity="many">%d componentes alterados</item>
+        <item quantity="other">%d componentes alterados</item>
+    </plurals>
+    <string name="pro_card_size">Tamanho alterado</string>
+    <string name="pro_export_headline">Adicione todos os detalhes à sua exportação</string>
+    <string name="pro_export_details">Os %1$d dados do Básico são gratuitos. O Pro adiciona os outros %2$d.</string>
+    <plurals name="pro_export_audit">
+        <item quantity="one">Audite as permissões de %d app numa única folha de cálculo</item>
+        <item quantity="many">Audite as permissões de todas as %d apps numa única folha de cálculo</item>
+        <item quantity="other">Audite as permissões de todas as %d apps numa única folha de cálculo</item>
+    </plurals>
+    <string name="pro_export_certificates">Veja cada certificado de assinatura, com SHA-256, titular e esquemas</string>
+    <string name="pro_export_components">Conte os componentes de cada app, de atividades a filtros de intent</string>
+    <plurals name="pro_export_plus_history">
+        <item quantity="one">E mais: leia a %d alteração registada neste telemóvel</item>
+        <item quantity="many">E mais: leia todas as %d alterações registadas neste telemóvel</item>
+        <item quantity="other">E mais: leia todas as %d alterações registadas neste telemóvel</item>
+    </plurals>
+    <string name="pro_export_plus_history_none">E mais: leia cada alteração registada neste telemóvel</string>
+    <string name="pro_export_preview_app">App</string>
+    <string name="pro_export_preview_permissions">Permissões</string>
+    <string name="pro_export_preview_certificate">Certificado</string>
+    <string name="pro_export_basics_only">Exportar só o básico</string>
+    <string name="pro_still_free">Continua grátis.</string>
+    <string name="pro_still_free_body">Tudo o que era grátis continua grátis. Duas novas funcionalidades fazem parte do Pro:</string>
+    <string name="pro_feature_history">Histórico de apps</string>
+    <plurals name="pro_feature_history_count">
+        <item quantity="one">%d alteração registada</item>
+        <item quantity="many">%d alterações registadas</item>
+        <item quantity="other">%d alterações registadas</item>
+    </plurals>
+    <string name="pro_feature_history_empty">Regista cada atualização</string>
+    <string name="pro_feature_export_title">Exportação de inventário</string>
+    <string name="pro_feature_export_detail">Todos os detalhes</string>
+</resources>
