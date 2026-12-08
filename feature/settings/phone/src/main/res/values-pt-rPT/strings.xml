@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="settings_title">Definições</string>
+    <string name="settings_appearance">Aparência</string>
+    <string name="settings_color_scheme">Esquema de cores</string>
+    <string name="settings_color_scheme_day">Dia</string>
+    <string name="settings_color_scheme_night">Noite</string>
+    <string name="settings_color_scheme_follow_system">Seguir o sistema</string>
+    <string name="settings_apps_section">Aplicações</string>
+    <string name="settings_recently_viewed_toggle">Aplicações visualizadas recentemente</string>
+    <string name="settings_language_section">Idioma</string>
+    <string name="settings_language_app_language">Idioma da app</string>
+    <string name="settings_language_system_default">Predefinição do sistema</string>
+    <string name="settings_fingerprint_format">Formato da impressão digital</string>
+    <string name="settings_fingerprint_format_colon_separated">Separado por dois-pontos</string>
+    <string name="settings_fingerprint_format_continuous">Contínuo</string>
+    <string name="settings_pro_title">Obter o Apk Analyzer Pro</string>
+    <string name="settings_pro_body">Uma compra única que apoia o desenvolvimento e desbloqueia as funcionalidades mais recentes.</string>
+    <string name="settings_pro_active">O Pro está ativo</string>
+    <string name="settings_pro_active_body">Obrigado por apoiar o Apk Analyzer.</string>
+    <string name="settings_app_history">Histórico de apps</string>
+    <string name="settings_app_history_on">Ativado</string>
+    <string name="settings_app_history_off">Desativado</string>
+    <string name="app_history_settings_recording_section">Registo</string>
+    <string name="app_history_settings_recording_toggle">Registar alterações das apps</string>
+    <string name="app_history_settings_recording_description">Guarda os detalhes de cada app quando a instala ou atualiza, para que o separador Alterações e o histórico de cada app possam mostrar o que mudou.</string>
+    <string name="app_history_settings_recording_off_title">O registo está desativado</string>
+    <string name="app_history_settings_recording_off_body">As novas instalações e atualizações não são registadas. O separador Alterações e o histórico de cada app continuam como estão até voltar a ativar o registo.</string>
+    <string name="app_history_settings_turn_off_title">Desativar o registo?</string>
+    <string name="app_history_settings_turn_off_message">As instalações e atualizações feitas enquanto o registo está desativado não aparecem no separador Alterações nem no histórico de uma app. Quando voltar a ativar o registo, uma app atualizada várias vezes aparecerá como uma única alteração, e as apps desinstaladas nesse período nunca serão registadas. Tudo o que já foi registado continua guardado.</string>
+    <string name="app_history_settings_turn_off_confirm">Desativar</string>
+    <string name="app_history_settings_turn_off_dismiss">Manter ativado</string>
+    <string name="app_history_settings_privacy_title">Fica neste telemóvel</string>
+    <string name="app_history_settings_privacy_body">O Apk Analyzer guarda o histórico de apps apenas neste telemóvel e não o envia para lado nenhum. Se a cópia de segurança estiver ativada nas definições do telemóvel, o Android inclui-o na cópia de segurança da sua Conta Google, como os restantes dados de apps.</string>
+    <string name="app_history_settings_storage_section">Armazenamento</string>
+    <string name="app_history_settings_storage_used">Espaço usado</string>
+    <plurals name="app_history_settings_storage_apps">
+        <item quantity="one">Histórico de %d app</item>
+        <item quantity="many">Histórico de %d apps</item>
+        <item quantity="other">Histórico de %d apps</item>
+    </plurals>
+    <string name="app_history_settings_storage_empty">Ainda nada registado</string>
+    <string name="app_history_settings_storage_unavailable">Não foi possível ler quanto espaço o histórico usa</string>
+    <string name="app_history_settings_transfer_section">Exportar e importar</string>
+    <string name="app_history_settings_export">Exportar histórico</string>
+    <string name="app_history_settings_export_description">Guarda uma cópia como ficheiro neste telemóvel ou num armazenamento na nuvem, como o Google Drive.</string>
+    <string name="app_history_settings_import">Importar histórico</string>
+    <string name="app_history_settings_import_description">Adiciona o histórico de um ficheiro exportado. Nada do que já foi registado é substituído.</string>
+    <string name="app_history_settings_exported">Histórico exportado</string>
+    <string name="app_history_settings_export_failed">Não foi possível exportar o histórico</string>
+    <plurals name="app_history_settings_imported">
+        <item quantity="one">Histórico adicionado para %d app</item>
+        <item quantity="many">Histórico adicionado para %d apps</item>
+        <item quantity="other">Histórico adicionado para %d apps</item>
+    </plurals>
+    <string name="app_history_settings_nothing_new">Nenhum histórico novo neste ficheiro</string>
+    <string name="app_history_settings_import_failed">Não foi possível importar este ficheiro. Escolha um ficheiro de histórico exportado do Apk Analyzer.</string>
+    <string name="app_history_settings_picker_unavailable">Nenhuma app disponível para escolher o ficheiro</string>
+</resources>
