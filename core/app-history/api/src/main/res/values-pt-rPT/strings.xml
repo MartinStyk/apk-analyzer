@@ -12,8 +12,8 @@
     <string name="app_history_summary_source">Origem de instalação alterada para %1$s</string>
     <string name="app_history_summary_debug_on">Depuração ativada</string>
     <string name="app_history_summary_debug_off">Depuração desativada</string>
-    <string name="app_history_summary_backup_on">Cópia de segurança dos dados da app ativada</string>
-    <string name="app_history_summary_backup_off">Cópia de segurança dos dados da app desativada</string>
+    <string name="app_history_summary_backup_on">Cópia de segurança dos dados da aplicação ativada</string>
+    <string name="app_history_summary_backup_off">Cópia de segurança dos dados da aplicação desativada</string>
     <string name="app_history_summary_cleartext_on">Tráfego não encriptado permitido</string>
     <string name="app_history_summary_cleartext_off">Tráfego não encriptado bloqueado</string>
     <string name="app_history_summary_target_sdk">Target SDK %1$s → %2$s</string>
@@ -41,9 +41,9 @@
         <item quantity="other">%1$d permissões removidas</item>
     </plurals>
     <plurals name="app_history_summary_defined_permissions">
-        <item quantity="one">%1$d permissão definida por esta app foi alterada</item>
-        <item quantity="many">%1$d permissões definidas por esta app foram alteradas</item>
-        <item quantity="other">%1$d permissões definidas por esta app foram alteradas</item>
+        <item quantity="one">%1$d permissão definida por esta aplicação foi alterada</item>
+        <item quantity="many">%1$d permissões definidas por esta aplicação foram alteradas</item>
+        <item quantity="other">%1$d permissões definidas por esta aplicação foram alteradas</item>
     </plurals>
     <plurals name="app_history_summary_components_added">
         <item quantity="one">%1$d componente adicionado</item>

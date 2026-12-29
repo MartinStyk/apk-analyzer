@@ -53,7 +53,7 @@
     <string name="general_info_rationale_uid">O identificador exclusivo atribuído a esta aplicação pelo sistema Android. Determina o acesso da aplicação aos recursos do sistema e as permissões de ficheiros.</string>
     <string name="general_info_rationale_shared_user_id">Esta aplicação declara que é executada sob uma identidade partilhada com outras aplicações assinadas pela mesma chave. As aplicações que partilham esta identidade podem aceder aos dados e às permissões umas das outras como se fossem uma única aplicação.</string>
     <string name="general_info_rationale_description">Um resumo opcional fornecido pelo programador da aplicação no manifesto.</string>
-    <string name="general_info_rationale_version_name">A cadeia de versão legível por humanos apresentada aos utilizadores, como "2.5.1" ou "Beta 3".</string>
+    <string name="general_info_rationale_version_name">A cadeia de versão legível por humanos apresentada aos utilizadores, como \"2.5.1\" ou \"Beta 3\".</string>
     <string name="general_info_rationale_version_code">Um número inteiro interno que aumenta a cada versão. O sistema utiliza-o para determinar se uma versão é mais recente do que outra.</string>
     <string name="general_info_rationale_min_sdk">O nível de API do Android mais baixo que esta aplicação suporta. Os dispositivos que executam uma versão mais antiga não a conseguem instalar.</string>
     <string name="general_info_rationale_target_sdk">O nível de API para o qual a aplicação foi concebida e testada. Indica ao sistema que comportamentos de compatibilidade aplicar.</string>
@@ -64,7 +64,7 @@
     <string name="general_info_rationale_cleartext_allowed">A definição geral do manifesto da aplicação permite ligações de rede sem encriptação. Regras de segurança de rede personalizadas podem substituir esta definição. Isto não prova que a aplicação envia dados não encriptados.</string>
     <string name="general_info_rationale_cleartext_blocked">A definição geral do manifesto da aplicação desativa ligações de rede sem encriptação. Regras de segurança de rede personalizadas e algumas bibliotecas de rede podem comportar-se de forma diferente.</string>
     <string name="general_info_rationale_app_type">Se a aplicação é uma aplicação de sistema pré-instalada ou uma aplicação instalada pelo utilizador. As aplicações de sistema têm privilégios elevados e não podem ser completamente desinstaladas.</string>
-    <string name="general_info_rationale_installer_package">O nome de pacote da aplicação que efetuou a instalação, como "com.android.vending" para o Google Play.</string>
+    <string name="general_info_rationale_installer_package">O nome de pacote da aplicação que efetuou a instalação, como \"com.android.vending\" para o Google Play.</string>
     <string name="general_info_rationale_install_initiator">A aplicação que iniciou a instalação, como um navegador ou um gestor de ficheiros para uma aplicação instalada a partir de um ficheiro, ou uma loja de aplicações para uma instalação a partir da loja. Isto pode diferir do pacote do instalador acima.</string>
     <string name="general_info_rationale_install_originator">O pacote que forneceu o ficheiro APK, quando o Android o indica separadamente da aplicação que iniciou a instalação. A maioria das instalações deixa isto em branco.</string>
     <string name="general_info_rationale_first_installed">A data e a hora em que esta aplicação foi instalada pela primeira vez no dispositivo.</string>

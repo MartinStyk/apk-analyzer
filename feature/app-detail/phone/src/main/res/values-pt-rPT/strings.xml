@@ -214,7 +214,7 @@
     <string name="components_filter_exported">Exportado</string>
     <string name="components_filter_unprotected">Não protegido</string>
     <string name="components_section_header">%1$s · %2$d</string>
-    <string name="components_empty_query">Nenhum componente corresponde a "%1$s".</string>
+    <string name="components_empty_query">Nenhum componente corresponde a \"%1$s\".</string>
     <string name="components_empty_filters">Nenhum componente corresponde aos filtros selecionados.</string>
     <string name="components_empty_scope">Esta aplicação não declara componentes deste tipo.</string>
     <string name="components_clear_narrowing">Limpar filtros</string>

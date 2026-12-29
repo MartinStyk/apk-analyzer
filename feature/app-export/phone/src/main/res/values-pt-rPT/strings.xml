@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="inventory_export_title">Exportar informações das apps</string>
+    <string name="inventory_export_title">Exportar informações das aplicações</string>
     <string name="inventory_export_apps_loading">A carregar aplicações…</string>
     <plurals name="inventory_export_app_count">
         <item quantity="one">%1$d aplicação</item>
@@ -60,7 +60,7 @@
         <item quantity="many">Faltam alguns dados de %1$d aplicações.</item>
         <item quantity="other">Faltam alguns dados de %1$d aplicações.</item>
     </plurals>
-    <string name="inventory_export_failed">Não foi possível exportar as informações das apps</string>
+    <string name="inventory_export_failed">Não foi possível exportar as informações das aplicações</string>
     <string name="inventory_export_picker_unavailable">Não há nenhuma aplicação disponível para guardar o ficheiro</string>
     <string name="inventory_export_share_unavailable">Não há nenhuma aplicação disponível para partilhar o ficheiro</string>
     <string name="inventory_export_attribute_activity_count">Número de atividades</string>
@@ -77,17 +77,17 @@
     <string name="inventory_export_attribute_public_key_sha256">SHA-256 da chave pública</string>
     <string name="inventory_export_json_only">Apenas JSON</string>
     <string name="inventory_export_stop_title">Parar a exportação?</string>
-    <string name="inventory_export_stop_message">O ficheiro incompleto será eliminado. As apps, os detalhes e o formato selecionados serão mantidos.</string>
+    <string name="inventory_export_stop_message">O ficheiro incompleto será eliminado. As aplicações, os detalhes e o formato selecionados serão mantidos.</string>
     <string name="inventory_export_stop_and_back">Parar e voltar</string>
     <string name="inventory_export_keep_exporting">Continuar a exportar</string>
-    <string name="inventory_export_apps_title">Apps</string>
-    <string name="inventory_export_apps_page_title">Escolher apps</string>
+    <string name="inventory_export_apps_title">Aplicações</string>
+    <string name="inventory_export_apps_page_title">Escolher aplicações</string>
     <string name="inventory_export_columns_title">Detalhes</string>
     <string name="inventory_export_columns_page_title">Escolher detalhes</string>
-    <string name="inventory_export_apps_left_out">Apps deixadas de fora: %1$d</string>
+    <string name="inventory_export_apps_left_out">Aplicações deixadas de fora: %1$d</string>
     <string name="inventory_export_apps_selected">%1$d de %2$d selecionados</string>
-    <string name="inventory_export_search_apps">Pesquisar apps</string>
-    <string name="inventory_export_no_search_results">Nenhuma app corresponde à sua pesquisa</string>
+    <string name="inventory_export_search_apps">Pesquisar aplicações</string>
+    <string name="inventory_export_no_search_results">Nenhuma aplicação corresponde à sua pesquisa</string>
     <string name="inventory_export_preset_basics">Básico</string>
     <string name="inventory_export_preset_security_audit">Auditoria de segurança</string>
     <string name="inventory_export_preset_permissions">Permissões e componentes</string>
@@ -104,14 +104,14 @@
     <string name="inventory_export_structured_hint">Os detalhes exclusivos de JSON incluem registos completos, não apenas contagens. Os ficheiros CSV não os incluem.</string>
     <string name="inventory_export_intro_got_it">Entendi</string>
     <string name="inventory_export_intro_about">Sobre esta exportação</string>
-    <string name="inventory_export_apps_guidance">Todas as apps são incluídas, a menos que as desmarque. Use filtros para reduzir a lista.</string>
+    <string name="inventory_export_apps_guidance">Todas as aplicações são incluídas, a menos que as desmarque. Use filtros para reduzir a lista.</string>
     <string name="inventory_export_preset_basics_description">Nome, versão, níveis de SDK, origem da instalação e última atualização.</string>
     <string name="inventory_export_preset_security_audit_description">Definições de depuração e cópia de segurança, certificados e esquemas de assinatura.</string>
     <string name="inventory_export_preset_permissions_description">Permissões solicitadas e concedidas, e contagem de componentes.</string>
     <string name="inventory_export_preset_everything_description">Todos os detalhes disponíveis, incluindo registos completos.</string>
-    <string name="inventory_export_intro_title">Criar um inventário de apps</string>
-    <string name="inventory_export_intro_description">Exporte informações de várias apps num único ficheiro CSV ou JSON.</string>
-    <string name="inventory_export_columns_guidance">Escolha quais detalhes incluir para cada app.</string>
+    <string name="inventory_export_intro_title">Criar um inventário de aplicações</string>
+    <string name="inventory_export_intro_description">Exporte informações de várias aplicações num único ficheiro CSV ou JSON.</string>
+    <string name="inventory_export_columns_guidance">Escolha quais detalhes incluir para cada aplicação.</string>
     <string name="inventory_export_format_guidance">Escolha CSV para folhas de cálculo ou JSON para todos os detalhes e depois guarde ou partilhe.</string>
     <string name="inventory_export_pro_rule">Os %1$d dados do Básico são gratuitos. Os outros %2$d dados são Pro. Ainda pode escolhê-los e vê-los na pré-visualização.</string>
     <plurals name="inventory_export_pro_needed">
