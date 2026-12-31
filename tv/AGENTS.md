@@ -54,5 +54,6 @@ do not register the phone's history backup agent here.
   `docs/store/graphics/tv_banner_template.html`, the same source as the Play listing banner; change
   the template and re-export both rather than editing the PNG.
 
-`google-services.json` is a copy of the phone app's file; CI's `fetch-google-services` action writes
-both. `debug.keystore` matches `app`'s so debug builds share one signature.
+`google-services.json` is a committed copy of the phone app's file, so change both together; CI's
+`fetch-google-services` action replaces both. `debug.keystore` matches `app`'s so debug builds share
+one signature.

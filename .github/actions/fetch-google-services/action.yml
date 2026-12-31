@@ -1,5 +1,5 @@
 name: Fetch Firebase google-services.json
-description: Downloads app/google-services.json via the Firebase CLI and shares it with tv/, which uses the same application ID
+description: Replaces the committed app/ and tv/ google-services.json with the real one from the Firebase CLI. Pull requests without access to secrets, such as those from forks, keep the committed files
 
 inputs:
   firebase-token:
@@ -18,6 +18,11 @@ runs:
         FIREBASE_APP_ID: ${{ inputs.firebase-app-id }}
         FIREBASE_PROJECT_ID: ${{ inputs.firebase-project-id }}
       run: |
+        if [ -z "$FIREBASE_TOKEN" ] && [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+          echo "::notice::Firebase secrets are unavailable to this pull request. Building with the committed google-services.json."
+          exit 0
+        fi
+
         rm -f app/google-services.json
         npx --yes firebase-tools@15.26.0 apps:sdkconfig ANDROID "$FIREBASE_APP_ID" \
           --project "$FIREBASE_PROJECT_ID" \

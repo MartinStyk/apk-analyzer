@@ -219,8 +219,9 @@ cd AndroidApkAnalyzer
 ./gradlew assembleDebug   # the first build downloads Gradle, the JDK, and all dependencies
 ```
 
-`app/google-services.json` is committed, so the Firebase Gradle plugins build with nothing to
-configure. CI swaps in a freshly fetched config at build time.
+`google-services.json` is committed in `app/` and `tv/`, so the Firebase Gradle plugins build with
+nothing to configure. CI swaps in a freshly fetched config at build time, except on pull requests
+from forks, which build with the committed one.
 
 **Common tasks:**
 

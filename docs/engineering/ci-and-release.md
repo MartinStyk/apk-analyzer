@@ -107,8 +107,10 @@ has already run.
   25, sets up Gradle with build scans enabled, and makes `gradlew` executable. Used by every job
   that invokes Gradle except `agent-context.yml`, which inlines the same steps.
 * [`fetch-google-services`](../../.github/actions/fetch-google-services/action.yml) — replaces
-  `app/google-services.json` with the real configuration pulled through the Firebase CLI, so the
-  placeholder committed to the repository never reaches a CI build.
+  the `google-services.json` committed in `app/` and `tv/` with the real configuration pulled through
+  the Firebase CLI. GitHub withholds secrets from pull requests opened from forks, so those builds
+  keep the committed files. Every other event fails without the secrets, so a release never ships
+  the committed configuration.
 
 ### Secrets
 
