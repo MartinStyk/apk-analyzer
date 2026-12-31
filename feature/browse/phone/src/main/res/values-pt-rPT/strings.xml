@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="browse_title">Navegar</string>
+    <string name="browse_protection_level_dangerous">Dangerous</string>
+    <string name="browse_protection_level_signature">Signature</string>
+    <string name="browse_protection_level_internal">Internal</string>
+    <string name="browse_protection_level_normal">Normal</string>
+    <string name="browse_protection_level_dangerous_explanation">Precisa da sua aprovação explícita antes de uma aplicação a poder usar.</string>
+    <string name="browse_protection_level_signature_explanation">Apenas as aplicações assinadas com a mesma chave que a aplicação que a declarou a podem manter.</string>
+    <string name="browse_protection_level_internal_explanation">Reservado para o sistema e concedido por regras internas em vez de por si.</string>
+    <string name="browse_protection_level_normal_explanation">Geralmente concedido automaticamente na instalação. Baixo risco por si só.</string>
+    <string name="browse_algorithm_strong">Forte</string>
+    <string name="browse_algorithm_weak">Fraco</string>
+    <string name="browse_algorithm_unknown">Força desconhecida</string>
+    <string name="browse_algorithm_strong_explanation">%1$s usa SHA-256 ou um digest mais forte. Não se conhece nenhum ataque de colisão prático, embora a segurança geral também dependa do tipo e do tamanho da chave de assinatura.</string>
+    <string name="browse_algorithm_sha1_explanation">%1$s usa SHA-1. O SHA-1 já não é resistente a colisões, por isso um atacante pode criar dados diferentes com o mesmo digest. Os novos certificados de assinatura devem usar SHA-256 ou mais forte.</string>
+    <string name="browse_algorithm_md5_explanation">%1$s usa MD5. O MD5 não é resistente a colisões e é inseguro para certificados de assinatura. Os novos certificados de assinatura devem usar SHA-256 ou mais forte.</string>
+    <string name="browse_algorithm_md2_explanation">%1$s usa MD2. O MD2 é obsoleto e vulnerável a ataques práticos, por isso é inseguro para certificados de assinatura. Os novos certificados de assinatura devem usar SHA-256 ou mais forte.</string>
+    <string name="browse_algorithm_unknown_explanation">A força de %1$s não pode ser avaliada a partir do nome do seu algoritmo. O tipo e o tamanho da chave também podem afetar a sua segurança.</string>
+    <string name="browse_bucket_info_content_description">Sobre %1$s</string>
+    <string name="browse_subtitle_loading">A analisar as aplicações instaladas…</string>
+    <string name="browse_sub_attribute_sheet_title">Agrupar por</string>
+</resources>

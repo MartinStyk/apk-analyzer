@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="permissions_title">Permissões</string>
+    <string name="permissions_scope_requested">Solicitado</string>
+    <string name="permissions_scope_defined">Definido por esta aplicação</string>
+    <string name="permissions_granted">Concedido</string>
+    <string name="permissions_not_granted">Não concedido</string>
+    <string name="permissions_level_dangerous">Dangerous</string>
+    <string name="permissions_level_dangerous_explanation">Precisa da sua aprovação explícita antes de a aplicação a poder usar.</string>
+    <string name="permissions_level_signature">Signature</string>
+    <string name="permissions_level_signature_explanation">Apenas as aplicações assinadas com a mesma chave a podem ter.</string>
+    <string name="permissions_level_internal">Internal</string>
+    <string name="permissions_level_internal_explanation">Reservado para o sistema e concedido por regras internas em vez de por si.</string>
+    <string name="permissions_level_normal">Normal</string>
+    <string name="permissions_level_normal_explanation">Geralmente concedido automaticamente na instalação. Baixo risco por si só.</string>
+    <string name="permissions_level_unavailable">Detalhes não disponíveis</string>
+    <string name="permissions_level_unavailable_explanation">Nenhuma aplicação neste dispositivo declara isto, por isso não podemos mostrar o que protege.</string>
+    <string name="permissions_flag_privileged">As aplicações de sistema privilegiadas também a podem ter, sem a sua aprovação.</string>
+    <string name="permissions_flag_appop">Este também tem o seu próprio interruptor nas Definições, separado da permissão em si.</string>
+    <string name="permissions_flag_instant">As aplicações instantâneas - aplicações que são executadas sem serem instaladas - também a podem ter.</string>
+    <string name="permissions_flag_development">Também pode ser concedida manualmente para desenvolvimento.</string>
+    <string name="permissions_detail_protection_level">Nível de proteção</string>
+    <string name="permissions_detail_group">Grupo de permissões</string>
+    <string name="permissions_detail_declared_by">Declarado por</string>
+    <string name="permissions_detail_extra_rules">Regras extra</string>
+    <string name="permissions_grant_dangerous_granted">Permitiu isto. Pode reverter nas Definições.</string>
+    <string name="permissions_grant_dangerous_not_granted">Ainda não permitiu isto.</string>
+    <string name="permissions_grant_signature_self">Esta aplicação define essa permissão por si própria.</string>
+    <string name="permissions_grant_signature_granted">Esta aplicação está assinada com a mesma chave que a aplicação que a define.</string>
+    <string name="permissions_grant_signature_granted_privileged">Esta aplicação está assinada com a mesma chave que a aplicação que a define, ou é executada como uma aplicação de sistema privilegiada.</string>
+    <string name="permissions_grant_signature_not_granted">Esta aplicação está assinada com uma chave diferente da aplicação que a define.</string>
+    <string name="permissions_grant_internal_granted">O sistema concedeu-a pelas suas próprias regras.</string>
+    <string name="permissions_grant_internal_not_granted">As regras do sistema não a concedem aqui.</string>
+    <string name="permissions_grant_normal_granted">Concedida automaticamente quando a aplicação foi instalada.</string>
+    <string name="permissions_grant_normal_not_granted">Não concedida na instalação - na maioria das vezes, a aplicação só a pede em versões mais antigas do Android.</string>
+    <string name="permissions_grant_unavailable">Nenhuma aplicação neste dispositivo declara essa permissão, por isso nada a pode conceder.</string>
+</resources>
