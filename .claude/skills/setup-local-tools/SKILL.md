@@ -152,11 +152,17 @@ firebase login:list            # shows an authenticated account, if installed
 
 ## Firebase config note
 
-Unlike some repos, `app/google-services.json` **is committed** to this repo and required for the
-`:app` module's Firebase plugins. It exists immediately after clone — nothing to fetch, don't delete it,
-and don't regenerate it via `firebase apps:sdkconfig` unless intentionally repointing the app at a
-different Firebase project. The Firebase CLI (Step 3) is unrelated to building the app — it's only
-for ad-hoc Crashlytics/Analytics queries.
+Unlike some repos, `google-services.json` **is committed** to this repo in both `app/` and `tv/`, and
+required for the Firebase plugins of `:app` and `:tv`. Both copies are identical and exist immediately
+after clone — nothing to fetch, don't delete them, and don't regenerate them via
+`firebase apps:sdkconfig` unless intentionally repointing the app at a different Firebase project. The
+Firebase CLI (Step 3) is unrelated to building the app — it's only for ad-hoc Crashlytics/Analytics queries.
+
+The committed files point at the public Firebase project. To develop against the real one, put its
+config in `app/src/debug/google-services.json` and `tv/src/debug/google-services.json` (`src/release/`
+for local release builds). The Google Services plugin prefers a build type's file over the module's, and
+Git ignores these paths. Never paste the real config over the committed files: Git tracks them, so
+`.gitignore` cannot keep the change out of a commit.
 
 ## Gotchas worth knowing
 
