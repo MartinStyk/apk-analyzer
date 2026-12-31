@@ -158,6 +158,12 @@ after clone — nothing to fetch, don't delete them, and don't regenerate them v
 `firebase apps:sdkconfig` unless intentionally repointing the app at a different Firebase project. The
 Firebase CLI (Step 3) is unrelated to building the app — it's only for ad-hoc Crashlytics/Analytics queries.
 
+The committed files point at the public Firebase project. To develop against the real one, put its
+config in `app/src/debug/google-services.json` and `tv/src/debug/google-services.json` (`src/release/`
+for local release builds). The Google Services plugin prefers a build type's file over the module's, and
+Git ignores these paths. Never paste the real config over the committed files: Git tracks them, so
+`.gitignore` cannot keep the change out of a commit.
+
 ## Gotchas worth knowing
 
 | Gotcha | Why it happens |

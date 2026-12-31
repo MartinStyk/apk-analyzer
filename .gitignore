@@ -108,3 +108,4 @@ lint/tmp/
 /keystore.properties
 /pictures
 app/app-release.apk
+**/src/*/google-services.json
